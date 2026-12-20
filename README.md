@@ -17,6 +17,8 @@
 
 探索要素：会读字的「字灵」、42 个宝箱和 83 张知识卡、19 枚印章、科举等级（童生→状元）、铜钱商铺（衣帽、熊猫/仙鹤/麒麟、筋斗云）、昼夜与十二时辰、五声音阶背景音乐。
 
+文曲广场还开设了「课标闯关」：806 道国家课程标准语文题，按拼音、识字写字、词语句子、古诗文、阅读五个知识点分组（每个知识点至少 50 道），答错会显示解析。
+
 ## 操作
 
 - 电脑：WASD / 方向键移动，Shift 奔跑，空格跳，拖动鼠标转视角，滚轮缩放，E 互动，M 地图，B 图鉴，N 商铺
@@ -42,6 +44,7 @@ js/world.js         three.js 3D 世界：地形、建筑、人物、宝箱、字
 js/games.js         全部学习卡片与小游戏
 js/main.js          启动
 js/data/*.js        内容数据（拼音、汉字、成语、诗词、历史、笔顺）
+js/data/curriculum.js  课标题库（806 道国家课程标准语文题，按 5 个知识点分组，自动生成）
 ```
 
 加内容只需编辑 `js/data/` 下对应的数据文件。
@@ -53,3 +56,4 @@ js/data/*.js        内容数据（拼音、汉字、成语、诗词、历史、
 - 笔顺数据 `js/data/strokes.js` 来自 [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)，源自 [Make Me a Hanzi](https://github.com/skishore/makemeahanzi)，遵循 Arphic Public License
 - 字体：Google Fonts（Ma Shan Zheng、Noto Sans SC、Noto Serif SC）
 - 朗读：浏览器自带的 Web Speech 中文语音
+- 「课标题库」`js/data/curriculum.js` 来自 [cn-math-taxonomy](https://github.com/xiaoyang111222/cn-math-taxonomy)，遵循 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 许可，仅用于非商业学习

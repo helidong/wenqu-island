@@ -208,6 +208,7 @@
       say: `小书生，你现在是「<b>${R[r].n}</b>」。岛上五处学堂各有考官，集齐印章、积攒学识，就能一路考到<b>状元</b>！`,
       items: [
         { id: 'zy', t: '状元大挑战', d: '拼音、汉字、成语、诗词、历史混合 15 题', kind: '玩', seal: '魁星', run: zhuangyuan },
+        { id: 'kc', t: '课标闯关', d: `国家课程标准题库 · ${(GD.curriculum || []).length} 道题，按知识点分组`, kind: '玩', seal: '课标', run: curriculumMenu },
         { id: 'daily', t: '今日功课', d: '每天一个字、一首诗、一个成语', kind: '学', run: () => Games.daily(Games.hub) },
         { id: 'book', t: '我的图鉴', d: '学过的字词诗、印章和知识卡', kind: '学', run: () => Games.book() },
         { id: 'help', t: '怎么玩', d: '操作方法与探险提示', kind: '学', run: () => Games.guide(Games.hub) }
@@ -217,6 +218,46 @@
   function zhuangyuan() {
     const gens = [Q.pyTone, Q.pyParts, Q.hzPy, Q.hzCombo, Q.hzPicto, Q.cyFill, Q.cyEmoji, Q.cyMeaning, Q.poNext, Q.poAuthor, Q.hiQ, Q.hiFig, Q.hiDyn];
     runQuiz({ id: 'zy', title: '状元大挑战', sub: '五门功课一起考', back: Games.hub, rounds: 15, sealName: '魁星', make: i => pick(gens)(i) });
+  }
+
+  /* ====================== 课标题库 ====================== */
+  // 题目来自 cn-math-taxonomy 国家课程标准题库（CC BY-NC 4.0），按语文 5 大板块（知识点）分组
+  function curriculumMenu() {
+    const all = GD.curriculum || [];
+    const kps = GD.curriculumKps || [];
+    menu({
+      title: '课标闯关', sub: '国家课程标准 · 语文题库',
+      npc: '文曲星君', face: '文',
+      say: `这些题目来自<b>国家课程标准</b>配套题库（cn-math-taxonomy，CC BY-NC 4.0），按<b>知识点</b>分组，答错会显示解析。一共 ${all.length} 道，挑一个知识点开始吧。`,
+      back: Games.hub,
+      items: kps.map(kp => ({
+        id: 'kc', t: kp.t,
+        d: `${kp.d} · ${all.filter(it => it.k === kp.id).length} 道`,
+        kind: '玩', run: () => curriculumQuiz(kp)
+      }))
+    });
+  }
+  function curriculumQuiz(kp) {
+    const pool = (GD.curriculum || []).filter(it => it.k === kp.id);
+    if (!pool.length) return;
+    runQuiz({
+      id: 'kc', title: `课标闯关 · ${kp.t}`, sub: '语文 · 答错会显示解析',
+      back: curriculumMenu, rounds: 10, sealName: '课标',
+      make: (i, used) => {
+        for (let k = 0; k < 16; k++) {
+          const it = pool[(Math.random() * pool.length) | 0];
+          if (!it || used.has(it.id)) continue;
+          return {
+            key: it.id,
+            html: `${it.c ? `<div style="max-width:540px;font-size:13.5px;line-height:1.55;background:#f6eedf;border-radius:10px;padding:8px 12px;color:#5b4a36"><b>阅读提示：</b>${esc(it.c)}</div>` : ''}<div class="qprompt">${esc(it.q)}</div>`,
+            opts: it.o.map((t, j) => ({ t, ok: j === it.a })),
+            explain: `${esc(it.e || '再读一遍题目，想一想。')}<div style="font-size:12.5px;color:var(--ink-soft);margin-top:6px">${esc(kp.t)} · ${esc(it.t)} · ${it.g}年级 · ${esc(it.d)}</div>`,
+            speak: it.q,
+          };
+        }
+        return null;
+      },
+    });
   }
 
   Games.guide = back => {
@@ -827,7 +868,7 @@
     const tabs = [['all', '总览'], ['seal', '印章'], ['hz', '汉字'], ['cy', '成语'], ['po', '诗词'], ['hi', '历史'], ['fact', '知识卡']];
     const count = o => Object.keys(o).filter(k => !k.startsWith('__') && !k.startsWith('poet-')).length;
     const bar = (label, n, t) => `<div style="display:grid;grid-template-columns:5em 1fr 5em;gap:10px;align-items:center"><span>${label}</span><div class="xpbar" style="background:var(--paper-2);height:10px"><i style="width:${t ? n / t * 100 : 0}%;background:var(--malachite)"></i></div><span style="font-variant-numeric:tabular-nums;text-align:right">${n} / ${t}</span></div>`;
-    const ALL_SEALS = [['py-tone', '辨调'], ['py-balloon', '气球'], ['py-parts', '声韵'], ['hz-write', '笔墨'], ['hz-quiz', '识字'], ['hz-combo', '组字'], ['hz-picto', '象形'], ['cy-fill', '补阙'], ['cy-emoji', '猜谜'], ['cy-chain', '接龙'], ['cy-match', '释义'], ['po-next', '对句'], ['po-order', '排句'], ['po-author', '识人'], ['po-feihua', '飞花'], ['hi-sort', '排序'], ['hi-quiz', '博古'], ['hi-guess', '识英'], ['zy', '魁星']];
+    const ALL_SEALS = [['py-tone', '辨调'], ['py-balloon', '气球'], ['py-parts', '声韵'], ['hz-write', '笔墨'], ['hz-quiz', '识字'], ['hz-combo', '组字'], ['hz-picto', '象形'], ['cy-fill', '补阙'], ['cy-emoji', '猜谜'], ['cy-chain', '接龙'], ['cy-match', '释义'], ['po-next', '对句'], ['po-order', '排句'], ['po-author', '识人'], ['po-feihua', '飞花'], ['hi-sort', '排序'], ['hi-quiz', '博古'], ['hi-guess', '识英'], ['zy', '魁星'], ['kc', '课标']];
     const draw = t => {
       let h = `<div class="tabs">${tabs.map(([k, n]) => `<button class="tab ${k === t ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div>`;
       if (t === 'all') h += `<div style="display:flex;flex-direction:column;gap:10px;max-width:640px">
