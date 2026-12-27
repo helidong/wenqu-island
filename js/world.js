@@ -63,7 +63,7 @@
 
   /* ---------- 基础 ---------- */
   let renderer, scene, camera, sun, hemi, skyMat, sky, water, waterPos, waterBase;
-  let paused = false, started = false;
+  let paused = true, started = false;
   const clock = new T.Clock();
   const clickables = [];
   const inters = [];
@@ -482,6 +482,7 @@
       anims.push(tt => { m.position.y = y0 + Math.sin(tt * 1.5 + ph) * 0.4; m.rotation.y = tt * 0.6 + ph; m.rotation.x = Math.sin(tt * 0.4 + ph) * 0.3; });
       m.userData.onClick = () => { Voice.say(it.rep); UI.toast({ big: it.p, t1: `声母 ${it.p}`, t2: `读作「${it.rep}」· ${it.tip}`, ms: 1800 }); Sfx.pop(); m.scale.setScalar(1.4); setTimeout(() => m.scale.setScalar(1), 180); };
       clickables.push(m);
+      addInter({ x, z, r: 1.7, text: `听声母「${it.p}」`, act: m.userData.onClick, duoOrPad: true });
     });
     // 声调钟
     const tones = [['ā', '一声平', '妈'], ['á', '二声扬', '麻'], ['ǎ', '三声拐弯', '马'], ['à', '四声降', '骂']];
@@ -791,7 +792,8 @@
     c.open = true; S.chests[c.id] = Date.now(); c.inter.text = '空宝箱';
     let k = 0; const anim = () => { c.lidP.rotation.x = -1.9 * Math.min(1, ++k / 20); if (k < 20) requestAnimationFrame(anim); }; anim();
     c.glow.visible = false; Sfx.chest(); burst(c.x, Y(c.x, c.z) + 1, c.z, 0xFFD36B);
-    setTimeout(() => G().chest(), 500);
+    // 手柄快捷键也能在开箱动画中打开别的卷轴，先结算奖励并占用卷轴。
+    if (W.isDuo() || padCount) G().chest(); else setTimeout(() => G().chest(), 500);
     HUD.update(); Save.soon();
   }
 
@@ -844,42 +846,87 @@
     scene.add(pts); BURSTS.push({ pts, v, life: 1.4 });
   }
   W.celebrate = () => {
-    if (!player) return;
+    if (!players.length) return;
     const cs = [0xFF6B6B, 0xFFD36B, 0x6BD3FF, 0xB58BE0, 0x8BE09A];
-    for (let i = 0; i < 6; i++) setTimeout(() => burst(player.position.x + U.rand(-4, 4), player.position.y + U.rand(5, 9), player.position.z + U.rand(-4, 4), U.pick(cs), 60, 5), i * 250);
+    for (let i = 0; i < 6; i++) {
+      const p = players[i % players.length].model.position;
+      setTimeout(() => burst(p.x + U.rand(-4, 4), p.y + U.rand(5, 9), p.z + U.rand(-4, 4), U.pick(cs), 60, 5), i * 250);
+    }
   };
 
   /* ---------- 玩家 ---------- */
-  let player, pet = null, cloudMesh = null;
-  const P = { vx: 0, vz: 0, vy: 0, onGround: true, face: 0, walk: 0, target: null, onArrive: null };
+  const players = [], MAX_GAP = 16;
+  W.isDuo = () => players.length === 2;
   const cam = { yaw: 0.6, pitch: 0.42, dist: 11, tYaw: 0.6 };
   const keys = {};
   const joy = { x: 0, y: 0, active: false };
+  const floorY = (x, z) => S.wear.cloud ? Math.max(height(x, z), 0.6) + 0.35 : height(x, z);
   function buildPlayer() {
-    player = person({ robe: 0x3E7FA0, hat: 'twin', item: null });
-    const pos = S.pos || { x: 3, z: 16 };
-    player.position.set(pos.x, Y(pos.x, pos.z), pos.z);
-    scene.add(player);
-    const shadowDisc = new T.Mesh(new T.CircleGeometry(0.6, 16), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18, depthWrite: false }));
-    shadowDisc.rotation.x = -Math.PI / 2; scene.add(shadowDisc); P.disc = shadowDisc;
-    W.applyWear();
+    const second = players.length === 1;
+    const model = person({ hat: second ? 'bun' : 'twin' });
+    const disc = new T.Mesh(new T.CircleGeometry(0.6, 16), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18, depthWrite: false }));
+    disc.rotation.x = -Math.PI / 2; scene.add(model, disc);
+    const P = { model, pos: model.position, disc, second, face: 0, walk: 0, vy: 0, onGround: true,
+      prompt: U.$(second ? '#prompt2' : '#prompt'), tag: U.$(second ? '.player-tag.p2' : '.player-tag.p1') };
+    players.push(P);
+    P.prompt.onclick = () => doInteract(P);
+    if (second) placePartner(); else place(P, S.pos || { x: 3, z: 16 });
+    dress(P);
+  }
+  W.joinPartner = () => {
+    if (W.isDuo()) return;
+    buildPlayer();
+    players[0].prompt.firstElementChild.textContent = '1P · E';
+  };
+  function place(P, { x, z }) {
+    P.pos.set(x, floorY(x, z), z);
+    P.disc.position.set(x, height(x, z) + 0.06, z);
+    P.target = P.onArrive = P.near = null;
+    P.prompt.hidden = true;
+    P.vy = P.walk = 0; P.onGround = true;
+    if (P.pet) P.pet.position.copy(P.pos);
+  }
+  // 先找镜头右侧的平地。岸边、桥上或建筑旁则沿同心圆换方向找落脚点。
+  function placePartner() {
+    const [one, two] = players, p = one.pos;
+    const base = floorY(p.x, p.z);
+    let best = null, slope = Infinity;
+    for (const r of [2.4, 1.6, 1.1, 3.2, 4.5, 6]) {
+      for (let i = 0; i < 24; i++) {
+        const a = cam.yaw + i * Math.PI / 12, x = p.x + r * Math.cos(a), z = p.z - r * Math.sin(a);
+        if (Math.max(Math.abs(x), Math.abs(z)) > 160 || (!S.wear.cloud && !isLand(x, z, 0.35))) continue;
+        if (colliders.some(c => Math.hypot(c.x - x, c.z - z) < c.r + 0.45)) continue;
+        const dy = Math.abs(floorY(x, z) - base);
+        if (dy < slope) { best = { x, z }; slope = dy; }
+        if (dy < 0.6) break;
+      }
+      if (best) break;
+    }
+    place(two, best || p);
+    two.model.rotation.y = two.face = one.face;
   }
   const ROBES = { qing: 0x3E7FA0, hong: 0xB8322A, bai: 0xEDE7DA, zi: 0x7A4E9C, huang: 0xD9A43B, lv: 0x3E8E6E };
   W.applyWear = () => {
-    if (!player) return;
-    const p = player.userData.parts;
-    const robe = ROBES[S.wear.robe] || ROBES.qing;
-    p.robeM.material = mat(robe); p.arms.forEach(a => { a.children[0].material = mat(robe); });
-    setHat(p, S.wear.hat || 'twin');
-    if (pet) { scene.remove(pet); pet = null; }
-    if (S.wear.pet) { pet = makePet(S.wear.pet); pet.position.copy(player.position); scene.add(pet); }
-    if (cloudMesh) { player.remove(cloudMesh); cloudMesh = null; }
-    if (S.wear.cloud) {
-      cloudMesh = new T.Group(); const cm = new T.MeshLambertMaterial({ color: 0xFFFFFF, emissive: 0x333333, flatShading: true });
-      for (let i = 0; i < 5; i++) { const b = new T.Mesh(new T.IcosahedronGeometry(U.rand(0.35, 0.55), 0), cm); b.position.set(U.rand(-0.6, 0.6), 0, U.rand(-0.5, 0.5)); cloudMesh.add(b); }
-      cloudMesh.position.y = 0.05; player.add(cloudMesh);
+    players.forEach(dress);
+    if (!S.wear.cloud && players.some(P => !isLand(P.pos.x, P.pos.z, 0.35))) {
+      W.teleport('center');
+      UI.toast({ big: '云', t1: '在海上收起筋斗云，已安全返回文曲广场' });
     }
   };
+  function dress(P) {
+    const p = P.model.userData.parts;
+    const robe = ROBES[S.wear.robe] || (P.second ? 0xE47830 : ROBES.qing);
+    p.robeM.material = mat(robe); p.arms.forEach(a => { a.children[0].material = mat(robe); });
+    setHat(p, S.wear.hat || (P.second ? 'bun' : 'twin'));
+    if (P.pet && P.pet.userData.kind !== S.wear.pet) { scene.remove(P.pet); P.pet = null; }
+    if (S.wear.pet && !P.pet) { P.pet = makePet(S.wear.pet); P.pet.position.copy(P.pos); scene.add(P.pet); }
+    if (P.cloudMesh) P.cloudMesh.visible = S.wear.cloud;
+    if (S.wear.cloud && !P.cloudMesh) {
+      const cloudMesh = P.cloudMesh = new T.Group(); const cm = new T.MeshLambertMaterial({ color: 0xFFFFFF, emissive: 0x333333, flatShading: true });
+      for (let i = 0; i < 5; i++) { const b = new T.Mesh(new T.IcosahedronGeometry(U.rand(0.35, 0.55), 0), cm); b.position.set(U.rand(-0.6, 0.6), 0, U.rand(-0.5, 0.5)); cloudMesh.add(b); }
+      cloudMesh.position.y = 0.05; P.model.add(cloudMesh);
+    }
+  }
   function makePet(kind) {
     const g = new T.Group();
     if (kind === 'panda') {
@@ -908,17 +955,68 @@
   }
 
   /* ---------- 输入 ---------- */
+  function recallPartner() {
+    if (!W.isDuo() || paused) return;
+    placePartner();
+    for (const k in keys) if (k.startsWith('Arrow')) keys[k] = false;
+    Sfx.whoosh();
+    UI.toast({ big: '归', t1: '已将 2P 召回到 1P 身边', ms: 1600 });
+  }
+  let padCount = 0;
+  const pads = window.createIslandPads?.({
+    duo: W.isDuo,
+    panel() {
+      if (!U.$('#title').hidden) return U.$('#title');
+      if (UI.open) return UI.cur.advancing ? undefined : U.$('#modal');
+      return paused ? undefined : null;
+    },
+    primary: '#start, .mcard, .opt, .tile, .balloon, #q-next, #fh-n, #hs-n, #hg-n, #r-again, [data-tp]',
+    changed(n) {
+      padCount = n;
+      const [one, two] = players;
+      const first = n && (!two || n === 2);
+      const key = !two && document.body.classList.contains('touch') ? '点' : 'E';
+      one.prompt.firstElementChild.textContent = (two ? '1P · ' : '') + key + (first ? ' / X' : '');
+      U.$('#pad-keys').hidden = !n;
+      if (two) two.prompt.firstElementChild.textContent = n ? '2P · Enter / X' : '2P · Enter';
+      if (!paused) UI.toast({ big: '游', t1: n ? `${two && n === 1 ? '2P' : n === 2 && two ? '1P、2P' : '1P'} 手柄已连接` : '手柄已断开，可继续用键盘操作', t2: n ? 'A 跳 · X 互动 · RT 奔跑 · Y 集合' : '' });
+    },
+    look(dx, dy) {
+      cam.tYaw -= dx * 2.4;
+      cam.pitch = U.clamp(cam.pitch + dy * 1.5, 0.08, 1.25);
+    },
+    play({ id, tap }) {
+      const p = players[id];
+      if (tap(0)) jump(p);
+      if (tap(2)) doInteract(p);
+      else if (tap(3)) recallPartner();
+      else if (tap(4)) G().book();
+      else if (tap(5)) G().map();
+      else if (tap(9)) G().hub();
+    },
+    back() {
+      if (!UI.open) return;
+      const back = U.$('#modal [data-act="back"]');
+      if (back) back.click(); else UI.close();
+    },
+  });
   function setupInput(canvas) {
+    const P = players[0];
     addEventListener('keydown', e => {
       if (UI.open) { if (e.key === 'Escape') UI.close(); return; }
-      if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-      keys[e.code] = true;
-      if (e.code === 'Space') { e.preventDefault(); jump(); }
-      if (e.code === 'KeyE' || e.code === 'Enter') { doInteract(); }
-      if (e.code === 'KeyM') G().map();
-      if (e.code === 'KeyB') G().book();
-      if (e.code === 'KeyN') G().shop();
-      if (/Arrow/.test(e.code)) e.preventDefault();
+      if (paused || (e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+      const code = e.code, partner = players[1];
+      if (code === 'Space' || code.startsWith('Arrow') || (partner && (code === 'Enter' || code === 'Slash'))) e.preventDefault();
+      if (partner && e.repeat) return;
+      keys[code] = true;
+      if (code === 'Space') jump(P);
+      if (code === 'KeyE') doInteract(P);
+      if (code === 'Enter') doInteract(partner || P);
+      if (partner && code === 'Slash') jump(partner);
+      if (partner && code === 'KeyR') recallPartner();
+      if (code === 'KeyM') G().map();
+      if (code === 'KeyB') G().book();
+      if (code === 'KeyN') G().shop();
     });
     addEventListener('keyup', e => { keys[e.code] = false; });
     addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -964,14 +1062,20 @@
     };
     jz.addEventListener('pointerdown', e => { e.stopPropagation(); jid = e.pointerId; jz.setPointerCapture(jid); joy.active = true; P.target = null; jmove(e); });
     jz.addEventListener('pointermove', e => { if (e.pointerId === jid) jmove(e); });
-    const jup = e => { if (e.pointerId !== jid) return; jid = null; joy.active = false; joy.x = joy.y = 0; knob.style.transform = ''; };
+    joy.reset = () => { jid = null; joy.active = false; joy.x = joy.y = 0; knob.style.transform = ''; };
+    const jup = e => { if (e.pointerId === jid) joy.reset(); };
+    addEventListener('blur', joy.reset);
+    jz.addEventListener('lostpointercapture', jup);
     jz.addEventListener('pointerup', jup); jz.addEventListener('pointercancel', jup);
-    if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) document.body.classList.add('touch');
-    U.$('#prompt').addEventListener('click', () => doInteract());
+    if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) {
+      document.body.classList.add('touch');
+      P.prompt.firstElementChild.textContent = '点';
+    }
   }
   const ray = new T.Raycaster(), ndc = new T.Vector2();
   function tap(cx, cy) {
-    if (UI.open) return;
+    if (paused) return;
+    const p = players[0].pos;
     const r = renderer.domElement.getBoundingClientRect();
     ndc.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1);
     ray.setFromCamera(ndc, camera);
@@ -980,7 +1084,7 @@
       let o = hit.object; while (o && !o.userData.onClick && !o.userData.inter) o = o.parent;
       if (o && o.userData.onClick) { o.userData.onClick(); return; }
       if (o && o.userData.inter) {
-        const it = o.userData.inter, d = Math.hypot(player.position.x - it.x, player.position.z - it.z);
+        const it = o.userData.inter, d = Math.hypot(p.x - it.x, p.z - it.z);
         if (d <= it.r + 0.5) { it.act(); return; }
         walkTo(it.x, it.z, it); return;
       }
@@ -993,13 +1097,12 @@
     if (!tMark) { tMark = new T.Mesh(new T.RingGeometry(0.3, 0.5, 20), new T.MeshBasicMaterial({ color: 0xFFE9A8, transparent: true, depthWrite: false, side: T.DoubleSide })); tMark.rotation.x = -Math.PI / 2; scene.add(tMark); }
     tMark.position.set(p.x, p.y + 0.1, p.z); tMark.visible = true; tMark.userData.life = 1;
   }
-  function walkTo(x, z, inter) { P.target = { x, z }; P.onArrive = inter; }
-  function jump() { if (P.onGround) { P.vy = 7.5; P.onGround = false; Sfx.jump(); } }
-  let nearInter = null;
-  function doInteract() { if (UI.open) return; if (nearInter) { Sfx.click(); nearInter.act(); } }
+  function walkTo(x, z, inter) { players[0].target = { x, z }; players[0].onArrive = inter; }
+  function jump(P) { if (P.onGround) { P.vy = 7.5; P.onGround = false; Sfx.jump(); } }
+  function doInteract(P) { if (!paused && P.near) { Sfx.click(); P.near.act(); } }
 
   /* ---------- 更新 ---------- */
-  let dayT = S.t || 0.3, curZone = null, bannerTimer = 0, lastSave = 0;
+  let dayT = S.t || 0.3, bannerTimer = 0, lastSave = 0;
   const tmpC1 = new T.Color(), tmpC2 = new T.Color();
   const SKY = [
     [0.00, 0x0B1A33, 0x1D3557, 0.08, 0.38], [0.21, 0x1D3557, 0x3B5B8C, 0.15, 0.42], [0.26, 0x3B6FA8, 0xF2A774, 0.6, 0.6],
@@ -1025,7 +1128,7 @@
     hemi.color.setHSL(0.58, 0.4 + night * 0.2, 0.75 - night * 0.25);
     const ang = (dayT - 0.25) * Math.PI * 2; // 日出=0
     const sx = Math.cos(ang), sy = Math.sin(ang);
-    const px = player.position.x, pz = player.position.z;
+    const px = camHead.x, pz = camHead.z;
     sun.position.set(px + sx * 50, Math.max(60, sy * 120), pz + 30);
     sun.target.position.set(px, 0, pz); sun.target.updateMatrixWorld();
     W.sunDisc.position.set(camera.position.x + sx * 420, sy * 420, camera.position.z - 150); W.sunDisc.visible = sy > -0.05;
@@ -1037,22 +1140,31 @@
     const hour = dayT * 24, idx = Math.floor(((hour + 1) % 24) / 2);
     const el = U.$('#clock'); const txt = `${SHICHEN[idx]}时${night > 0.5 ? ' · 夜' : ''}`; if (el.textContent !== txt) el.textContent = txt;
   }
-  function updatePlayer(dt) {
-    const p = player.position;
+  function updatePlayer(P, dt) {
+    const { pos: p, model: player, pet, cloudMesh } = P;
+    const wasd = !P.second, arrows = P.second || !W.isDuo(), stick = wasd && joy.active;
     let mx = 0, mz = 0;
-    if (keys.KeyW || keys.ArrowUp) mz += 1; if (keys.KeyS || keys.ArrowDown) mz -= 1;
-    if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
-    if (joy.active) { mx += joy.x; mz -= joy.y; }
-    if (mx || mz) P.target = null;
+    if ((wasd && keys.KeyW) || (arrows && keys.ArrowUp)) mz += 1;
+    if ((wasd && keys.KeyS) || (arrows && keys.ArrowDown)) mz -= 1;
+    if ((wasd && keys.KeyA) || (arrows && keys.ArrowLeft)) mx -= 1;
+    if ((wasd && keys.KeyD) || (arrows && keys.ArrowRight)) mx += 1;
+    if (stick) { mx += joy.x; mz -= joy.y; }
+    const pad = pads?.slots[P.second ? 1 : 0];
+    if (pad) { mx += pad.x; mz -= pad.y; }
+    if (mx || mz) P.target = P.onArrive = null;
     const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = -fz, rz = fx;
     let dx = fx * mz + rx * mx, dz = fz * mz + rz * mx;
     if (P.target) {
       dx = P.target.x - p.x; dz = P.target.z - p.z; const d = Math.hypot(dx, dz);
       const stopR = P.onArrive ? Math.max(0.8, P.onArrive.r - 0.6) : 0.4;
-      if (d < stopR) { const it = P.onArrive; P.target = null; P.onArrive = null; dx = dz = 0; if (it) it.act(); }
+      if (d < stopR) {
+        const it = P.onArrive; P.target = P.onArrive = null; dx = dz = 0;
+        if (it) it.act();
+        if (paused) return;
+      }
     }
     const len = Math.hypot(dx, dz);
-    const run = keys.ShiftLeft || keys.ShiftRight || (joy.active && Math.hypot(joy.x, joy.y) > 0.92);
+    const run = pad?.run || (wasd && keys.ShiftLeft) || (arrows && keys.ShiftRight) || (stick && Math.hypot(joy.x, joy.y) > 0.92);
     const speed = (run ? 9.5 : 6) * (S.wear.cloud ? 1.55 : 1);
     if (len > 0.01) {
       const k = Math.min(1, len);
@@ -1062,40 +1174,101 @@
         const ddx = nx - c.x, ddz = nz - c.z, d = Math.hypot(ddx, ddz), min = c.r + 0.4;
         if (d < min && d > 0.0001) { nx = c.x + ddx / d * min; nz = c.z + ddz / d * min; }
       }
-      if (height(nx, nz) > 0.35 || S.wear.cloud) { p.x = nx; p.z = nz; }
-      else if (height(nx, p.z) > 0.35) p.x = nx; else if (height(p.x, nz) > 0.35) p.z = nz;
-      else if (P.target) P.target = null;
-      const lim = 160; p.x = U.clamp(p.x, -lim, lim); p.z = U.clamp(p.z, -lim, lim);
+      nx = U.clamp(nx, -160, 160); nz = U.clamp(nz, -160, 160);
+      if (!S.wear.cloud && height(nx, nz) <= 0.35) {
+        if (height(nx, p.z) > 0.35) nz = p.z;
+        else if (height(p.x, nz) > 0.35) nx = p.x;
+        else { nx = p.x; nz = p.z; P.target = null; }
+      }
+      if (W.isDuo()) {
+        // 只限制本次移动越界的分量，始终可以向同伴靠近或沿边界转向。
+        const q = players[P.second ? 0 : 1].pos;
+        const d = Math.hypot(nx - q.x, nz - q.z);
+        if (d > MAX_GAP || d < 1) {
+          const k = U.clamp(d, 1, MAX_GAP) / (d || 1);
+          nx = q.x + (nx - q.x) * k; nz = q.z + (nz - q.z) * k;
+          P.target = null;
+          if (Math.max(Math.abs(nx), Math.abs(nz)) > 160 || (!S.wear.cloud && !isLand(nx, nz, 0.35)) ||
+              colliders.some(c => Math.hypot(nx - c.x, nz - c.z) < c.r + 0.4)) { nx = p.x; nz = p.z; }
+        }
+      }
+      p.x = nx; p.z = nz;
       const targetFace = Math.atan2(dx, dz);
       let df = targetFace - P.face; while (df > Math.PI) df -= Math.PI * 2; while (df < -Math.PI) df += Math.PI * 2;
       P.face += df * Math.min(1, dt * 12);
       P.walk += dt * speed * 1.6;
     } else P.walk *= 0.9;
-    const gy = Math.max(height(p.x, p.z), S.wear.cloud ? 0.6 : -99) + (S.wear.cloud ? 0.35 : 0);
+    const gy = floorY(p.x, p.z);
     P.vy -= 22 * dt; p.y += P.vy * dt;
-    if (p.y <= gy) { p.y = gy; P.vy = 0; P.onGround = true; }
+    if (P.onGround || p.y <= gy) { p.y = gy; P.vy = 0; P.onGround = true; }
     player.rotation.y = P.face;
     const parts = player.userData.parts, sw = Math.sin(P.walk) * Math.min(1, len * 3);
     parts.arms[0].rotation.x = sw * 0.7; parts.arms[1].rotation.x = -sw * 0.7;
     parts.feet[0].position.z = 0.05 + sw * 0.22; parts.feet[1].position.z = 0.05 - sw * 0.22;
     parts.body.position.y = Math.abs(Math.cos(P.walk)) * 0.06 * Math.min(1, len * 3);
     P.disc.position.set(p.x, height(p.x, p.z) + 0.06, p.z);
-    if (cloudMesh) cloudMesh.children.forEach((b, i) => { b.position.y = Math.sin(clock.elapsedTime * 3 + i) * 0.06; });
+    if (S.wear.cloud) cloudMesh.children.forEach((b, i) => { b.position.y = Math.sin(clock.elapsedTime * 3 + i) * 0.06; });
     // 宠物
     if (pet) {
       const bx = p.x - Math.sin(P.face) * 1.6 + Math.cos(P.face) * 1.1, bz = p.z - Math.cos(P.face) * 1.6 - Math.sin(P.face) * 1.1;
       pet.position.x += (bx - pet.position.x) * Math.min(1, dt * 4); pet.position.z += (bz - pet.position.z) * Math.min(1, dt * 4);
       const t = clock.elapsedTime;
-      let py = height(pet.position.x, pet.position.z);
+      let py = floorY(pet.position.x, pet.position.z);
       if (pet.userData.fly) { py = Math.max(py, p.y) + 2.2 + Math.sin(t * 2) * 0.3; pet.userData.wings.forEach((w, i) => { w.rotation.z = Math.sin(t * 8) * 0.5 * (i ? -1 : 1); }); }
       if (pet.userData.hop) py += Math.abs(Math.sin(t * 6)) * 0.3 * Math.min(1, len * 4);
       pet.position.y += (py - pet.position.y) * Math.min(1, dt * 8);
       pet.rotation.y = Math.atan2(p.x - pet.position.x, p.z - pet.position.z);
     }
   }
+  const tagPoint = new T.Vector3();
+  function updateTags() {
+    camera.updateMatrixWorld();
+    for (const P of players) {
+      tagPoint.copy(P.pos); tagPoint.y += 2.35; tagPoint.project(camera);
+      P.tagX = (1 + tagPoint.x) * innerWidth / 2;
+      P.tagY = (1 - tagPoint.y) * innerHeight / 2;
+    }
+    const [a, b] = players;
+    if (Math.abs(a.tagX - b.tagX) < 46 && Math.abs(a.tagY - b.tagY) < 30) {
+      const mid = (a.tagX + b.tagX) / 2, shift = a.tagX <= b.tagX ? 23 : -23;
+      a.tagX = mid - shift; b.tagX = mid + shift;
+    }
+    for (const P of players) P.tag.style.transform = `translate(${P.tagX}px,${P.tagY}px) translate(-50%,-100%)`;
+  }
+  let lift = 0, atLimit = false;
+  function framePair(dt) {
+    const a = players[0].pos, b = players[1].pos;
+    camHead.copy(a).lerp(b, 0.5); camHead.y += 1.3;
+    const dx = (b.x - a.x) / 2, dy = (b.y - a.y) / 2, dz = (b.z - a.z) / 2;
+    const gap = Math.hypot(dx, dz) * 2;
+    if (!atLimit && gap >= MAX_GAP - 0.01) {
+      atLimit = true;
+      UI.toast({ big: '伴', t1: '走得太远啦，往同伴身边走吧', t2: '按 R 召回 2P' });
+    } else if (gap < MAX_GAP - 2) atLimit = false;
+    const sin = Math.sin(cam.yaw), cos = Math.cos(cam.yaw);
+    const pitch = Math.max(cam.pitch, 0.52 + gap * 0.014);
+    const dist = cam.dist + gap * 0.4;
+    // 建筑挡住视线时抬高镜头，避免拉近后另一人跑出画面。
+    camDir.set(sin * Math.cos(pitch), Math.sin(pitch), cos * Math.cos(pitch));
+    camRay.set(camHead, camDir); camRay.far = dist;
+    const blocked = camRay.intersectObjects(SOLIDS, true).length > 0;
+    lift = U.lerp(lift, blocked ? 1 : 0, Math.min(1, dt * 5));
+    const angle = U.lerp(pitch, Math.max(pitch, 1.18), lift), cp = Math.cos(angle), sp = Math.sin(angle);
+    // 将半间距投影到镜头的右、上、纵深方向，给脚底和头顶标识留白。
+    const along = dx * sin + dz * cos, tan = Math.tan(camera.fov * Math.PI / 360);
+    const width = Math.abs(dx * cos - dz * sin) + 1.2, up = Math.abs(dy * cp - along * sp) + 1.9;
+    const fit = Math.abs(along * cp + dy * sp) + Math.max(width / (camera.aspect * 0.82), up / 0.68) / tan;
+    camCur = Math.max(fit, U.lerp(camCur, Math.max(dist, fit), Math.min(1, dt * 5)));
+    camDir.set(sin * cp, sp, cos * cp);
+    camera.position.copy(camHead).addScaledVector(camDir, camCur);
+    camera.position.y = Math.max(camera.position.y, height(camera.position.x, camera.position.z) + 1.2);
+    camera.lookAt(camHead);
+    updateTags();
+  }
   function updateCamera(dt) {
     let dy = cam.tYaw - cam.yaw; cam.yaw += dy * Math.min(1, dt * 10);
-    const p = player.position;
+    if (W.isDuo()) return framePair(dt);
+    const p = players[0].pos;
     const cx = p.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist;
     const cz = p.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist;
     let cy = p.y + 1.4 + Math.sin(cam.pitch) * cam.dist;
@@ -1112,35 +1285,37 @@
   }
   const camRay = new T.Raycaster(), camHead = new T.Vector3(), camDir = new T.Vector3();
   let camCur = 11;
-  let promptShownFor = null;
-  function updateInteract() {
-    const p = player.position; let best = null, bd = 1e9;
-    for (const it of inters) { const d = Math.hypot(p.x - it.x, p.z - it.z); if (d < it.r && d < bd) { bd = d; best = it; } }
-    nearInter = best;
-    const el = U.$('#prompt');
-    if (best && !UI.open) {
-      if (promptShownFor !== best || el.hidden || U.$('#prompt-text').textContent !== best.text) { U.$('#prompt-text').textContent = best.text; el.hidden = false; promptShownFor = best; }
-      U.$('#prompt .k').textContent = document.body.classList.contains('touch') ? '点' : 'E';
-    } else if (!el.hidden) { el.hidden = true; promptShownFor = null; }
+  function updateInteract(P) {
+    const p = P.pos; let best = null, bd = Infinity;
+    for (const it of inters) {
+      if (it.duoOrPad && !W.isDuo() && !padCount) continue;
+      const d = Math.hypot(p.x - it.x, p.z - it.z);
+      if (d < it.r && d < bd) { bd = d; best = it; }
+    }
+    const el = P.prompt;
+    if (P.near !== best || (best && el.hidden)) {
+      P.near = best;
+      el.hidden = !best;
+    }
+    if (best && el.lastElementChild.textContent !== best.text) el.lastElementChild.textContent = best.text;
     // 地区横幅
     let z = null;
     for (const zn of ZONES) if (Math.hypot(p.x - zn.x, p.z - zn.z) < zn.r * 0.9) z = zn;
     if (Math.hypot(p.x - PEAK.x, p.z - PEAK.z) < 7) z = { id: 'peak', name: '诗词山顶', sub: '一览众山小' };
     if (Math.hypot(p.x - ISLET.x, p.z - ISLET.z) < 8) z = { id: 'islet', name: '蓬莱小岛', sub: '海上仙山' };
-    if (z && (!curZone || curZone.id !== z.id)) {
+    if (z && z.id !== P.zone && !players.some(other => other.zone === z.id)) {
       U.$('#zb-name').textContent = z.name; U.$('#zb-sub').textContent = z.sub;
       U.$('#zone-banner').classList.add('show'); clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => U.$('#zone-banner').classList.remove('show'), 2600);
       if (!S.visited[z.id]) { S.visited[z.id] = 1; Reward.give(20, 5, true); UI.toast({ big: '游', t1: `初次来到「${z.name}」`, t2: '奖励 20 学识、5 铜钱', ms: 2600 }); }
     }
-    curZone = z;
+    P.zone = z && z.id;
   }
   function updateSpirits(t) {
-    const p = player.position;
     for (let i = SPIRITS.length - 1; i >= 0; i--) {
       const s = SPIRITS[i];
       s.sp.position.y = s.y0 + Math.sin(t * 2 + s.ph) * 0.35;
-      if (Math.hypot(p.x - s.x, p.z - s.z) < 1.7 && Math.abs(p.y + 1 - s.sp.position.y) < 2.5) collectSpirit(s);
+      if (players.some(({ pos: p }) => Math.hypot(p.x - s.x, p.z - s.z) < 1.7 && Math.abs(p.y + 1 - s.sp.position.y) < 2.5)) collectSpirit(s);
     }
   }
   function updateWater(t) {
@@ -1186,28 +1361,58 @@
       [[PEAK, '鹳雀楼'], [ISLET, '蓬莱岛']].forEach(([pt, n]) => { const [x, y] = toMap(pt.x, pt.z, N); g.font = `${12 * k}px ${BRUSH}`; g.fillStyle = '#1B2226'; g.fillText(n, x, y - 9 * k); g.beginPath(); g.arc(x, y, 3 * k, 0, 7); g.fill(); });
     }
     SPIRITS.forEach(s => { const [x, y] = toMap(s.x, s.z, N); g.fillStyle = '#FFD36B'; g.beginPath(); g.arc(x, y, 2.2 * k, 0, 7); g.fill(); });
-    const [px, py] = toMap(player.position.x, player.position.z, N);
-    g.translate(px, py); g.rotate(-P.face + Math.PI);
-    g.fillStyle = '#C0392B'; g.strokeStyle = '#fff'; g.lineWidth = 2 * k;
-    g.beginPath(); g.moveTo(0, -9 * k); g.lineTo(6 * k, 7 * k); g.lineTo(0, 3 * k); g.lineTo(-6 * k, 7 * k); g.closePath(); g.fill(); g.stroke();
+    const [one, two] = players;
+    if (two) {
+      // 并肩时略微分开双点，乘云出海时将它们保留在地图边缘。
+      const dx = two.pos.x - one.pos.x, dz = two.pos.z - one.pos.z, d = Math.hypot(dx, dz);
+      let x = one.pos.x + dx / 2, z = one.pos.z + dz / 2;
+      const scale = Math.max(1, (big ? Math.max(Math.abs(x), Math.abs(z)) : Math.hypot(x, z)) / 134);
+      x /= scale; z /= scale;
+      const offset = Math.max(7, d / 2), a = Math.atan2(dz, dx);
+      for (const side of [-1, 1]) {
+        const [px, py] = toMap(x + side * Math.cos(a) * offset, z + side * Math.sin(a) * offset, N);
+        g.fillStyle = side < 0 ? '#1668BC' : '#C4570B'; g.strokeStyle = '#fff'; g.lineWidth = 2 * k;
+        g.beginPath(); g.arc(px, py, 5.8 * k, 0, 7); g.fill(); g.stroke();
+      }
+    } else {
+      const [px, py] = toMap(one.pos.x, one.pos.z, N);
+      g.translate(px, py); g.rotate(-one.face + Math.PI);
+      g.fillStyle = '#C0392B'; g.strokeStyle = '#fff'; g.lineWidth = 2 * k;
+      g.beginPath(); g.moveTo(0, -9 * k); g.lineTo(6 * k, 7 * k); g.lineTo(0, 3 * k); g.lineTo(-6 * k, 7 * k); g.closePath(); g.fill(); g.stroke();
+    }
     g.restore();
   };
 
   /* ---------- 对外 ---------- */
-  W.pause = v => { paused = v; if (v) { for (const k in keys) keys[k] = false; joy.active = false; } };
+  W.pause = v => {
+    paused = v;
+    if (!v) return;
+    for (const k in keys) keys[k] = false;
+    joy.reset();
+    for (const P of players) {
+      P.prompt.hidden = true;
+      if (W.isDuo()) P.target = P.onArrive = null;
+    }
+  };
   W.teleport = id => {
     const zn = ZONES.find(z => z.id === id) || (id === 'peak' ? { x: PEAK.x + 5, z: PEAK.z - 5 } : id === 'islet' ? { x: ISLET.x - 3, z: ISLET.z + 3 } : null);
     if (!zn) return;
     const a = Math.atan2(-zn.z, -zn.x), d = zn.r ? ({ center: 7, pinyin: 11.5, hanzi: 6.5 }[zn.id] || 5) : 0;
     let x = zn.x + Math.cos(a) * d, z = zn.z + Math.sin(a) * d;
     for (let i = 0; i < 20 && colliders.some(c => Math.hypot(c.x - x, c.z - z) < c.r + 0.5); i++) { x += Math.cos(a) * 1; z += Math.sin(a) * 1; }
-    burst(player.position.x, player.position.y + 1, player.position.z, 0xFFFFFF, 50, 3);
-    player.position.set(x, height(x, z) + 0.5, z); P.target = null;
+    const p = players[0].pos;
+    burst(p.x, p.y + 1, p.z, 0xFFFFFF, 50, 3);
     cam.tYaw = cam.yaw = Math.atan2(x - zn.x, z - zn.z);
+    place(players[0], { x, z });
+    if (W.isDuo()) placePartner();
+    S.pos = { x, z }; Save.soon();
     Sfx.whoosh();
     setTimeout(() => burst(x, height(x, z) + 1, z, 0xFFFFFF, 50, 3), 100);
   };
-  W.playerPos = () => player && { x: player.position.x, z: player.position.z };
+  W.playerPos = (number = 1) => {
+    const P = players[number - 1];
+    return P && { x: P.pos.x, z: P.pos.z };
+  };
 
   W.init = async function (canvas, progress) {
     renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -1255,7 +1460,13 @@
     const loop = () => {
       requestAnimationFrame(loop);
       const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-      if (!paused) { updatePlayer(dt); updateInteract(); updateSpirits(t); }
+      pads?.poll(dt);
+      for (const P of players) {
+        if (paused) break;
+        updatePlayer(P, dt);
+        if (!paused) updateInteract(P);
+      }
+      if (!paused) updateSpirits(t);
       updateCamera(dt);
       updateDay(paused ? 0 : dt);
       anims.forEach(f => f(t, dt));
@@ -1269,7 +1480,7 @@
       }
       if (tMark && tMark.visible) { tMark.userData.life -= dt; tMark.material.opacity = tMark.userData.life; if (tMark.userData.life <= 0) tMark.visible = false; }
       mmT += dt; if (mmT > 0.1) { mmT = 0; W.drawMap(mini); }
-      if (t - lastSave > 5) { lastSave = t; S.pos = { x: player.position.x, z: player.position.z }; Save.soon(); }
+      if (!paused && t - lastSave > 5) { lastSave = t; S.pos = W.playerPos(); Save.soon(); }
       renderer.render(scene, camera);
     };
     loop();

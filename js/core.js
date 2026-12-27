@@ -97,10 +97,19 @@
     return a;
   }
   let saveTimer = 0;
+  let resetting = false;
   const Save = window.Save = {
-    now() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } },
+    now() {
+      if (resetting) return; // 清档引起的页面卸载不能把旧进度写回去。
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+    },
     soon() { clearTimeout(saveTimer); saveTimer = setTimeout(Save.now, 400); },
-    reset() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } location.reload(); },
+    reset() {
+      resetting = true;
+      clearTimeout(saveTimer);
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) { }
+      location.reload();
+    },
     rank(xp = S.xp) { let r = 0; RANKS.forEach((k, i) => { if (xp >= k.xp) r = i; }); return r; },
     RANKS
   };

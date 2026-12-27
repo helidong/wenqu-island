@@ -16,6 +16,7 @@
   --azurite:#1E5B78; --azurite-deep:#123E54; --malachite:#3E8E6E; --malachite-soft:#CFE5D8;
   --cinnabar:#C0392B; --cinnabar-deep:#8E2419; --gold:#D4A33B; --gold-soft:#F3DFA8;
   --good:#2F8F5B; --bad:#C0392B;
+  --p1:#1668BC; --p2:#C4570B;
   --hud:rgba(18,30,38,.78); --hud-line:rgba(243,223,168,.35);
   --f-brush:"Ma Shan Zheng","STXingkai","Kaiti SC","KaiTi",serif;
   --f-kai:"Kaiti SC","STKaiti","KaiTi","楷体","Noto Serif SC",serif;
@@ -58,14 +59,19 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outl
 .abtn kbd{font-family:var(--f-sans);font-size:9px;opacity:.6}
 .abtn:active{transform:translateY(1px)}
 
-#prompt{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:11;background:var(--paper);color:var(--ink);border:2px solid var(--azurite);border-radius:999px;padding:10px 22px 10px 12px;font-size:16px;font-weight:500;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:bob 1.6s ease-in-out infinite}
-#prompt .k{background:var(--azurite);color:#fff;border-radius:8px;padding:2px 8px;font-size:13px}
+#prompts{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:11;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:max-content;max-width:calc(100% - 32px);animation:bob 1.6s ease-in-out infinite}
+#prompts button{background:var(--paper);color:var(--ink);border:2px solid var(--color,var(--azurite));border-radius:999px;padding:10px 22px 10px 12px;font-size:16px;font-weight:500;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#prompts .k,.badge{background:var(--color,var(--azurite));color:#fff;border-radius:8px;padding:2px 8px;font:bold 14px/1.4 var(--f-sans);white-space:nowrap}
+.p1,.duo #prompt{--color:var(--p1)}
+.p2,.duo #prompt2{--color:var(--p2)}
+.player-tag{display:none;position:fixed;top:0;left:0;z-index:9;border:2px solid #fff;box-shadow:0 2px 6px #0006;pointer-events:none;will-change:transform}
+.duo .player-tag{display:block}
 @keyframes bob{50%{transform:translate(-50%,-4px)}}
 
 #joy{position:fixed;left:22px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;background:rgba(18,30,38,.35);border:2px solid rgba(243,223,168,.4);z-index:10;touch-action:none;display:none}
 #joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(243,223,168,.85);box-shadow:0 2px 8px rgba(0,0,0,.3)}
 body.touch #joy{display:block}
-body.touch #prompt{bottom:calc(160px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 32px)}
+body.touch #prompts{bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 .hint-keys{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9;font-size:12px;color:#F6EEDB;background:var(--hud);padding:6px 10px;border-radius:10px;line-height:1.6}
 body.touch .hint-keys{display:none}
 
@@ -192,7 +198,7 @@ body.touch .hint-keys{display:none}
 .poem{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .poem .pt{font-family:var(--f-brush);font-size:38px;line-height:1.2}
 .poem .pa{color:var(--ink-soft);font-size:14px;letter-spacing:.1em}
-.poem .pl{font-family:var(--f-kai);font-size:clamp(20px,4.6vw,27px);line-height:1.8;letter-spacing:.12em}
+.poem .pl{display:block;width:100%;border:0;background:transparent;padding:0;color:inherit;font-family:var(--f-kai);font-size:clamp(20px,4.6vw,27px);line-height:1.8;letter-spacing:.12em}
 .poem .pl.hl{color:var(--cinnabar)}
 .note{max-width:60ch;background:#fff;border-radius:6px;padding:10px 14px;line-height:1.7;font-size:14.5px;border:1px solid var(--paper-edge);text-align:left}
 .list{display:flex;flex-direction:column;gap:6px}
@@ -244,8 +250,19 @@ body.touch .hint-keys{display:none}
 .item .swatch{height:46px;border-radius:10px;display:grid;place-items:center;font-size:28px}
 
 /* 开始画面 */
-#title{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,rgba(242,236,223,.25),rgba(18,62,84,.75));padding:16px}
-.tcard{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:560px}
+#title{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:auto;background:radial-gradient(ellipse at 50% 30%,rgba(242,236,223,.25),rgba(18,62,84,.75));padding:16px}
+.tcard{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:min(560px,100%);min-width:0}
+.start-row{display:flex;gap:clamp(8px,3vw,20px)}
+#start-duo{background:var(--azurite);box-shadow:0 6px 0 var(--azurite-deep)}
+#start-duo:active{box-shadow:0 3px 0 var(--azurite-deep)}
+#duo-guide{display:grid;gap:4px;text-align:left}
+[data-pad-focus]{outline:4px solid #1170bf!important;outline-offset:3px;scroll-margin:10px}
+#title [data-pad-focus]{outline-color:#ffdb81!important}
+#pad-info{margin-top:5px;color:var(--gold-soft)}
+.tkeys #duo-guide{margin-top:6px;padding-top:6px;border-top:1px solid var(--hud-line)}
+#duo-guide strong{color:var(--gold-soft);text-align:center}
+#duo-guide .badge{margin-right:6px;border:1px solid #fff9;font-size:12px}
+.duo .hint-keys{font-size:13px;max-width:calc(100% - 320px)}
 .tmain{font-family:var(--f-brush);font-size:clamp(50px,13vw,112px);white-space:nowrap;line-height:1;color:#FFF8EA;text-shadow:0 4px 0 var(--azurite-deep),0 0 40px rgba(0,0,0,.35);letter-spacing:.04em}
 .tsub{color:#FFF8EA;font-size:15px;letter-spacing:.4em;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .tzones{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -253,10 +270,19 @@ body.touch .hint-keys{display:none}
 .tzones b{font-family:var(--f-brush);font-weight:400;font-size:17px;color:var(--cinnabar);margin-right:4px}
 .startbtn{font-family:var(--f-brush);font-size:30px;padding:10px 40px;border-radius:14px;background:var(--cinnabar);color:#FFF4E6;border:3px solid var(--gold-soft);box-shadow:0 6px 0 var(--cinnabar-deep)}
 .startbtn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--cinnabar-deep)}
-.tkeys{color:#F6EEDB;font-size:13px;line-height:1.8;background:rgba(18,30,38,.55);border-radius:12px;padding:8px 14px}
-#loading{color:#FFF8EA;font-size:13px}
+.tkeys{color:#F6EEDB;font-size:13px;line-height:1.8;background:var(--hud);border-radius:12px;padding:8px 14px}
+#loading{color:#FFF8EA;font-size:13px;text-shadow:0 1px 4px #123E54}
 
+@media (max-height:550px){
+  .tcard{gap:8px}
+  .tmain{font-size:50px}
+  .tzones{display:none}
+  .tsub{display:none}
+}
 @media (max-width:600px){
+  .startbtn{font-size:clamp(20px,6vw,28px);padding:10px 4vw;white-space:nowrap}
+  .tkeys{padding:8px;font-size:12px}
+  .duo .hint-keys{display:none}
   #minimap{width:104px;height:104px}
   .rankinfo{min-width:90px}
   #hud-top{max-width:calc(100% - 132px)}
@@ -268,7 +294,7 @@ body.touch .hint-keys{display:none}
   .opt{font-size:18px}
 }
 @media (prefers-reduced-motion:reduce){
-  #prompt{animation:none}
+  #prompts{animation:none}
   .toast,.result .bigseal{animation:none}
 }
 </style>
@@ -309,8 +335,15 @@ body.touch .hint-keys{display:none}
 </div>
 
 <div id="joy" aria-hidden="true"><i></i></div>
-<div class="hint-keys" id="hint-keys" hidden>WASD / 方向键 移动 · 空格 跳 · 拖动鼠标 转视角 · 滚轮 缩放 · E 互动 · Shift 奔跑</div>
-<button id="prompt" hidden><span class="k">E</span><span id="prompt-text">互动</span></button>
+<div class="hint-keys" id="hint-keys" hidden>
+  <div id="keyboard-keys">WASD / 方向键 移动 · 空格 跳 · 拖动鼠标 转视角 · 滚轮 缩放 · E 互动 · Shift 奔跑</div>
+  <div id="pad-keys" hidden>手柄 · 左摇杆移动 · 右摇杆视角 · A 跳 · X 互动 · RT 跑 · LB 图鉴 · RB 地图 · ☰ 星君</div>
+</div>
+<div class="player-tag badge p1">1P</div><div class="player-tag badge p2">2P</div>
+<div id="prompts">
+  <button id="prompt" hidden><span class="k">E</span><span id="prompt-text">互动</span></button>
+  <button id="prompt2" hidden><span class="k">2P · Enter</span><span>互动</span></button>
+</div>
 <div id="toasts"></div>
 <div id="modal" hidden></div>
 
@@ -321,9 +354,20 @@ body.touch .hint-keys{display:none}
     <div class="tzones">
       <span><b>拼音村</b>声韵调</span><span><b>汉字林</b>识字写字</span><span><b>成语城</b>故事接龙</span><span><b>诗词山</b>古诗飞花</span><span><b>历史长廊</b>五千年</span>
     </div>
-    <button class="startbtn" id="start" disabled>登岛探险</button>
+    <div class="start-row">
+      <button class="startbtn" id="start" disabled>登岛探险</button>
+      <button class="startbtn" id="start-duo" disabled>双人探险</button>
+    </div>
     <div id="loading">正在铺开画卷…</div>
-    <div class="tkeys">走近发光的人物和石碑按 <b>E</b>（手机点按钮）互动<br>收集飘浮的<b>字灵</b>、寻找藏起来的<b>宝箱</b>，考取<b>状元</b>！</div>
+    <div class="tkeys">
+      单人走近人物或石碑按 <b>E</b> 互动，手机点按钮
+      <div id="pad-info" role="status">Xbox 手柄 · 按任意键连接 · 双人时一只手柄控制 2P，两只各控一人</div>
+      <div id="duo-guide">
+        <strong>双人同屏 · 共用进度 · R 召回 2P</strong>
+        <div><b class="badge p1">1P</b>WASD 移动 · 空格跳 · E 互动 · 左 Shift 跑</div>
+        <div><b class="badge p2">2P</b>方向键移动 · / 跳 · Enter 互动 · 右 Shift 跑</div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -335,9 +379,10 @@ body.touch .hint-keys{display:none}
 <script charset="utf-8" src="js/data/poems.js"></script>
 <script charset="utf-8" src="js/data/history.js"></script>
 <script charset="utf-8" src="js/data/curriculum.js"></script>
-<script charset="utf-8" src="js/core.js"></script>
-<script charset="utf-8" src="js/world.js"></script>
-<script charset="utf-8" src="js/games.js"></script>
-<script charset="utf-8" src="js/main.js"></script>
+<script charset="utf-8" src="js/core.js?v=coop-1"></script>
+<script src="gamepad.js?v=coop-1"></script>
+<script charset="utf-8" src="js/world.js?v=coop-1"></script>
+<script charset="utf-8" src="js/games.js?v=coop-1"></script>
+<script charset="utf-8" src="js/main.js?v=coop-1"></script>
 </body>
 </html>

@@ -35,6 +35,16 @@
     if (first) setTimeout(() => UI.toast({ big: '印', t1: `获得印章「${sealName}」`, t2: '在图鉴里可以看到所有印章', ms: 3000 }), 600);
   }
 
+  // 等待自动换题时不要把手柄焦点移到常驻的“返回”按钮。
+  function advanceAfter(m, next, ms) {
+    m.advancing = true;
+    setTimeout(() => {
+      if (UI.cur !== m) return;
+      m.advancing = false;
+      next();
+    }, ms);
+  }
+
   /* 通用选择题流程 */
   function runQuiz({ id, title, sub, back, rounds = 10, make, sealName }) {
     const again = () => runQuiz({ id, title, sub, back, rounds, make, sealName });
@@ -42,6 +52,8 @@
     let i = 0, score = 0, combo = 0;
     const used = new Set();
     const next = () => {
+      // 答对后可能延迟换题，旧卷轴关闭后不能再弹出成绩或发奖。
+      if (UI.cur !== m) return;
       if (i >= rounds) return finish({ id, title, score, total: rounds, back, sealName, again });
       let q = null;
       for (let k = 0; k < 20 && !q; k++) { const c = make(i, used); if (c && !used.has(c.key)) q = c; }
@@ -57,7 +69,10 @@
         <div class="opts">${opts.map((o, k) => `<button class="opt ${q.cls || ''}" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>
         <div class="expl-wrap" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px"></div></div>`;
       bindSpeak(m.body);
-      if (q.speak) setTimeout(() => Voice.say(q.speak), 250);
+      if (q.speak) {
+        const round = i;
+        setTimeout(() => { if (UI.cur === m && i === round) Voice.say(q.speak); }, 250);
+      }
       $$('.opt', m.body).forEach(b => b.onclick = () => {
         const o = opts[+b.dataset.k];
         $$('.opt', m.body).forEach((bb, k) => { bb.disabled = true; if (opts[k].ok) bb.classList.add('ok'); });
@@ -74,7 +89,7 @@
           bindSpeak(ex);
           $('#q-next').onclick = () => { Sfx.click(); next(); };
           $('#q-next').focus();
-        } else setTimeout(next, 750);
+        } else advanceAfter(m, next, 750);
       });
     };
     next();
@@ -91,7 +106,7 @@
           ${it.seal ? `<span class="stamp">${UI.sealHTML(it.seal, !seal)}</span>` : ''}</button>`;
     }).join('')}</div>`;
     $$('.mcard', m.body).forEach(b => b.onclick = () => { Sfx.click(); items[+b.dataset.k].run(); });
-    if (say) { const plain = say.replace(/<[^>]+>/g, ''); setTimeout(() => Voice.say(plain), 200); }
+    if (say) { const plain = say.replace(/<[^>]+>/g, ''); setTimeout(() => { if (UI.cur === m) Voice.say(plain); }, 200); }
     return m;
   }
 
@@ -265,8 +280,8 @@
     const zoneBtns = World.zones.slice(1).map(z => `<button class="btn small ${S.visited[z.id] ? 'ghost' : 'red'}" data-tp="${z.id}">${S.visited[z.id] ? '' : '未去过 · '}${esc(z.name)}</button>`).join('');
     m.body.innerHTML = `<div class="npc-say"><div class="npc-face">墨</div><div class="bubble">我是小墨！这座岛叫<b>文曲岛</b>，岛上藏着好多学问。跟着路走，就能到各个学堂。</div></div>
       <div class="cols2">
-        <div class="note"><b>怎么走</b><br>电脑：WASD 或方向键移动，按住 Shift 跑，空格跳，拖动鼠标转视角，滚轮缩放。<br>手机：左下摇杆移动，拖动屏幕转视角，双指缩放。也可以<b>点一下地面</b>走过去。</div>
-        <div class="note"><b>怎么学</b><br>头上有红色「学」字的是<b>考官</b>，靠近后按 E（手机点按钮）就能学习和闯关。石碑、牌匾、钟、池塘……很多东西都能互动！</div>
+        <div class="note"><b>怎么走</b><br>${World.isDuo() ? '1P 用 WASD 移动，空格跳，左 Shift 跑。<br>2P 用方向键移动，斜杠 / 跳，右 Shift 跑。<br>别离得太远，按 R 可把 2P 召回身边。' : '电脑：WASD 或方向键移动，按住 Shift 跑，空格跳，拖动鼠标转视角，滚轮缩放。<br>手机：左下摇杆移动，拖动屏幕转视角，双指缩放。也可以<b>点一下地面</b>走过去。'}</div>
+        <div class="note"><b>怎么学</b><br>头上有红色「学」字的是<b>考官</b>，${World.isDuo() ? '谁走近谁就能互动，1P 按 E，2P 按 Enter。答题时两人一起停下，共享进度。' : '靠近后按 E（手机点按钮）就能学习和闯关。'}石碑、牌匾、钟、池塘……很多东西都能互动！</div>
         <div class="note"><b>字灵</b><br>地上飘着金色的字，那是<b>字灵</b>。走过去就能收集，还会读给你听。每收集 10 个有额外奖励。小地图上的黄点就是字灵。</div>
         <div class="note"><b>宝箱</b><br>岛上藏着 ${HUD.chestTotal} 个宝箱，里面有<b>知识卡</b>和铜钱。山顶、海上小岛、瀑布边……都去找找！</div>
         <div class="note"><b>科举升级</b><br>学识从童生→秀才→举人→贡士→进士→探花→榜眼→<b>状元</b>。每个小游戏答对八成就能盖一枚<b>印章</b>。</div>
@@ -455,7 +470,7 @@
         <div class="hz-py">${esc(h.py)} ${speakBtn(ch)}</div>
         <dl class="kv"><dt>部首</dt><dd style="${KAI_STYLE};font-size:20px">${esc(h.rad || '—')}</dd><dt>笔画</dt><dd id="strokes-n">—</dd>${h.lv ? `<dt>年级</dt><dd>${['', '一年级', '二年级', '三年级'][h.lv] || ''}</dd>` : ''}
         ${combo ? `<dt>字形</dt><dd>${esc(combo.parts.join(' + '))}</dd>` : ''}${picto ? `<dt>象形</dt><dd>${esc(picto.emoji)} ${esc(picto.hint)}</dd>` : ''}</dl>
-        <div><div class="lbl">组词</div><div class="wordchips">${(h.words || []).map(w => `<span class="wordchip" data-say="${esc(w)}">${esc(w)}</span>`).join('')}</div></div>
+        <div><div class="lbl">组词</div><div class="wordchips">${(h.words || []).map(w => `<button class="wordchip" data-say="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>
         ${h.s ? `<div><div class="lbl">例句</div><div style="${KAI_STYLE};font-size:20px;line-height:1.6">${esc(h.s)} ${speakBtn(h.s, 1)}</div></div>` : ''}
         <div class="row" id="hz-nav"></div>
       </div></div>`;
@@ -486,8 +501,9 @@
     const m = UI.modal({ title: '描红练字', sub: '跟着笔顺写 5 个字', back });
     const pool = hz().filter(h => h.lv === 1);
     const list = sample(pool.length ? pool : hz(), 5);
-    let i = 0, score = 0, wr = null;
+    let i = 0, score = 0;
     const nextChar = async () => {
+      if (UI.cur !== m) return;
       if (i >= list.length) return finish({ id: 'hz-write', title: '描红练字', score, total: list.length, back, sealName: '笔墨', again: hzWrite });
       const h = list[i];
       m.body.innerHTML = `<div class="qwrap"><div class="qtop"><span>第 ${i + 1} / ${list.length} 个</span><div class="qprog"><i style="width:${i / list.length * 100}%"></i></div><span>写好 ${score}</span></div>
@@ -498,22 +514,34 @@
       bindSpeak(m.body); Voice.say(h.c);
       await loadStrokes();
       if (!document.body.contains(m.body)) return;
-      wr = makeWriter($('#hw'), h.c, Math.min(260, $('.tzg', m.body).clientWidth), { showCharacter: false });
+      const wr = makeWriter($('#hw'), h.c, Math.min(260, $('.tzg', m.body).clientWidth), { showCharacter: false });
+      const skip = $('#skip'), demo = $('#demo');
+      const active = () => UI.cur === m && skip.isConnected && !skip.disabled;
+      m.cleanup = () => { skip.disabled = true; try { wr?.cancelQuiz(); } catch (e) { } };
       if (!wr) { $('#wmsg').textContent = '这个字暂时没有笔顺数据，看一看，下一个吧。'; }
-      const startQuiz = () => wr && wr.quiz({
+      const startQuiz = () => wr && active() && wr.quiz({
         showHintAfterMisses: 2, onMistake: () => Sfx.no(), onCorrectStroke: () => Sfx.click(),
         onComplete: ({ totalMistakes }) => {
+          if (!active()) return;
+          skip.disabled = demo.disabled = true;
           const good = totalMistakes <= 2; if (good) score++;
           Sfx.ok(); Reward.give(good ? 8 : 3, 1, true); Reward.learn('hanzi', h.c, 2);
           $('#wmsg').innerHTML = `<b>${good ? '写得真好！' : '写完了，再多练练～'}</b> 错了 ${totalMistakes} 笔`;
-          i++; setTimeout(nextChar, 1400);
+          i++; advanceAfter(m, nextChar, 1400);
         }
       });
       startQuiz();
-      $('#demo').onclick = () => { if (!wr) return; wr.cancelQuiz(); wr.showCharacter(); wr.animateCharacter({ onComplete: () => { wr.hideCharacter(); startQuiz(); } }); };
-      $('#skip').onclick = () => { if (wr) wr.cancelQuiz(); i++; nextChar(); };
+      demo.onclick = () => {
+        if (!wr || !active()) return;
+        demo.disabled = true;
+        wr.cancelQuiz(); wr.showCharacter();
+        wr.animateCharacter({ onComplete: () => {
+          if (!active()) return;
+          demo.disabled = false; wr.hideCharacter(); startQuiz();
+        } });
+      };
+      skip.onclick = () => { m.cleanup(); i++; nextChar(); };
     };
-    m.cleanup = () => { try { wr && wr.cancelQuiz(); } catch (e) { } };
     nextChar();
   }
 
@@ -559,6 +587,7 @@
     let step = 1, score = 0;
     const total = chain.length - 1;
     const draw = (msg) => {
+      if (UI.cur !== m) return;
       if (step > total) return finish({ id: 'cy-chain', title: '成语接龙', score, total, back, sealName: '接龙', again: cyChain });
       const cur = chain[step - 1], need = [...cur].pop(), right = chain[step];
       const ds = sample(GD.chengyu.filter(c => c.w[0] !== need && !chain.includes(c.w)), 3).map(c => c.w);
@@ -571,7 +600,7 @@
         const o = opts[+b.dataset.k];
         $$('.opt', m.body).forEach((bb, k) => { bb.disabled = true; if (opts[k].ok) bb.classList.add('ok'); });
         if (o.ok) { score++; Sfx.ok(); Reward.give(8, 2, true); Reward.learn('chengyu', right, 2); } else { b.classList.add('no'); Sfx.no(); }
-        step++; setTimeout(() => draw(), o.ok ? 700 : 1300);
+        step++; advanceAfter(m, draw, o.ok ? 700 : 1300);
       });
     };
     draw();
@@ -581,6 +610,7 @@
     const boards = 3, per = 4; let board = 0, mistakes = 0;
     const m = UI.modal({ title: '释义连连看', sub: '先点成语，再点它的意思', back });
     const draw = () => {
+      if (UI.cur !== m) return;
       if (board >= boards) { const sc = Math.max(0, boards * per - mistakes); return finish({ id: 'cy-match', title: '释义连连看', score: sc, total: boards * per, back, sealName: '释义', again: cyMatch }); }
       const set = sample(GD.chengyu, per); const means = shuffle(set);
       let sel = null, done = 0;
@@ -591,7 +621,7 @@
       $$('[data-m]', m.body).forEach(b => b.onclick = () => {
         if (sel == null || b.classList.contains('done')) return;
         const mm = means[+b.dataset.m], wb = $(`[data-w="${sel}"]`, m.body);
-        if (mm.w === set[sel].w) { b.classList.add('done'); wb.classList.add('done'); wb.classList.remove('sel'); Sfx.ok(); Reward.give(5, 1, true); Reward.learn('chengyu', mm.w, 2); sel = null; if (++done === per) { board++; setTimeout(draw, 600); } }
+        if (mm.w === set[sel].w) { b.disabled = wb.disabled = true; b.classList.add('done'); wb.classList.add('done'); wb.classList.remove('sel'); Sfx.ok(); Reward.give(5, 1, true); Reward.learn('chengyu', mm.w, 2); sel = null; if (++done === per) { board++; advanceAfter(m, draw, 600); } }
         else { mistakes++; Sfx.no(); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); }
       });
     };
@@ -620,7 +650,7 @@
     const m = UI.modal({ title: p.t, sub: `${p.d} · ${p.a} · ${p.form || ''}`, back });
     const poet = GD.poets.find(x => x.n === p.a);
     m.body.innerHTML = `<div class="poem"><div class="pt">${esc(p.t)}</div><div class="pa">〔${esc(p.d)}〕${esc(p.a)}</div>
-      <div id="plines" style="margin:8px 0">${p.lines.map((l, k) => `<div class="pl" data-say="${esc(l)}" style="cursor:pointer">${esc(l)}${k % 2 ? '。' : '，'}</div>`).join('')}</div>
+      <div id="plines" style="margin:8px 0">${p.lines.map((l, k) => `<button class="pl" data-say="${esc(l)}">${esc(l)}${k % 2 ? '。' : '，'}</button>`).join('')}</div>
       <div class="row" style="justify-content:center"><button class="btn red" id="read">🔊 朗读全诗</button>${poet ? `<button class="btn ghost" id="poet">认识${esc(p.a)}</button>` : ''}</div>
       ${p.note ? `<div class="note" style="margin-top:10px"><div class="lbl">小贴士</div>${esc(p.note)}</div>` : ''}
       ${p.tags ? `<div class="row" style="justify-content:center">${p.tags.map(t => `<span class="wordchip" style="cursor:default;font-size:14px">${esc(t)}</span>`).join('')}</div>` : ''}
@@ -669,6 +699,7 @@
     if (!pool.length) return empty(m.body);
     const used = new Set();
     const next = () => {
+      if (UI.cur !== m) return;
       if (i >= rounds) return finish({ id: 'po-order', title: '诗句排排队', score, total: rounds, back, sealName: '排句', again: poOrder });
       let p, k;
       for (let t = 0; t < 30; t++) { p = pick(pool); k = U.ri(0, p.lines.length - 1); if (!used.has(p.t + k)) break; }
@@ -691,7 +722,7 @@
             Sfx.ok(); Reward.give(good ? 8 : 3, 1, true); Reward.learn('poems', pkey(p), 2);
             Voice.say(p.lines[k]);
             $('#omsg').innerHTML = good ? '<b>排对啦！</b>' : `完成，错了 ${miss} 次`;
-            i++; setTimeout(next, 1300);
+            i++; advanceAfter(m, next, 1300);
           }
         } else { miss++; Sfx.no(); b.animate([{ transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 250 }); }
       });
@@ -913,7 +944,7 @@
     { id: 'cloud', slot: 'cloud', v: true, n: '筋斗云', d: '跑得更快，还能在海上飞', price: 400, sw: '#E5F0F4', icon: '云', rank: 2 }
   ];
   Games.shop = () => {
-    const m = UI.modal({ title: '杂货铺', sub: `你有 ${S.coins} 铜钱` });
+    const m = UI.modal({ title: '杂货铺', sub: World.isDuo() ? `共用 ${S.coins} 铜钱 · 衣帽、宠物和筋斗云两人一起用` : `你有 ${S.coins} 铜钱` });
     const r = Save.rank();
     m.body.innerHTML = `<div class="npc-say"><div class="npc-face">掌</div><div class="bubble">客官里边请！答题、开宝箱、收字灵都能赚铜钱。有些宝贝要到一定功名才卖哦。</div></div>
       <div class="shop">${SHOP.map(it => {
@@ -938,7 +969,7 @@
 
   /* ====================== 地图 / 设置 ====================== */
   Games.map = () => {
-    const m = UI.modal({ title: '文曲岛全图', sub: '点地名，腾云驾雾直接前往' });
+    const m = UI.modal({ title: '文曲岛全图', sub: World.isDuo() ? '蓝点是 1P，橙点是 2P · 点地名一起前往' : '点地名，腾云驾雾直接前往' });
     const extra = [['peak', '鹳雀楼（山顶）'], ['islet', '蓬莱小岛']].filter(([id]) => S.visited[id]);
     m.body.innerHTML = `<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center">
       <canvas id="bigmap" width="600" height="600" style="width:min(460px,100%);aspect-ratio:1;border-radius:12px;border:2px solid var(--gold)"></canvas>
