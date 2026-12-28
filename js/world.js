@@ -1,7 +1,7 @@
 /* 文曲岛奇遇 — 3D 世界 */
 (function () {
   'use strict';
-  const T = window.THREE;
+  const T = window.THREE, Models = window.IslandModels;
   const W = window.World = {};
   const G = () => window.Games;
 
@@ -72,7 +72,7 @@
   const M = {}; // 材质缓存
   function mat(color, opts = {}) {
     const key = color + JSON.stringify(opts);
-    if (!M[key]) M[key] = new T.MeshLambertMaterial(Object.assign({ color, flatShading: true }, opts));
+    if (!M[key]) M[key] = new T.MeshLambertMaterial(Object.assign({ color }, opts));
     return M[key];
   }
   function mesh(geo, material, x = 0, y = 0, z = 0, shadow = true) {
@@ -113,16 +113,7 @@
 
   /* ---------- 构件：屋顶/房屋/亭/牌坊/塔/碑 ---------- */
   function roof(w, d, h, color) {
-    const g = new T.Group();
-    const cone = mesh(new T.ConeGeometry(0.72, 1, 4, 1), color);
-    cone.rotation.y = Math.PI / 4; cone.scale.set(w, h, d); cone.position.y = h / 2; g.add(cone);
-    const eave = mesh(new T.BoxGeometry(w * 1.02, 0.12, d * 1.02), color); eave.position.y = 0.02; g.add(eave);
-    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sz]) => {
-      const tip = mesh(new T.ConeGeometry(0.1, 0.5, 4), color); tip.position.set(sx * w * 0.5, 0.18, sz * d * 0.5);
-      tip.rotation.z = -sx * 0.9; tip.rotation.x = sz * 0.9; g.add(tip);
-    });
-    const ridge = mesh(new T.BoxGeometry(0.18, 0.18, 0.18), 0xD9A43B); ridge.position.y = h + 0.05; g.add(ridge);
-    return g;
+    return Models.eaves(w,d,h,color);
   }
   function house(o) {
     const { w = 5, d = 4, h = 2.6, wall = 0xF1EBDD, roofC = 0x3D4A55, pillar = 0xA8322A, stories = 1 } = o;
@@ -136,7 +127,7 @@
         const p = mesh(new T.CylinderGeometry(0.16, 0.16, h, 6), pillar); p.position.set(sx * sw / 2, y + h / 2, sz * sd / 2); g.add(p);
       });
       const door = mesh(new T.BoxGeometry(sw * 0.28, h * 0.72, 0.08), 0x8E2419); door.position.set(0, y + h * 0.36, sd / 2 + 0.03); g.add(door);
-      [-1, 1].forEach(sx => { const win = mesh(new T.BoxGeometry(sw * 0.16, h * 0.3, 0.06), 0x5A3A22); win.position.set(sx * sw * 0.3, y + h * 0.6, sd / 2 + 0.03); g.add(win); });
+      const detail=Models.screens(sw,sd,h);detail.position.y=y;g.add(detail);
       y += h;
       const r = roof(sw + 1.2, sd + 1.2, s === stories - 1 ? h * 0.75 : h * 0.35, roofC); r.position.y = y; g.add(r);
       y += s === stories - 1 ? 0 : h * 0.3;
@@ -151,13 +142,8 @@
       const a = i / 6 * Math.PI * 2, p = mesh(new T.CylinderGeometry(0.15, 0.15, h, 6), pillar);
       p.position.set(Math.cos(a) * r, 0.6 + h / 2, Math.sin(a) * r); g.add(p);
     }
-    const rf = mesh(new T.ConeGeometry(r + 1.4, h * 0.8, 6), roofC); rf.position.y = 0.6 + h + h * 0.4; g.add(rf);
-    const band = mesh(new T.CylinderGeometry(r + 1.45, r + 1.45, 0.2, 6), roofC); band.position.y = 0.6 + h; g.add(band);
-    const fin = mesh(new T.SphereGeometry(0.28, 8, 6), 0xD9A43B); fin.position.y = 0.6 + h * 1.8 + 0.2; g.add(fin);
-    for (let i = 0; i < 6; i++) {
-      const a = i / 6 * Math.PI * 2, t = mesh(new T.ConeGeometry(0.12, 0.6, 4), roofC);
-      t.position.set(Math.cos(a) * (r + 1.4), 0.6 + h + 0.2, Math.sin(a) * (r + 1.4)); t.rotation.z = Math.cos(a) * -0.9; t.rotation.x = Math.sin(a) * 0.9; g.add(t);
-    }
+    const rf=Models.eaves(r+1.4,r+1.4,h*.8,roofC,6);rf.position.y=.6+h;g.add(rf);
+    const band=mesh(new T.CylinderGeometry(r+.77,r+.68,.22,6),pillar,0,.465+h,0);band.rotation.y=Math.PI/6;g.add(band);
     return g;
   }
   function paifang(text, o = {}) {
@@ -186,7 +172,7 @@
     for (let i = 0; i < levels; i++) {
       const rr = r * (1 - i * 0.12), hh = 2.2 - i * 0.12;
       const body = mesh(new T.CylinderGeometry(rr, rr, hh, 8), wall); body.position.y = y + hh / 2; g.add(body);
-      const rf = mesh(new T.ConeGeometry(rr + 1.1, 0.9, 8), roofC); rf.position.y = y + hh + 0.3; g.add(rf);
+      const rf=Models.eaves(rr+1.1,rr+1.1,.9,roofC,8);rf.position.y=y+hh-.15;g.add(rf);
       y += hh + 0.5;
     }
     const sp = mesh(new T.ConeGeometry(0.25, 2, 6), 0xD9A43B); sp.position.y = y + 0.8; g.add(sp);
@@ -211,6 +197,7 @@
     const arm = mesh(new T.BoxGeometry(0.7, 0.07, 0.07), 0x5A3A22); arm.position.set(0.3, 2.35, 0); g.add(arm);
     const lm = new T.MeshLambertMaterial({ color: 0xD8392B, emissive: 0x000000 });
     const l = new T.Mesh(new T.SphereGeometry(0.28, 8, 6), lm); l.scale.y = 1.2; l.position.set(0.6, 2.0, 0); g.add(l);
+    g.add(Models.lanternFrame());
     g.position.set(x, y0, z); scene.add(g); LANTERNS.push(lm);
     return g;
   }
@@ -220,26 +207,41 @@
   function person(o = {}) {
     const { robe = 0x3E7FA0, trim = 0xF1EBDD, skin = 0xF3D2B3, hat = 'bun', beard = false, item = null, scale = 1, fourEyes = false, hair = 0x1B1B1B } = o;
     const g = new T.Group(); const body = new T.Group(); g.add(body);
-    const robeM = mesh(new T.CylinderGeometry(0.34, 0.62, 1.15, 8), robe); robeM.position.y = 0.62; body.add(robeM);
-    const belt = mesh(new T.CylinderGeometry(0.37, 0.37, 0.12, 8), trim); belt.position.y = 0.92; body.add(belt);
-    const collar = mesh(new T.ConeGeometry(0.3, 0.25, 8), trim); collar.position.y = 1.18; collar.rotation.x = Math.PI; body.add(collar);
-    const head = mesh(new T.SphereGeometry(0.34, 12, 10), skin); head.position.y = 1.52; body.add(head);
-    const eyeM = mat(0x111111);
-    const eyes = fourEyes ? [[-0.12, 1.6], [0.12, 1.6], [-0.1, 1.47], [0.1, 1.47]] : [[-0.12, 1.54], [0.12, 1.54]];
-    eyes.forEach(([ex, ey]) => { const e = mesh(new T.SphereGeometry(0.045, 6, 5), eyeM, ex, ey, 0.3, false); body.add(e); });
-    const cheekM = mat(0xF2A3A0);
-    [-1, 1].forEach(s => { const c = mesh(new T.SphereGeometry(0.05, 6, 4), cheekM, s * 0.2, 1.44, 0.27, false); c.scale.z = 0.4; body.add(c); });
-    const hairM = mesh(new T.SphereGeometry(0.35, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), hair); hairM.position.y = 1.55; hairM.rotation.x = -0.25; body.add(hairM);
-    const hatG = new T.Group(); hatG.position.y = 1.75; body.add(hatG);
+    const robeM = mesh(Models.profile([[0,.15],[.47,.15],[.504,.185],[.49,.266],[.334,.717],[.37,.985],[.309,1.107],[.24,1.154],[0,1.154]]),robe); body.add(robeM);
+    const accent = o.accent || (robe===0xD9A43B ? 0x88491a : 0x20495c);
+    body.add(Models.sculpt('hanfu-'+trim+'-'+accent,({orb,rod,lathe,box})=>{
+      lathe(trim,[[.502,.188],[.506,.235],[.493,.267]]);
+      lathe(accent,[[.491,.27],[.489,.294]]);
+      lathe(accent,[[.359,.667],[.357,.818]]);
+      lathe(0xfbc86a,[[.36,.688],[.361,.709],[.359,.719]]);
+      for(const s of [-1,1]){
+        rod(trim,[s*.231,1.136,.207],[s*.11,.952,.372],.044);
+        rod(trim,[s*.11,.952,.372],[-s*.029,.806,.36],.044);
+      }
+      orb(0xffbe45,0,.749,.356,.083,.079,.035);orb(0x55cab2,0,.749,.388,.041);
+      rod(accent,[.176,.723,.3],[.247,.39,.39],.024);orb(0x79e3c8,.248,.393,.404,.048);
+      rod(0xfbbc48,[.248,.374,.414],[.264,.227,.456],.019,.042);
+      box(accent,0,.696,-.367,.102,.193,.086,.029);
+      for(const s of [-1,1]){orb(accent,s*.103,.735,-.345,.123,.067,.064,s*.32);rod(accent,[0,.72,-.37],[s*.152,.404,-.409],.045,.027);}
+    }));
+    const head = Models.face(skin,hair,hat==='monk'?'monk':'short',fourEyes);
+    head.scale.setScalar(.862);head.position.y=1.506;body.add(head);
+    const hatG = new T.Group();hatG.position.y=1.9;body.add(hatG);
     const arms = [];
     [-1, 1].forEach(s => {
-      const pivot = new T.Group(); pivot.position.set(s * 0.36, 1.12, 0);
-      const arm = mesh(new T.CylinderGeometry(0.1, 0.14, 0.62, 6), robe); arm.position.y = -0.3; pivot.add(arm);
-      const hand = mesh(new T.SphereGeometry(0.09, 6, 5), skin); hand.position.y = -0.64; pivot.add(hand);
-      pivot.rotation.z = s * 0.18; body.add(pivot); arms.push(pivot);
+      const pivot = new T.Group(); pivot.position.set(s*.365,1.022,0);
+      const arm = mesh(Models.profile([[0,-.573],[.177,-.573],[.19,-.51],[.126,-.04],[.112,.031],[.064,.073],[0,.082]],12),robe);pivot.add(arm);
+      pivot.add(Models.sculpt('cuff-'+trim+'-'+skin,({lathe,orb})=>{
+        lathe(trim,[[.181,-.579],[.194,-.524],[.187,-.478]],0,0,0,12);
+        orb(skin,0,-.607,.022,.101,.119,.106);
+      }));
+      pivot.rotation.z = s*.328;body.add(pivot);arms.push(pivot);
     });
-    const feet = [-1, 1].map(s => { const f = mesh(new T.BoxGeometry(0.16, 0.1, 0.3), 0x222222); f.position.set(s * 0.15, 0.05, 0.05); g.add(f); return f; });
-    if (beard) { const b = mesh(new T.ConeGeometry(0.14, 0.45, 6), 0x3a3a3a); b.position.set(0, 1.25, 0.25); b.rotation.x = Math.PI; body.add(b); }
+    const feet = [-1,1].map(s => { const f=Models.boot(0x273345);f.scale.set(.76,.91,.84);f.position.set(s*.164,0,.05);g.add(f);return f; });
+    if(beard)body.add(Models.sculpt('beard'+hair,({rod,orb})=>{
+      for(const s of [-1,1])orb(hair,s*.095,1.4,.375,.127,.046,.041,-s*.29);
+      rod(hair,[0,1.32,.336],[0,.934,.447],.134,.039,10);
+    }));
     if (item) addItem(arms[1], item);
     const parts = { g, body, robeM, arms, feet, hatG, head, robeColor: robe };
     setHat(parts, hat);
@@ -259,8 +261,16 @@
   }
   function setHat(p, hat) {
     const H = p.hatG; while (H.children.length) H.remove(H.children[0]);
-    if (hat === 'bun') { const b = mesh(new T.SphereGeometry(0.15, 8, 6), 0x1B1B1B); b.position.y = 0.02; H.add(b); const band = mesh(new T.TorusGeometry(0.12, 0.03, 4, 10), 0xC0392B); band.rotation.x = Math.PI / 2; band.position.y = -0.04; H.add(band); }
-    if (hat === 'twin') { [-1, 1].forEach(s => { const b = mesh(new T.SphereGeometry(0.13, 8, 6), 0x1B1B1B); b.position.set(s * 0.22, 0, 0); H.add(b); }); }
+    if (hat==='bun'||hat==='twin') H.add(Models.sculpt('hairpin-'+hat,({orb,rod,ring})=>{
+      for(const s of hat==='bun'?[0]:[-1,1]){
+        const x=s*.282, y=s?-.028:.108;
+        orb(0x241e29,x,y,-.07,.163,.166,.164);
+        ring(0xd34836,x,y-.054,-.07,.156,.025,false,14);
+        orb(0xffc146,x+.051,y-.034,.079,.051);
+        if(s){rod(0xe94437,[x,.02,-.061],[s*.471,-.314,-.13],.044,.027);orb(0xffc146,s*.471,-.314,-.13,.039);}
+        else{rod(0xfac04b,[-.24,.08,-.048],[.246,.159,-.048],.019);orb(0x49d1b6,.242,.156,-.048,.067)}
+      }
+    }));
     if (hat === 'scholar') { const c = mesh(new T.BoxGeometry(0.5, 0.3, 0.45), 0x1B1B1B); c.position.y = 0; H.add(c); [-1, 1].forEach(s => { const w = mesh(new T.BoxGeometry(0.55, 0.04, 0.08), 0x1B1B1B); w.position.set(s * 0.5, 0.02, -0.12); H.add(w); }); }
     if (hat === 'zhuangyuan') { const c = mesh(new T.CylinderGeometry(0.3, 0.34, 0.3, 10), 0x1B1B1B); H.add(c); [-1, 1].forEach(s => { const w = mesh(new T.BoxGeometry(0.5, 0.05, 0.1), 0x1B1B1B); w.position.set(s * 0.52, 0.05, -0.1); w.rotation.z = s * 0.15; H.add(w); }); const f = mesh(new T.SphereGeometry(0.1, 8, 6), 0xC0392B); f.position.set(0.18, 0.12, 0.28); H.add(f); }
     if (hat === 'crown') { const c = mesh(new T.CylinderGeometry(0.2, 0.25, 0.25, 8), 0x1B1B1B); H.add(c); const bd = mesh(new T.BoxGeometry(0.8, 0.05, 0.55), 0x1B1B1B); bd.position.y = 0.15; H.add(bd); for (let i = -3; i <= 3; i++) { const bead = mesh(new T.CylinderGeometry(0.015, 0.015, 0.35, 3), 0xD9A43B); bead.position.set(i * 0.1, -0.02, 0.27); H.add(bead); } }
@@ -298,12 +308,12 @@
   function buildTrees() {
     const rng = U.seeded(7);
     const kinds = {
-      pine: { trunk: [0.15, 0.22, 1.2, 0x6b4a2b], crown: new T.ConeGeometry(1.1, 2.6, 7), color: 0x2F6B4A, list: [] },
-      round: { trunk: [0.15, 0.2, 1.3, 0x6b4a2b], crown: new T.IcosahedronGeometry(1.25, 0), color: 0x5E9E4E, list: [] },
-      peach: { trunk: [0.13, 0.18, 1.2, 0x5a3a22], crown: new T.IcosahedronGeometry(1.15, 0), color: 0xF2A7BF, list: [] },
-      maple: { trunk: [0.14, 0.2, 1.2, 0x5a3a22], crown: new T.IcosahedronGeometry(1.2, 0), color: 0xD9643B, list: [] },
-      willow: { trunk: [0.16, 0.22, 1.6, 0x5a3a22], crown: new T.ConeGeometry(1.4, 3, 8, 1, true), color: 0x8CC66A, list: [] },
-      bamboo: { trunk: [0.07, 0.07, 5.5, 0x6FA84F], crown: new T.IcosahedronGeometry(0.7, 0), color: 0x5FA048, list: [] }
+      pine: { trunk: [0.15,0.22,1.2,0x6b4a2b], list: [] },
+      round: { trunk: [0.15,0.2,1.3,0x6b4a2b], list: [] },
+      peach: { trunk: [0.13,0.18,1.2,0x5a3a22], list: [] },
+      maple: { trunk: [0.14,0.2,1.2,0x5a3a22], list: [] },
+      willow: { trunk: [0.16,0.22,1.6,0x5a3a22], list: [] },
+      bamboo: { trunk: [0.07,0.07,5.5,0x6FA84F], list: [] }
     };
     const place = (kind, x, z, s = 1) => {
       const y = height(x, z); if (y < 0.9) return false;
@@ -331,17 +341,18 @@
       if (place(k, x, z, 0.75 + rng() * 0.6)) n++;
     }
     const dummy = new T.Object3D();
-    Object.values(kinds).forEach(k => {
+    Object.entries(kinds).forEach(([kind,k]) => {
       if (!k.list.length) return;
       const [r1, r2, th, tc] = k.trunk;
       const trunkI = new T.InstancedMesh(new T.CylinderGeometry(r1, r2, th, 5), mat(tc), k.list.length);
-      const crownI = new T.InstancedMesh(k.crown, k === kinds.willow ? new T.MeshLambertMaterial({ color: k.color, flatShading: true, side: T.DoubleSide }) : mat(k.color), k.list.length);
+      const crown=Models.foliage(kind);
+      const crownI=new T.InstancedMesh(crown.geometry,mat(0xffffff,{vertexColors:true}),k.list.length);
       const col = new T.Color();
       k.list.forEach(([x, y, z, s, rot], i) => {
         dummy.position.set(x, y + th * s / 2, z); dummy.rotation.set(0, rot, 0); dummy.scale.set(s, s, s); dummy.updateMatrix(); trunkI.setMatrixAt(i, dummy.matrix);
         const cy = k === kinds.bamboo ? y + th * s : k === kinds.willow ? y + th * s + 0.6 * s : y + th * s + (k === kinds.pine ? 1.1 : 0.8) * s;
         dummy.position.set(x, cy, z); dummy.scale.set(s, s * (k === kinds.bamboo ? 1.4 : 1), s); dummy.updateMatrix(); crownI.setMatrixAt(i, dummy.matrix);
-        col.setHex(k.color).offsetHSL((Math.sin(x * 12.9 + z * 78.2) * 0.5) * 0.04, 0, (Math.cos(x * 3.1 + z) * 0.5) * 0.1); crownI.setColorAt(i, col);
+        col.setRGB(1,.967,.945).multiplyScalar(.91+.085*Math.sin(x*12.9+z*78.2));crownI.setColorAt(i,col);
       });
       trunkI.castShadow = crownI.castShadow = true; trunkI.receiveShadow = crownI.receiveShadow = true;
       if (crownI.instanceColor) crownI.instanceColor.needsUpdate = true;
@@ -354,11 +365,21 @@
     const rI = new T.InstancedMesh(new T.DodecahedronGeometry(1, 0), mat(0x8C8F86), rocks.length);
     rocks.forEach(([x, y, z, s], i) => { dummy.position.set(x, y + s * 0.3, z); dummy.rotation.set(s, s * 3, 0); dummy.scale.set(s, s * 0.7, s); dummy.updateMatrix(); rI.setMatrixAt(i, dummy.matrix); addCollider(x, z, s * 0.8); });
     rI.castShadow = rI.receiveShadow = true; scene.add(rI);
-    const fI = new T.InstancedMesh(new T.IcosahedronGeometry(0.16, 0), new T.MeshLambertMaterial({ color: 0xffffff }), flowers.length);
-    const fc = [0xF2E36B, 0xE86A8A, 0xFFFFFF, 0xB58BE0, 0xF29E4C], col = new T.Color();
-    flowers.forEach(([x, y, z], i) => { dummy.position.set(x, y + 0.2, z); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); fI.setMatrixAt(i, dummy.matrix); fI.setColorAt(i, col.setHex(fc[i % fc.length])); });
-    if (fI.instanceColor) fI.instanceColor.needsUpdate = true;
-    scene.add(fI);
+    const fc=[0xf5cb58,0xed7195,0xfff7da,0xa891d8,0xf2934a];
+    // Instances keep meadow detail independent of the number of flowers in view.
+    const petals=new T.InstancedMesh(new T.OctahedronGeometry(1),mat(0xffffff),flowers.length*5);
+    const stalks=new T.InstancedMesh(new T.CylinderGeometry(.024,.03,.361,4),mat(0x427144),flowers.length);
+    const col=new T.Color();
+    flowers.forEach(([x,y,z],i)=>{
+      dummy.position.set(x,y+.125,z);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();stalks.setMatrixAt(i,dummy.matrix);
+      for(let j=0;j<5;j++){
+        const a=i*2.4+j*Math.PI*.5,r=j===4?0:.094;
+        dummy.position.set(x+r*Math.sin(a),y+(j===4?.349:.311),z+r*Math.cos(a));
+        dummy.rotation.set(.221,a,0,'YXZ');dummy.scale.set(.094,.066,j===4?.073:.117);dummy.updateMatrix();
+        petals.setMatrixAt(i*5+j,dummy.matrix);petals.setColorAt(i*5+j,col.setHex(j===4?0xffbd43:fc[i%fc.length]));
+      }
+    });
+    scene.add(stalks,petals);
   }
 
   /* ---------- 地形网格 / 水 / 天空 ---------- */
@@ -366,7 +387,7 @@
     const S = 320, N = 200;
     const geo = new T.PlaneGeometry(S, S, N, N); geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position, colors = new Float32Array(pos.count * 3), c = new T.Color();
-    const sand = new T.Color(0xE6D6A2), grass = new T.Color(0x86BF62), grass2 = new T.Color(0x5E9E4E), rock = new T.Color(0x8C8F86), snow = new T.Color(0xEDEDE6), dirt = new T.Color(0xCDB88C), sea = new T.Color(0x6FA9B0), plaza = new T.Color(0xCFC6B2);
+    const sand = new T.Color(0xE6D6A2), grass = new T.Color(0x96ba70), grass2 = new T.Color(0x4b9d71), rock = new T.Color(0x75888a), snow = new T.Color(0xEDEDE6), dirt = new T.Color(0xd8b986), sea = new T.Color(0x6FA9B0), plaza = new T.Color(0xCFC6B2);
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), z = pos.getZ(i), y = height(x, z);
       pos.setY(i, y);
@@ -381,12 +402,12 @@
     }
     geo.setAttribute('color', new T.BufferAttribute(colors, 3));
     geo.computeVertexNormals();
-    const m = new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+    const m = new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true,map:Models.turf(geo,S/2,'valley')}));
     m.receiveShadow = true; m.name = 'terrain'; scene.add(m);
     W.terrain = m;
     // 海
     const wg = new T.PlaneGeometry(900, 900, 90, 90); wg.rotateX(-Math.PI / 2);
-    water = new T.Mesh(wg, new T.MeshPhongMaterial({ color: 0x2E8FB0, transparent: true, opacity: 0.82, shininess: 80, flatShading: true, specular: 0x88ccee }));
+    water = new T.Mesh(wg, new T.MeshPhongMaterial({ color: 0x2E8FB0, transparent: true, opacity: 0.82, shininess: 80, specular: 0x88ccee }));
     water.position.y = 0.05; scene.add(water);
     waterPos = wg.attributes.position; waterBase = Float32Array.from(waterPos.array);
   }
@@ -408,7 +429,7 @@
     W.sunDisc = new T.Mesh(new T.SphereGeometry(16, 16, 12), new T.MeshBasicMaterial({ color: 0xFFE9A8, fog: false })); scene.add(W.sunDisc);
     // 云
     W.clouds = [];
-    const cm = new T.MeshLambertMaterial({ color: 0xffffff, flatShading: true, transparent: true, opacity: 0.92 });
+    const cm = new T.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 });
     for (let i = 0; i < 16; i++) {
       const g = new T.Group(); const n = U.ri(3, 6);
       for (let j = 0; j < n; j++) { const b = new T.Mesh(new T.IcosahedronGeometry(U.rand(3, 6), 0), cm); b.position.set(j * 4 - n * 2, U.rand(-1, 1.5), U.rand(-2, 2)); g.add(b); }
@@ -427,7 +448,8 @@
     const zn = ZONES[0];
     const plaza = mesh(new T.CylinderGeometry(11, 11.5, 0.4, 32), 0xCFC6B2); plaza.position.set(0, zn.h, 0); scene.add(plaza);
     const ring = mesh(new T.TorusGeometry(11, 0.25, 4, 48), 0xB8AE9C); ring.rotation.x = Math.PI / 2; ring.position.set(0, zn.h + 0.2, 0); scene.add(ring);
-    // 太极八卦纹地砖
+    const paving=Models.courtyard();paving.position.y=zn.h;scene.add(paving);
+    // 八方纹地砖
     const bagua = mesh(new T.CylinderGeometry(4.5, 4.5, 0.1, 8), 0x9C8F76); bagua.position.set(0, zn.h + 0.25, 0); scene.add(bagua);
     // 文曲星像
     const ped = mesh(new T.CylinderGeometry(1.8, 2.2, 1.6, 8), 0xB8AE9C); ped.position.set(0, zn.h + 1, 0); scene.add(ped);
@@ -450,7 +472,8 @@
     // 告示栏：每日一字一诗
     const nb = new T.Group();
     [-1, 1].forEach(s => nb.add(mesh(new T.BoxGeometry(0.2, 2.8, 0.2), 0x6b4a2b, s * 1.4, 1.4, 0)));
-    const paperB = new T.Mesh(new T.BoxGeometry(2.6, 1.6, 0.1), [mat(0x6b4a2b), mat(0x6b4a2b), mat(0x6b4a2b), mat(0x6b4a2b), new T.MeshBasicMaterial({ map: tex('今日功课', { w: 400, h: 240, bg: '#F2ECDF', fg: '#C0392B', font: BRUSH, size: 80, border: '#8E2419', bw: 12 }) }), mat(0x6b4a2b)]);
+    const notice=new T.MeshBasicMaterial({map:tex('今日功课',{w:400,h:240,bg:'#F2ECDF',fg:'#ab3f28',font:BRUSH,size:80,border:'#8E2419',bw:12})});
+    const paperB=new T.Mesh(new T.BoxGeometry(2.6,1.6,.1),[mat(0x6b4a2b),mat(0x6b4a2b),mat(0x6b4a2b),mat(0x6b4a2b),notice,notice]);
     paperB.position.y = 1.9; nb.add(paperB); nb.add(roof(3.4, 0.8, 0.5, 0x3D4A55)); nb.children[nb.children.length - 1].position.y = 2.8;
     put(nb, 6, 6.5, faceTo(6, 6.5, 0, 0), 1.2, 0.2);
     addInter({ x: 6, z: 6.5, r: 3, text: '看看今日功课', act: () => G().daily(), mesh: nb });
@@ -470,12 +493,12 @@
     }
     npc({ name: '音韵先生', x: zn.x, z: zn.z, robe: 0x7A4E9C, hat: 'scholar', beard: true, item: 'fan', master: true, act: () => G().zoneMenu('pinyin'), say: '向音韵先生学拼音' });
     // 漂浮的声母方块
-    const cubeG = new T.BoxGeometry(1.1, 1.1, 1.1);
+    const cubeG=Models.rounded(1.1,1.1,1.1,.149);
     const cols = ['#C0392B', '#1E5B78', '#3E8E6E', '#D9A43B', '#7A4E9C', '#E86A8A'];
     GD.initials.forEach((it, i) => {
       const a = i / GD.initials.length * Math.PI * 2, r = 8;
       const t = tex(it.p, { w: 128, h: 128, bg: cols[i % cols.length], fg: '#fff', font: '"Helvetica Neue",Arial,Roboto,sans-serif', weight: 700, size: it.p.length > 1 ? 64 : 84 });
-      const m = new T.Mesh(cubeG, new T.MeshLambertMaterial({ map: t }));
+      const m = new T.Mesh(cubeG,new T.MeshLambertMaterial({map:t,emissiveMap:t,emissive:0x343434}));
       const x = zn.x + Math.cos(a) * r, z = zn.z + Math.sin(a) * r, y0 = zn.h + 3.2;
       m.position.set(x, y0, z); m.castShadow = true; scene.add(m);
       const ph = i * 0.7;
@@ -576,7 +599,7 @@
     // 彩蛋：井底之蛙
     const wx = cx + 15, wz = cz + 4;
     const well = new T.Group();
-    well.add(mesh(new T.CylinderGeometry(1, 1.1, 1, 10, 1, true), new T.MeshLambertMaterial({ color: 0x9C8F76, side: T.DoubleSide, flatShading: true }), 0, 0.5, 0));
+    well.add(mesh(new T.CylinderGeometry(1, 1.1, 1, 10, 1, true), new T.MeshLambertMaterial({ color: 0x9C8F76, side: T.DoubleSide }), 0, 0.5, 0));
     const wtr = new T.Mesh(new T.CircleGeometry(0.95, 10), new T.MeshLambertMaterial({ color: 0x2E6F85 })); wtr.rotation.x = -Math.PI / 2; wtr.position.y = 0.6; well.add(wtr);
     const frog = new T.Group(); frog.add(mesh(new T.SphereGeometry(0.22, 8, 6), 0x5E9E4E)); [-1, 1].forEach(s => frog.add(mesh(new T.SphereGeometry(0.07, 6, 4), 0xffffff, s * 0.1, 0.16, 0.1)));
     frog.position.y = 0.72; well.add(frog);
@@ -668,7 +691,7 @@
   function willow(x, z) {
     const g = new T.Group();
     g.add(mesh(new T.CylinderGeometry(0.16, 0.22, 2, 5), 0x5a3a22, 0, 1, 0));
-    const c = new T.Mesh(new T.ConeGeometry(1.5, 3.2, 8, 1, true), new T.MeshLambertMaterial({ color: 0x9ACD6A, side: T.DoubleSide, flatShading: true })); c.position.y = 2.4; c.castShadow = true; g.add(c);
+    const c = new T.Mesh(new T.ConeGeometry(1.5, 3.2, 8, 1, true), new T.MeshLambertMaterial({ color: 0x9ACD6A, side: T.DoubleSide })); c.position.y = 2.4; c.castShadow = true; g.add(c);
     put(g, x, z, 0, 0.4);
   }
 
@@ -860,12 +883,19 @@
   const cam = { yaw: 0.6, pitch: 0.42, dist: 11, tYaw: 0.6 };
   const keys = {};
   const joy = { x: 0, y: 0, active: false };
-  const floorY = (x, z) => S.wear.cloud ? Math.max(height(x, z), 0.6) + 0.35 : height(x, z);
+  // The raised court and centre stone sit above the terrain mesh.
+  function walkSurface(x,z){
+    const r=Math.hypot(x,z), y=height(x,z);
+    if(r>11.32)return y;
+    const court=ZONES[0].h+.2;
+    return Math.max(y,court+.1*(1-ss(4.12,4.54,r))+.21*Math.max(0,1-Math.abs(r-11)/.32));
+  }
+  const floorY = (x,z) => S.wear.cloud ? Math.max(walkSurface(x,z),.6)+.35 : walkSurface(x,z);
   function buildPlayer() {
     const second = players.length === 1;
-    const model = person({ hat: second ? 'bun' : 'twin' });
-    const disc = new T.Mesh(new T.CircleGeometry(0.6, 16), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18, depthWrite: false }));
-    disc.rotation.x = -Math.PI / 2; scene.add(model, disc);
+    const model = person({ hat: second ? 'bun' : 'twin', accent:second?0x923426:0x193654 });
+    const disc = Models.contact(.86,.43);
+    scene.add(model, disc);
     const P = { model, pos: model.position, disc, second, face: 0, walk: 0, vy: 0, onGround: true,
       prompt: U.$(second ? '#prompt2' : '#prompt'), tag: U.$(second ? '.player-tag.p2' : '.player-tag.p1') };
     players.push(P);
@@ -880,7 +910,7 @@
   };
   function place(P, { x, z }) {
     P.pos.set(x, floorY(x, z), z);
-    P.disc.position.set(x, height(x, z) + 0.06, z);
+    P.disc.position.set(x,walkSurface(x,z)+.04,z);
     P.target = P.onArrive = P.near = null;
     P.prompt.hidden = true;
     P.vy = P.walk = 0; P.onGround = true;
@@ -922,7 +952,7 @@
     if (S.wear.pet && !P.pet) { P.pet = makePet(S.wear.pet); P.pet.position.copy(P.pos); scene.add(P.pet); }
     if (P.cloudMesh) P.cloudMesh.visible = S.wear.cloud;
     if (S.wear.cloud && !P.cloudMesh) {
-      const cloudMesh = P.cloudMesh = new T.Group(); const cm = new T.MeshLambertMaterial({ color: 0xFFFFFF, emissive: 0x333333, flatShading: true });
+      const cloudMesh = P.cloudMesh = new T.Group(); const cm = new T.MeshLambertMaterial({ color: 0xFFFFFF, emissive: 0x333333 });
       for (let i = 0; i < 5; i++) { const b = new T.Mesh(new T.IcosahedronGeometry(U.rand(0.35, 0.55), 0), cm); b.position.set(U.rand(-0.6, 0.6), 0, U.rand(-0.5, 0.5)); cloudMesh.add(b); }
       cloudMesh.position.y = 0.05; P.model.add(cloudMesh);
     }
@@ -1123,7 +1153,7 @@
     const s = skyAt(dayT);
     skyMat.uniforms.top.value.copy(s.top); skyMat.uniforms.bottom.value.copy(s.bot);
     scene.fog.color.copy(s.bot);
-    sun.intensity = s.sun * 0.95; hemi.intensity = s.hemi;
+    sun.intensity = s.sun * .59; hemi.intensity = s.hemi*.82+.05;
     const night = U.clamp(1 - s.sun * 1.6, 0, 1);
     hemi.color.setHSL(0.58, 0.4 + night * 0.2, 0.75 - night * 0.25);
     const ang = (dayT - 0.25) * Math.PI * 2; // 日出=0
@@ -1206,7 +1236,7 @@
     parts.arms[0].rotation.x = sw * 0.7; parts.arms[1].rotation.x = -sw * 0.7;
     parts.feet[0].position.z = 0.05 + sw * 0.22; parts.feet[1].position.z = 0.05 - sw * 0.22;
     parts.body.position.y = Math.abs(Math.cos(P.walk)) * 0.06 * Math.min(1, len * 3);
-    P.disc.position.set(p.x, height(p.x, p.z) + 0.06, p.z);
+    P.disc.position.set(p.x,walkSurface(p.x,p.z)+.04,p.z);
     if (S.wear.cloud) cloudMesh.children.forEach((b, i) => { b.position.y = Math.sin(clock.elapsedTime * 3 + i) * 0.06; });
     // 宠物
     if (pet) {
@@ -1256,7 +1286,8 @@
     const angle = U.lerp(pitch, Math.max(pitch, 1.18), lift), cp = Math.cos(angle), sp = Math.sin(angle);
     // 将半间距投影到镜头的右、上、纵深方向，给脚底和头顶标识留白。
     const along = dx * sin + dz * cos, tan = Math.tan(camera.fov * Math.PI / 360);
-    const width = Math.abs(dx * cos - dz * sin) + 1.2, up = Math.abs(dy * cp - along * sp) + 1.9;
+    const padding=S.islandClub?.pets?.some(p=>p!=null) ? 1.61 : 1.2;
+    const width = Math.abs(dx * cos - dz * sin) + padding, up = Math.abs(dy * cp - along * sp) + 1.9;
     const fit = Math.abs(along * cp + dy * sp) + Math.max(width / (camera.aspect * 0.82), up / 0.68) / tan;
     camCur = Math.max(fit, U.lerp(camCur, Math.max(dist, fit), Math.min(1, dt * 5)));
     camDir.set(sin * cp, sp, cos * cp);

@@ -1,66 +1,627 @@
 /* Island Play · generated from the shared island-play modules. Edit minigames.js for local activities. */
 (() => {
+  var __defProp = Object.defineProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+
   // play.css
   var play_default = ":host{display:block;width:100%;min-width:0;text-align:left;letter-spacing:normal;touch-action:pan-y;color-scheme:light;--ink:#123449;--sea:#096d71;--mist:#e3f3ee;--paper:#fffefa;--gold:#ffca54;--muted:#496676;--p1:#155eb6;--p2:#b0451c;--line:#cbdfdf;--base:system-ui,'PingFang SC','Microsoft YaHei',sans-serif;--heading:'Fredoka','ZCOOL KuaiLe','PingFang SC',sans-serif}\n*{box-sizing:border-box}button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit;border:0;background:none;padding:0;border-radius:10px;position:relative}button:disabled{cursor:default;opacity:.52}button:focus-visible{outline:3px solid var(--sea);outline-offset:3px}button:hover:not(:disabled){filter:brightness(.96)}button:active:not(:disabled){transform:translateY(1px)}\n.ip-shell{background:var(--paper);font:15px/1.55 var(--base);color:var(--ink);border:3px solid var(--ink);border-radius:22px;overflow:hidden;isolation:isolate;user-select:none;-webkit-user-select:none}\n.ip-shell.chinese{--ink:#302e28;--sea:#17614e;--mist:#ebefe1;--line:#d8cdb7;--paper:#fffbf1;--gold:#f2c572;--heading:'Ma Shan Zheng','Kaiti SC',serif}\n.ip-shell.english{--ink:#0c3541;--sea:#086e6d;--mist:#def4ee;--paper:#fbf9f0;--gold:#ffc845}\n.ip-body{max-height:calc(94vh - 6px);max-height:calc(94dvh - 6px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scroll-padding:76px 12px 20px;scrollbar-width:thin}\nh2,h3,h4,p{margin:0}h2,h3{font:700 clamp(21px,3vw,29px)/1.32 var(--heading);overflow-wrap:anywhere}.chinese :is(h2,h3){font-weight:400}h3{font-size:21px;margin-block:12px 7px}p{color:var(--muted);line-height:1.7;margin-top:5px}small{font-size:13px;color:var(--muted)}.sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}\n.ip-flex,.ip-row,.ip-bar,.ip-heading,.ip-bank,.ip-level-dots,.ip-story,.ip-result,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ip-row{justify-content:center;gap:8px}.ip-heading{justify-content:space-between;margin-bottom:18px}.ip-bar{padding:12px 20px;gap:12px;background:var(--ink);color:white;position:sticky;top:0;z-index:8;flex-wrap:nowrap}.ip-brand{font:700 clamp(18px,3vw,24px)/1.3 var(--heading);letter-spacing:.02em}.ip-spacer{flex:1}.ip-bar>svg{width:40px;height:38px}.ip-close{width:36px;height:36px;font-size:23px;line-height:1;border:1px solid #ffffff50;flex:none}.ip-bank{gap:6px;font-size:14px;white-space:nowrap;flex-wrap:nowrap}.ip-bank svg{width:28px;height:28px}.ip-bank b{font-size:20px;color:var(--gold)}\nnav{padding:10px 21px;gap:8px;justify-content:flex-start;border-bottom:1px solid var(--line)}nav button{padding:8px 18px;font-weight:700}nav .ip-selected{background:var(--ink);color:var(--paper)}.ip-new:after{content:'';position:absolute;right:4px;top:4px;width:8px;height:8px;background:#e95c39;border:1px solid white;border-radius:50%}\nmain{padding:20px 24px 22px;background:var(--paper);min-width:0;overflow-wrap:anywhere}.ip-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}.ip-tilegame{background:white;border:1.5px solid var(--line);text-align:left;border-radius:16px;padding:14px 14px 14px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 3px var(--line);transition:border-color .16s,transform .16s}.ip-tilegame:hover:not(:disabled){border-color:var(--sea);transform:translateY(-2px)}.ip-desc{display:grid;gap:4px;min-width:0;flex:1}.ip-desc b{font-size:17px;line-height:1.25}.ip-desc small{line-height:1.5}.ip-kicker{font-size:12px;color:var(--sea);font-weight:750}.ip-cover,.ip-portrait,.ip-medal{display:grid;place-items:center;border-radius:50%;background:#def3ec;flex:none}.ip-cover{width:clamp(54px,7.3vw,80px);aspect-ratio:1}.ip-cover svg{height:auto;width:83%}.ip-tilegame:nth-child(3n+2) .ip-cover{background:#ffedcf}.ip-tilegame:nth-child(3n) .ip-cover{background:#e2f0ff}.ip-recommended{background:linear-gradient(135deg,#eafaf5,#fffefa);border-color:var(--sea)}.ip-level-dots{gap:4px;color:var(--muted);font-size:12px}.ip-level-dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.ip-level-dots i.lit{background:#f4b02c;border:1px solid #dc9217}.ip-level-dots i:last-child{margin-right:4px}.ip-progress{font:600 14px var(--base);color:var(--sea);vertical-align:middle;white-space:nowrap}.ip-btn,.ip-tile{border:1.5px solid var(--line);background:white;color:var(--ink);border-radius:11px;padding:9px 13px;font-weight:650;line-height:1.4;min-height:42px;box-shadow:0 2px var(--line);min-width:0;overflow-wrap:anywhere}.ip-btn:not(:disabled):hover,.ip-tile:hover{border-color:var(--sea)}.ip-primary,.ip-tile.on{background:var(--gold);border-color:var(--ink);box-shadow:0 3px var(--ink)}.ip-active,.ip-tile.ok{background:var(--mist);color:var(--sea);border-color:var(--sea);opacity:1!important}.ip-bar .ip-btn{background:#ffffff14;color:white;border:1px solid #ffffff57;box-shadow:none;min-height:34px;padding:5px 11px}\n.ip-play{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(242px,1fr);align-items:start;gap:20px}.ip-panel{display:grid;gap:14px;min-width:0}.ip-task{font-size:16px;line-height:1.65;font-weight:650;white-space:pre-line}.ip-roles>span{display:inline-flex;gap:5px;align-items:center;font-weight:650;font-size:13px}.ip-pill{display:inline-flex;align-items:center;justify-content:center;font:700 12px/1.45 var(--base);border-radius:6px;padding:1px 6px;vertical-align:middle;white-space:nowrap;flex:none}.ip-b1{background:var(--p1);color:white}.ip-b2{background:var(--p2);color:white}.ip-actions,.ip-builders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ip-actions:empty{display:none}.ip-actions .ip-btn{padding:9px 7px;min-height:46px}.ip-actions .wide{grid-column:1/-1}.ip-feedback,.ip-flash{background:var(--mist);padding:11px 13px;border-radius:12px;font-size:14px;line-height:1.65;color:var(--ink);white-space:pre-line}.ip-flash{margin-bottom:13px;font-weight:650}.ip-warn{background:#ffe8cb;color:#732d0b;padding:9px 16px}.ip-extras{gap:7px}.ip-extras .ip-btn{font-size:13px;flex:1;min-width:55px;padding:7px 5px;min-height:36px}.ip-board{width:100%;min-width:0;display:grid;align-items:center;position:relative;align-self:center;container-type:inline-size}.ip-board svg{max-width:100%;height:auto}.ip-scene{position:relative;width:100%;min-width:0;display:block;overflow:hidden;background:var(--mist);color:var(--ink);padding:clamp(10px,2vw,20px);border-radius:16px;text-align:center}.ip-note{font-size:14px;line-height:1.6;color:var(--muted)}.ip-complete{pointer-events:none;margin:20px auto 0;max-width:630px}.ip-result,.ip-story{padding:clamp(16px,3vw,28px);background:var(--mist);border-radius:18px;gap:20px;flex-wrap:nowrap}.ip-story>div,.ip-result>div{flex:1;min-width:0}.ip-medal{max-width:105px;background:#fff8cb;aspect-ratio:1;animation:pop .38s ease}.ip-medal svg,.ip-portrait svg{width:85%;height:auto}.ip-story>svg{max-width:24%;height:auto}.ip-results{justify-content:center;margin:20px 0 4px}\n.ip-companion{background:var(--mist);border-radius:16px;text-align:center;padding:20px 10px}.ip-companion .ip-flex{justify-content:center}.ip-portrait{margin:auto;background:var(--paper);width:108px;height:108px}.ip-village{border-radius:18px;padding:0 5% 2%;background:linear-gradient(#94dcee 0%,#f6f7d9 30%,#58c7d1 30%,#2489a8 100%);text-align:center;overflow:hidden}.ip-sky{display:flex;align-items:center;justify-content:space-between;padding-left:4%;height:clamp(55px,12cqw,90px);font-size:clamp(13px,3cqw,19px);font-weight:800}.ip-sky svg{width:14%}.ip-lot{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:14% / 17%;border:7px solid #ffde93;overflow:hidden;background:#9ed879;box-shadow:0 7px #b77c50,0 15px #9aede869}.ip-cell{display:grid;place-items:center;width:100%;min-width:0;aspect-ratio:1.35;border:1px dashed #4a995683;color:#27614395;border-radius:0;font-size:20px}.ip-cell.shore{background:#ffe2a5}.ip-cell:hover{background:#fff5b1}.ip-cell svg{height:100%;width:100%;position:absolute;inset:0;filter:drop-shadow(1px 3px 1px #14384b42)}.ip-shore{font-size:13px;color:white;padding:17px 0 3px}.ip-builders .ip-btn{font-size:14px;display:flex;align-items:center;justify-content:center;gap:4px;padding:6px}.ip-builders .ip-btn svg{width:34px;height:34px;flex:none}.ip-builders small{display:block;font-size:12px;font-weight:500}\n.ip-chart{background:#76d3dd;position:relative}.ip-archipelago{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--ink);border-radius:12px;overflow:hidden;margin-bottom:9px}.ip-sea-cell{position:relative;display:flex;align-items:center;justify-content:center;border:1px dashed #20778b77;background:#a5e2e3;aspect-ratio:1.3}.ip-sea-cell small{position:absolute;left:3px;top:0;font:700 11px/1.4 var(--base)}.ip-sea-cell svg{position:absolute;max-width:75%;height:85%;top:11%;left:13%}.ip-goal1{box-shadow:inset 0 0 0 4px var(--p1);background:#bbdaff}.ip-goal2{box-shadow:inset 0 0 0 4px var(--p2);background:#ffcc9b}.ip-boat{z-index:1;color:white;border:2px solid white;border-radius:50%;padding:4px;font-size:clamp(11px,3cqw,17px);box-shadow:0 2px var(--ink)}.ip-label-1,.ip-label-2{background:var(--paper);border-radius:12px;padding:4px 11px;font-size:14px}.ip-label-1{color:var(--p1)}.ip-label-2{color:var(--p2)}.ip-market{margin-bottom:15px}\n.ip-footnote,footer{font-size:13px;color:var(--muted);line-height:1.75}footer{border-top:1px solid var(--line);background:var(--paper);padding:12px 22px}footer span{display:inline-block}.ip-body [data-p1],.ip-body [data-p2]{outline:3px solid var(--p1)!important;outline-offset:1px}.ip-body [data-p2]{outline-color:var(--p2)!important}.ip-body [data-p1][data-p2]{outline-color:var(--p1)!important;box-shadow:inset 0 0 0 3px var(--p2)!important}.ip-body .ip-cell:is([data-p1],[data-p2]){outline-offset:-4px}\n.ip-market{padding:10px 16px;border-radius:16px;background:#173d52;gap:12px}.ip-market svg{width:65px;height:65px}.ip-market button:disabled{opacity:.76}\n.ip-diorama{display:block;width:min(100%,840px);height:auto;max-height:58vh;object-fit:contain;border-radius:18px;margin:auto;background:#82d9e4}\n.ip-board [data-act]{cursor:pointer;touch-action:manipulation}.ip-board [data-act][disabled]{cursor:default}\n@keyframes pop{from{opacity:.4;transform:scale(.66) rotate(-15deg)}to{opacity:1;transform:none}}\n@media(max-width:900px){.ip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:15px}.ip-play{gap:14px;grid-template-columns:minmax(0,1.7fr) minmax(218px,1fr)}.ip-panel{gap:10px}.ip-brand{font-size:19px}.ip-task{font-size:15px}.ip-bar{padding:10px 14px}.ip-portrait{width:76px;height:76px}.ip-tilegame{padding:12px}}\n@media(max-width:700px){.ip-play{display:flex;flex-direction:column;gap:12px}.ip-panel{width:100%}.ip-board{align-self:auto}.ip-bar{padding:9px;gap:6px}.ip-bank{font-size:12px;gap:3px}.ip-bank b{font-size:16px}.ip-bank svg,.ip-bar>svg{width:22px;height:22px}.ip-brand{font-size:16px}.ip-btn{font-size:14px}.ip-heading{margin-bottom:11px;gap:8px}.ip-heading h2{font-size:21px}.ip-heading p{font-size:14px}.ip-levels .ip-btn{min-height:34px;padding:6px 9px;font-size:13px}main{padding:12px}.ip-grid{gap:11px}.ip-extras .ip-btn{min-height:39px}.ip-tilegame{gap:10px}.ip-actions .ip-btn{min-height:42px}.ip-builders{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ip-builders .ip-btn{font-size:12px;flex-wrap:wrap}.ip-builders .ip-btn svg{width:26px;height:26px}.ip-desc b{font-size:16px}.ip-desc small{font-size:12px}nav{gap:3px;padding:9px 8px}nav button{padding:8px 3px;flex:1;font-size:14px;white-space:nowrap}nav button:first-child{flex:1.32}.ip-level-dots{font-size:11px}.ip-results{gap:7px;margin-top:12px}.ip-result{gap:10px;padding:14px}.ip-medal{max-width:58px}footer{padding:10px 12px;font-size:12px}.ip-story{gap:8px}.ip-story p,.ip-result p{font-size:14px}}\n@media(max-width:545px){.ip-grid{grid-template-columns:minmax(0,1fr)}.ip-cover{width:64px}.ip-tilegame{padding:10px}.ip-companion{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:9px;text-align:left;padding:12px}.ip-companion .ip-flex{justify-content:flex-start}.ip-companion h3{margin:0}.ip-portrait{grid-row:span 2;width:68px;height:68px}.ip-companion .ip-btn{padding:7px 9px}.ip-sea-cell small{font-size:9px}.ip-boat{padding:3px}.ip-label-1,.ip-label-2{font-size:12px}}\n@media(max-width:380px){.ip-bar>svg,.ip-bank svg{display:none}.ip-brand{font-size:14px}.ip-bar .ip-btn{font-size:12px;padding-inline:7px}.ip-actions .ip-btn{font-size:13px}.ip-scene{padding:9px}.ip-pill{font-size:11px;padding:1px 4px}}\n@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n";
 
+  // sculpt.js
+  var sculpt_exports = {};
+  __export(sculpt_exports, {
+    boot: () => boot,
+    contact: () => contact,
+    face: () => face,
+    jacket: () => jacket,
+    pack: () => pack,
+    profile: () => profile,
+    rounded: () => rounded,
+    sculpt: () => sculpt,
+    sleeve: () => sleeve,
+    trailHat: () => trailHat,
+    turf: () => turf
+  });
+  var T = globalThis.THREE;
+  var forms = /* @__PURE__ */ new Map();
+  var models = /* @__PURE__ */ new Map();
+  var cached = (map, id, make) => {
+    if (!map.has(id)) map.set(id, make());
+    return map.get(id);
+  };
+  var clay = () => cached(forms, "clay", () => new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0 }));
+  var ball = (u, v) => cached(forms, `ball${u}:${v}`, () => new T.SphereGeometry(1, u, v));
+  function rounded(w, h, d, r) {
+    return cached(forms, `box${[w, h, d, r]}`, () => {
+      const geo = new T.BoxGeometry(w, h, d, 3, 3, 3), p = geo.attributes.position, n = geo.attributes.normal;
+      const q = new T.Vector3(), s = new T.Vector3(), v = new T.Vector3();
+      const half = new T.Vector3(w, h, d).multiplyScalar(0.5);
+      const radius = Math.min(0.99 * Math.min(half.x, half.y, half.z), r);
+      for (let i = 0; i < p.count; i++) {
+        q.fromBufferAttribute(p, i);
+        for (const k of ["x", "y", "z"]) {
+          s[k] = Math.sign(q[k]) * (half[k] - radius);
+          v[k] = Math.abs(q[k]) > half[k] * 0.65 ? Math.sign(q[k]) : 0;
+        }
+        v.normalize();
+        s.addScaledVector(v, radius);
+        p.setXYZ(i, s.x, s.y, s.z);
+        n.setXYZ(i, v.x, v.y, v.z);
+        const uv = geo.attributes.uv, face2 = Math.floor(i / 16);
+        const u = face2 < 2 ? radius / d : radius / w, t = face2 === 2 || face2 === 3 ? radius / d : radius / h;
+        const inset = (value, k) => value < 0.1 ? 0 : value > 0.9 ? 1 : value < 0.5 ? k : 1 - k;
+        uv.setXY(i, inset(uv.getX(i), u), inset(uv.getY(i), t));
+      }
+      return geo;
+    });
+  }
+  function profile(points, sides = 16) {
+    return cached(forms, `lathe${sides}:${points}`, () => new T.LatheGeometry(points.map(([x, y]) => new T.Vector2(x, y)), sides));
+  }
+  function sculpt(id, build) {
+    const geo = cached(models, id, () => {
+      const xyz = [], rgb = [], norm = [], faces = [];
+      const pos = new T.Vector3(), normal = new T.Vector3(), pivot = new T.Vector3(), size = new T.Vector3(), rot = new T.Quaternion(), axis = new T.Vector3(0, 1, 0), angles = new T.Euler();
+      const mat = new T.Matrix4(), nm = new T.Matrix3(), paint = new T.Color();
+      function add(g, c, x = 0, y = 0, z = 0, w = 1, h = 1, d = 1, rx = 0, ry = 0, rz = 0) {
+        const base = xyz.length / 3, p = g.attributes.position, n = g.attributes.normal;
+        if (!rx?.isQuaternion) rot.setFromEuler(angles.set(rx, ry, rz, "YXZ"));
+        else rot.copy(rx);
+        mat.compose(pivot.set(x, y, z), rot, size.set(w, h, d));
+        nm.getNormalMatrix(mat);
+        paint.set(c);
+        for (let i = 0; i < p.count; i++) {
+          pos.fromBufferAttribute(p, i).applyMatrix4(mat);
+          normal.fromBufferAttribute(n, i).applyNormalMatrix(nm);
+          const f = 0.94 + 0.06 * normal.y;
+          xyz.push(pos.x, pos.y, pos.z);
+          norm.push(normal.x, normal.y, normal.z);
+          rgb.push(paint.r * f, paint.g * f, paint.b * f);
+        }
+        if (g.index) {
+          for (const i of g.index.array) faces.push(base + i);
+        } else for (let i = 0; i < p.count; i++) faces.push(base + i);
+      }
+      const orb = (c, x, y, z, w, h = w, d = w, rz = 0, rx = 0, ry = 0) => add(ball(w < 0.09 ? 8 : 12, w < 0.09 ? 5 : 8), c, x, y, z, w, h, d, rx, ry, rz);
+      const box = (c, x, y, z, w, h, d, r = 0, rz = 0, rx = 0, ry = 0) => r ? add(rounded(w, h, d, r), c, x, y, z, 1, 1, 1, rx, ry, rz) : add(cached(forms, "cube", () => new T.BoxGeometry()), c, x, y, z, w, h, d, rx, ry, rz);
+      const lathe = (c, points, x = 0, y = 0, z = 0, sides = 16) => add(profile(points, sides), c, x, y, z);
+      const ring = (c, x, y, z, r, wire, vertical = false, segments = 20) => add(cached(forms, `ring${r},${wire},${segments}`, () => new T.TorusGeometry(r, wire, 5, segments)), c, x, y, z, 1, 1, 1, vertical ? 0 : Math.PI / 2);
+      const rod = (c, a, b, r, tip = r, sides = 7) => {
+        const v = new T.Vector3(...b).sub(new T.Vector3(...a)), length = v.length();
+        if (!length) return;
+        const ratio = tip / r;
+        add(cached(forms, `rod${ratio}:${sides}`, () => new T.CylinderGeometry(ratio, 1, 1, sides)), c, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, r, length, r, rot.setFromUnitVectors(axis, v.normalize()));
+      };
+      const puff = (c, x, y, z, w, h, d, ry = 0) => add(ball(8, 5), c, x, y, z, w, h, d, 0, ry);
+      build({ add, orb, box, lathe, ring, rod, puff });
+      const out = new T.BufferGeometry();
+      for (const [name, array] of [["position", xyz], ["normal", norm], ["color", rgb]]) out.setAttribute(name, new T.Float32BufferAttribute(array, 3));
+      out.setIndex(faces);
+      out.computeBoundingSphere();
+      return out;
+    });
+    const object = new T.Mesh(geo, clay());
+    object.castShadow = true;
+    object.receiveShadow = true;
+    object.userData.keep = true;
+    return object;
+  }
+  function contact(radius, opacity = 0.32) {
+    const map = cached(forms, "shadow", () => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 96;
+      const ctx = c.getContext("2d"), gradient = ctx.createRadialGradient(48, 48, 0, 48, 48, 48);
+      for (const [r, a] of [[0, 1], [0.3, 0.8], [0.62, 0.34], [1, 0]]) gradient.addColorStop(r, `rgba(255,255,255,${a})`);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 96, 96);
+      return new T.CanvasTexture(c);
+    });
+    const m = new T.Mesh(cached(forms, "contact" + radius, () => new T.PlaneGeometry(radius * 2, radius * 2).rotateX(-Math.PI / 2)), new T.MeshBasicMaterial({ color: 2830660, map, opacity, transparent: true, depthWrite: false }));
+    return m;
+  }
+  function turf(geo, radius, style) {
+    const tex = cached(forms, `meadow-${style}`, () => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 1024;
+      const g = c.getContext("2d");
+      let seed = 17;
+      const random = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296;
+      g.fillStyle = style === "sand" ? "#fdf8ee" : "#f2f9ed";
+      g.fillRect(0, 0, 1024, 1024);
+      for (let i = 0; i < 180; i++) {
+        const x = random() * 1024, y = random() * 1024, r = 25 + random() * 100;
+        const grad = g.createRadialGradient(x, y, 0, x, y, r);
+        grad.addColorStop(0, i % 2 ? "rgba(70,137,132,.10)" : "rgba(255,252,216,.34)");
+        grad.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = grad;
+        g.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      for (let i = 0; i < 950; i++) {
+        const x = random() * 1024, y = random() * 1024, s = 0.4 + random() * 0.9;
+        g.fillStyle = i % 3 === 0 ? "rgba(255,255,225,.75)" : style === "sand" ? "rgba(169,123,83,.25)" : "rgba(48,125,99,.21)";
+        for (let j = 0; j < 3; j++) {
+          g.beginPath();
+          g.ellipse(x + j * 4 * s, y + random() * 5, 2.7 * s, 1.25 * s, j - 0.9, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+      const map = new T.CanvasTexture(c);
+      map.anisotropy = 4;
+      if (style === "valley") {
+        map.wrapS = map.wrapT = T.RepeatWrapping;
+        map.repeat.set(7, 7);
+      }
+      if (T.SRGBColorSpace) map.colorSpace = T.SRGBColorSpace;
+      return map;
+    });
+    const { position: p, uv } = geo.attributes;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / (2.42 * radius), 0.5 - p.getZ(i) / (2.42 * radius));
+    return tex;
+  }
+  var ivory = 16773585;
+  var gold = 16758067;
+  var ink = 2241866;
+  var leather = 10571824;
+  function face(skin, hair, style = "short", four = false) {
+    return sculpt(`face-${skin}-${hair}-${style}-${four}`, ({ orb, rod, add }) => {
+      add(ball(20, 14), skin, 0, 0, 0, 0.485, 0.45, 0.452);
+      for (const i of [-1, 1]) {
+        orb(skin, i * 0.462, -0.03, 0, 0.088, 0.113, 0.084);
+        orb(14388338, i * 0.482, -0.04, 0.059, 0.044, 0.061, 0.03);
+        for (const y of four ? [-0.045, 0.102] : [0.014]) {
+          const z = four ? 0.411 : 0.423;
+          orb(2105656, i * 0.162, y, z, 0.047, four ? 0.053 : 0.07, 0.037);
+          orb(16775922, i * 0.162 - 9e-3, y + 0.024, z + 0.032, 0.015);
+        }
+        orb(15896961, i * 0.28, -0.085, 0.354, 0.075, 0.035, 0.022, 0, 0, i * 0.54);
+        if (style !== "monk") orb(hair, i * 0.179, 0.133, 0.393, 0.065, 0.019, 0.019, -i * 0.11);
+      }
+      rod(8404025, [-0.062, -0.11, 0.444], [0, -0.139, 0.437], 0.012);
+      rod(8404025, [0, -0.139, 0.437], [0.062, -0.11, 0.444], 0.012);
+      if (style === "monk" || style === "bald") return;
+      orb(hair, 0, 0.028, -0.145, 0.515, 0.478, 0.404);
+      orb(hair, 0, 0.264, 0.018, 0.506, 0.275, 0.456);
+      orb(hair, -0.155, 0.302, 0.312, 0.302, 0.128, 0.137, 0.27);
+      orb(hair, 0.26, 0.276, 0.288, 0.202, 0.116, 0.12, -0.48);
+      for (const i of [-1, 1]) orb(hair, i * 0.422, 0.113, 0.145, 0.074, 0.183, 0.117, i * 0.12);
+      if (style === "long") orb(hair, 0, -0.279, -0.28, 0.452, 0.47, 0.24);
+      if (style === "pig") for (const i of [-1, 1]) orb(hair, i * 0.51, -0.154, -0.2, 0.162, 0.235, 0.165, i * 0.28);
+      if (style === "bun") orb(hair, 0, 0.442, -0.19, 0.198);
+    });
+  }
+  function trailHat(sea) {
+    return sculpt("hat" + sea, ({ lathe, ring, orb, rod }) => {
+      const col = sea ? 2377838 : 15646843, band = sea ? 16299847 : 7881779;
+      lathe(col, [[0, 0.245], [0.54, 0.235], [0.68, 0.248], [0.708, 0.275], [0.7, 0.305], [0.52, 0.323], [0.476, 0.345], [0.436, 0.59], [0.39, 0.649], [0.29, 0.672], [0, 0.664]], 0, 0, 0, 24);
+      ring(sea ? 1256520 : 11169852, 0, 0.278, 0, 0.69, 0.021, false, 28);
+      lathe(band, [[0.486, 0.345], [0.476, 0.456]], 0, 0, 0, 24);
+      ring(ivory, 0, 0.463, 0, 0.469, 0.014);
+      orb(gold, 0, 0.44, 0.485, 0.108, 0.107, 0.032);
+      orb(ink, 0, 0.442, 0.51, 0.078, 0.078, 0.02);
+      rod(ivory, [-0.032, 0.395, 0.53], [0.032, 0.49, 0.53], 0.018, 8e-3);
+      if (!sea) {
+        orb(2724222, 0.407, 0.532, 0.317, 0.062, 0.211, 0.045, -0.58);
+        orb(gold, 0.384, 0.41, 0.324, 0.054);
+      }
+    });
+  }
+  function pack(color, pocket) {
+    return sculpt("pack" + color + "-" + pocket, ({ box, orb, rod }) => {
+      box(color, 0, 0, 0, 0.7, 0.73, 0.345, 0.107);
+      box(pocket, 0, -0.122, -0.177, 0.572, 0.336, 0.152, 0.06);
+      box(color, 0, 0.113, -0.177, 0.665, 0.198, 0.111, 0.066);
+      box(leather, 0, 0.066, -0.241, 0.122, 0.228, 0.038, 0.018);
+      box(gold, 0, 0.012, -0.267, 0.135, 0.085, 0.03, 0.013);
+      box(ivory, 0, -0.135, -0.259, 0.169, 0.128, 0.02, 9e-3);
+      box(14707524, 0, -0.135, -0.272, 0.072, 0.072, 0.014, 0, 0.785);
+      rod(15050079, [-0.396, 0.362, -0.012], [0.396, 0.362, -0.012], 0.116, 0.116, 12);
+      for (const i of [-1, 1]) {
+        rod(8472887, [i * 0.203, 0.362, -0.012], [i * 0.267, 0.362, -0.012], 0.124, 0.124, 12);
+        orb(ivory, i * 0.395, 0.362, -0.012, 0.012, 0.076, 0.076);
+        box(leather, i * 0.299, 0.104, 0.347, 0.085, 0.679, 0.084, 0.037, i * 0.086);
+      }
+    });
+  }
+  function boot(shoe) {
+    return sculpt("shoe" + shoe, ({ box }) => {
+      box(shoe, 0, 0.134, 0.044, 0.327, 0.216, 0.448, 0.092);
+      box(15914924, 0, 0.048, 0.044, 0.339, 0.095, 0.461, 0.044);
+      box(11430219, 0, 0.19, 0.147, 0.242, 0.07, 0.12, 0.024);
+      box(ivory, 0, 0.225, 0.143, 0.145, 0.022, 0.036, 9e-3);
+    });
+  }
+  function jacket(color, scarf) {
+    return sculpt("jacket-" + color + "-" + scarf, ({ lathe, orb, box, rod }) => {
+      lathe(color, [[0, -0.456], [0.335, -0.456], [0.41, -0.434], [0.449, -0.374], [0.447, -0.275], [0.407, 0.225], [0.376, 0.337], [0.286, 0.415], [0.17, 0.426], [0, 0.426]]);
+      lathe(ink, [[0.435, -0.418], [0.456, -0.374], [0.453, -0.322]]);
+      lathe(scarf, [[0.266, 0.314], [0.415, 0.337], [0.429, 0.398], [0.375, 0.47], [0.23, 0.484]]);
+      box(scarf, 0.108, 0.245, 0.427, 0.15, 0.285, 0.063, 0.022, 0.38);
+      for (const s of [-1, 1]) {
+        rod(leather, [s * 0.302, 0.325, 0.247], [s * 0.302, -0.278, 0.333], 0.047);
+        box(gold, s * 0.302, -0.059, 0.342, 0.119, 0.087, 0.042, 9e-3);
+      }
+      for (const y of [-0.22, -0.045, 0.122]) orb(gold, 0, y, 0.439, 0.034);
+    });
+  }
+  function sleeve(color, skin) {
+    return sculpt("sleeve-" + color + "-" + skin, ({ lathe, orb }) => {
+      orb(skin, 0, -0.617, 0.01, 0.129, 0.147, 0.135);
+      lathe(color, [[0, -0.548], [0.14, -0.548], [0.153, -0.497], [0.154, -0.077], [0.143, 0.013], [0.115, 0.078], [0.07, 0.11], [0, 0.112]], 0, 0, 0, 12);
+      lathe(ivory, [[0.15, -0.533], [0.161, -0.513], [0.16, -0.446]], 0, 0, 0, 12);
+    });
+  }
+
+  // scenery.js
+  var scenery_exports = {};
+  __export(scenery_exports, {
+    cottage: () => cottage,
+    courtyard: () => courtyard,
+    eaves: () => eaves,
+    foliage: () => foliage,
+    lanternFrame: () => lanternFrame,
+    palmCrown: () => palmCrown,
+    plinth: () => plinth,
+    screens: () => screens,
+    station: () => station,
+    wildflowers: () => wildflowers
+  });
+  var T2 = globalThis.THREE;
+  var tau = Math.PI * 2;
+  var ivory2 = 16773067;
+  var brass = 16363597;
+  var oak = 10049586;
+  var navy = 2180699;
+  var jade = 3176816;
+  function sheet(add, col, n, m, point, both = false) {
+    const pos = [], indices = [];
+    for (let v = 0; v <= m; v++) for (let u = 0; u <= n; u++) {
+      pos.push(...point(u / n, v / m));
+      if (v < m && u < n) {
+        const a = u + v * (n + 1), b = a + n + 1;
+        indices.push(a, b, a + 1, a + 1, b, b + 1);
+      }
+    }
+    const g = new T2.BufferGeometry();
+    g.setAttribute("position", new T2.Float32BufferAttribute(pos, 3));
+    g.setIndex(indices);
+    g.computeVertexNormals();
+    add(g, col);
+    if (both) {
+      g.setIndex(indices.reverse());
+      g.computeVertexNormals();
+      add(g, col);
+    }
+    g.dispose();
+  }
+  function eaves(w, d, h, color, sectors = 4) {
+    return sculpt(`eaves-${[w, d, h, color, sectors]}`, ({ rod, orb, add }) => {
+      const rect2 = sectors === 4, tint = new T2.Color(color), edge = tint.clone().multiplyScalar(0.58), highlight = tint.clone().multiplyScalar(1.18);
+      const a = rect2 ? w / 2 : w, b = rect2 ? d / 2 : d, ridge = rect2 ? Math.max(0, a - b * 0.91) : 0;
+      const corners = rect2 ? [[-a, b], [a, b], [a, -b], [-a, -b]] : Array.from({ length: sectors }, (_, j) => [a * Math.cos(j * tau / sectors), -b * Math.sin(j * tau / sectors)]);
+      const pitch = Math.min(0.21, h * 0.22), lip = Math.min(0.125, h * 0.16);
+      for (let k = 0; k < sectors; k++) {
+        let pt = function(u, v) {
+          const base = x + (x1 - x) * u, sz = z + (z1 - z) * u;
+          const top = ridge * (Math.sign(x) * (1 - u) + Math.sign(x1) * u);
+          const lift = (2 * u - 1) ** 4 * pitch * v ** 3;
+          return [top + (base - top) * v, h * (1 - v) ** 1.62 + lift, sz * v];
+        };
+        const [x, z] = corners[k], [x1, z1] = corners[(k + 1) % sectors];
+        const n = rect2 ? Math.max(4, Math.round(Math.hypot(x1 - x, z1 - z) / 0.58)) : 4;
+        const roofPoint = (u, v) => pt(1 - u, v);
+        sheet(add, tint, n, 5, roofPoint, true);
+        sheet(add, edge, n, 1, (u, v) => {
+          const [x2, y, z2] = pt(u, 1);
+          return [x2, y - v * lip, z2];
+        }, true);
+        for (let i = 0; i <= n; i++) {
+          const u = i / n, main = i === 0 || i === n;
+          if (i === n) continue;
+          for (let j = 0; j < 4; j++) rod(main ? edge : highlight, pt(u, j / 4), pt(u, (j + 1) / 4), main ? 0.063 : 0.031, main ? 0.063 : 0.031, 5);
+          if (main) {
+            const [x2, y, z2] = pt(u, 1);
+            rod(edge, [x2, y, z2], [x2 * 1.039, y + pitch * 0.8, z2 * 1.039], 0.079, 0.027);
+            orb(brass, x2 * 1.039, y + pitch * 0.8, z2 * 1.039, 0.048);
+          }
+        }
+      }
+      if (ridge > 0.05) {
+        rod(edge, [-ridge - 0.085, h, 0], [ridge + 0.085, h, 0], 0.087);
+        for (const s of [-1, 1]) orb(brass, s * (ridge + 0.08), h + 0.034, 0, 0.086);
+      } else {
+        orb(brass, 0, h + 0.08, 0, 0.126);
+        rod(brass, [0, h + 0.07, 0], [0, h + 0.34, 0], 0.096, 0.014);
+      }
+    });
+  }
+  function screens(w, d, h) {
+    return sculpt("lattice-" + [w, d, h], ({ box, orb }) => {
+      const z = d / 2 + 0.091;
+      for (const i of [-1, 1]) {
+        const x = i * w * 0.306;
+        box(5386024, x, h * 0.55, z, w * 0.207, h * 0.415, 0.087);
+        box(16766608, x, h * 0.55, z + 0.052, w * 0.167, h * 0.34, 0.03);
+        for (const t of [-1, 1]) {
+          box(8273968, x + w * 0.031 * t, h * 0.55, z + 0.076, 0.043, h * 0.34, 0.047);
+          box(8273968, x, h * (0.55 + 0.058 * t), z + 0.076, w * 0.167, 0.041, 0.048);
+        }
+        box(6437930, x, h * 0.33, z + 0.044, w * 0.237, 0.088, 0.163);
+        orb(brass, i * 0.095, h * 0.349, z, 0.057);
+        box(9651251, i * 0.481 * w, h * 0.89, 0, 0.29, 0.155, d + 0.29);
+        box(6831921, i * w * 0.5, h * 0.511, 0, 0.103, h * 0.434, d * 0.37);
+        box(15841651, i * (w * 0.5 + 0.062), h * 0.511, 0, 0.052, h * 0.362, d * 0.33);
+        for (let k = -1; k <= 1; k++) box(7423538, i * (w * 0.5 + 0.104), h * 0.511, k * d * 0.084, 0.036, h * 0.397, 0.052);
+        box(7423538, i * (w * 0.5 + 0.105), h * 0.511, 0, 0.036, 0.053, d * 0.334);
+      }
+      box(6699314, 0, h * 0.362, z - 0.01, 0.038, h * 0.72, 0.043);
+      box(7554351, 0, h * 0.9, 0, w + 0.32, 0.164, d + 0.186);
+      box(4616816, 0, h * 0.884, z, w * 0.33, 0.214, 0.083);
+      box(brass, 0, h * 0.85, z + 0.046, w * 0.324, 0.026, 0.031);
+    });
+  }
+  function courtyard() {
+    return sculpt("courtyard", ({ rod, lathe, ring, box }) => {
+      const stone = 9799801;
+      lathe(8479312, [[2.29, 0.295], [2.29, 0.459], [2.148, 0.526]], 0, 0, 0, 8);
+      lathe(jade, [[1.99, 1.516], [2.059, 1.58], [2.099, 1.745], [1.84, 1.834], [0, 1.834]], 0, 0, 0, 8);
+      lathe(brass, [[2.141, 0.577], [2.12, 0.651]], 0, 0, 0, 8);
+      for (const r of [4.49, 4.83, 8.78, 10.52]) ring(r < 5 ? 6654594 : stone, 0, 0.2, 0, r, 0.043, false, 64);
+      for (let i = 0; i < 32; i++) {
+        const a = i * tau / 32, x = Math.sin(a), z = Math.cos(a);
+        rod(stone, [x * 8.79, 0.202, z * 8.79], [x * 10.54, 0.202, z * 10.54], 0.023, 0.023, 4);
+        if (i % 4 === 0) {
+          const X = (r, t) => [x * r + z * t, 0.207, z * r - x * t];
+          for (const s of [-1, 1]) {
+            rod(jade, X(5.3, 0), X(6.4, s * 0.426), 0.053);
+            rod(jade, X(6.4, s * 0.426), X(7.53, 0), 0.053);
+          }
+          box(13603398, x * 6.4, 0.207, z * 6.4, 0.311, 0.026, 0.311, 0, 0, 0, 0.786 + a);
+        } else if (i % 2 === 0) rod(11905940, [x * 4.84, 0.201, z * 4.84], [x * 8.77, 0.201, z * 8.77], 0.018, 0.018, 4);
+      }
+      for (let i = 0; i < 8; i++) {
+        const a = i * tau / 8;
+        for (const s of [-1, 1]) rod(14266733, [Math.sin(a) * 3.49, 0.311, Math.cos(a) * 3.49], [Math.sin(a + s * 0.2) * 3.05, 0.311, Math.cos(a + s * 0.2) * 3.05], 0.053);
+      }
+    });
+  }
+  function lanternFrame() {
+    return sculpt("lanternFrame", ({ lathe, rod, orb, ring }) => {
+      lathe(6967623, [[0.177, 0], [0.167, 0.287], [0.099, 0.373]], 0, 0, 0, 8);
+      rod(oak, [0, 1.87, 0], [0.443, 2.347, 0], 0.045);
+      orb(brass, 0, 2.436, 0, 0.095);
+      for (const y of [1.699, 2.303]) {
+        ring(brass, 0.6, y, 0, 0.15, 0.036);
+        rod(8465442, [0.6, y - 0.054, 0], [0.6, y + 0.053, 0], 0.14);
+      }
+      rod(brass, [0.6, 1.72, 0], [0.6, 1.504, 0], 0.022);
+      orb(brass, 0.6, 1.564, 0, 0.064);
+      rod(12203553, [0.6, 1.51, 0], [0.6, 1.282, 0], 0.043, 0.077);
+      for (let i = 0; i < 6; i++) {
+        const x = Math.cos(tau * i / 6), z = Math.sin(tau * i / 6);
+        for (const s of [-1, 1]) rod(16750688, [0.6 + x * 0.29, 2, z * 0.29], [0.6 + x * 0.147, 2 + s * 0.286, z * 0.147], 0.015);
+      }
+    });
+  }
+  function palmCrown() {
+    return sculpt("sunPalm", ({ add, rod, orb }) => {
+      for (let i = 0; i < 11; i++) {
+        let pt = function(u, v) {
+          const t = u * 2 - 1, span = 0.5 * Math.sin(0.08 + v * 3.04) ** 0.72;
+          const len = r * v - (Math.round(v * 10) % 3 === 1 ? 0.125 : 0) * Math.abs(t);
+          return [x * len + z * t * span, 1.01 * Math.sin(v * 2.39) - tilt * v * v - 0.34 * Math.abs(t) * span, z * len - x * t * span];
+        };
+        const a = i * 2.4, r = i < 7 ? 2.66 : 1.9, tilt = i < 7 ? 1.65 + 0.17 * Math.sin(i) : 0.51;
+        const x = Math.cos(a), z = Math.sin(a);
+        sheet(add, [2194528, 4695911, 3515510, 8046684][i % 4], 2, 10, pt, true);
+        for (let j = 0; j < 4; j++) rod(9684053, pt(0.5, j * 0.2), pt(0.5, j * 0.2 + 0.2), 0.031, 0.02, 4);
+      }
+      for (let i = 0; i < 3; i++) orb(9981997, 0.269 * Math.cos(i * 2.093), -0.172, 0.269 * Math.sin(i * 2.093), 0.237, 0.282, 0.24);
+    });
+  }
+  function foliage(kind) {
+    return sculpt("leaves" + kind, ({ puff, rod, add }) => {
+      if (kind === "bamboo") {
+        const leaf = new T2.OctahedronGeometry(1, 0);
+        for (let j = 0; j < 4; j++) {
+          const a = j * 2.38, x = Math.sin(a), z = Math.cos(a), y = -2.08 + j * 0.62;
+          rod(9684300, [0, y, 0], [x * 0.73, y + 0.56, z * 0.73], 0.051, 0.021, 3);
+          for (let k = -1; k <= 1; k++) {
+            const bearing = a + k * 0.67;
+            add(leaf, k ? 5673290 : 7517780, x * 0.58 + Math.sin(bearing) * 0.327, y + 0.3 + k * 0.051, z * 0.58 + Math.cos(bearing) * 0.327, 0.107, 0.033, 0.439, 0.491 - k * 0.16, bearing);
+          }
+        }
+        leaf.dispose();
+        return;
+      }
+      const colors = { round: [2713938, 5613926, 9093981], maple: [11487284, 14970933, 16755796], peach: [12736378, 15568796, 16758715], willow: [4689495, 8698447, 11652440] };
+      if (kind === "pine") {
+        for (let i = 0; i < 3; i++) rod([2181462, 2320724, 3769178][i], [0, -1.32 + i * 0.726, 0], [0, 0.41 + i * 0.69, 0], 1.24 - i * 0.245, 0.065, 9);
+        return;
+      }
+      const [dark, mid, light] = colors[kind];
+      puff(dark, 0, -0.162, 0, 1.25, 0.879, 1.16);
+      for (let j = 0; j < 3; j++) {
+        const a = tau * j / 3;
+        puff(mid, Math.sin(a) * 0.672, 0.175, Math.cos(a) * 0.67, 0.895, 0.86, 0.85, a);
+      }
+      puff(light, 0.08, 0.784, -0.04, 0.964, 0.829, 0.96);
+      if (kind === "willow") for (let i = 0; i < 10; i++) {
+        const a = tau * i / 10, x = Math.cos(a) * 1.076, z = Math.sin(a) * 1.076;
+        rod(i % 2 ? mid : light, [x, 0.394, z], [x * 1.23, -1.31 - 0.32 * Math.cos(i * 4), z * 1.23], 0.189, 0.02, 5);
+      }
+    });
+  }
+  function plinth(color) {
+    return sculpt("block-" + color, ({ lathe, ring, box }) => {
+      lathe(9659196, [[0.96, 0], [1, 0.15], [0.99, 0.245], [0.86, 0.31], [0.773, 0.967], [0.754, 1.067]], 0, 0, 0, 12);
+      lathe(16768422, [[0.894, 0.295], [0.819, 0.883]], 0, 0, 0, 12);
+      lathe(navy, [[0.955, 0.194], [0.958, 0.271], [0.908, 0.32]], 0, 0, 0, 12);
+      lathe(color, [[0.817, 0.715], [0.868, 0.752], [0.843, 0.899], [0.809, 0.93]], 0, 0, 0, 12);
+      ring(ivory2, 0, 0.952, 0, 0.832, 0.064, false, 16);
+      for (let i = 0; i < 6; i++) {
+        const a = i * tau / 6;
+        box(navy, Math.sin(a) * 0.856, 0.52, Math.cos(a) * 0.856, 0.132, 0.131, 0.047, 0, 0.785, 0, a);
+      }
+    });
+  }
+  function station(accent) {
+    return sculpt("dock-" + accent, ({ box, rod, orb }) => {
+      box(navy, 0, 2.297, 0, 3.609, 4.177, 0.597, 0.172);
+      box(2578794, 0, 0.242, 0, 4.118, 0.483, 0.983, 0.096);
+      box(brass, 0, 0.411, 0, 4.08, 0.085, 0.969, 0.032);
+      box(1655383, 0, 4.284, 0, 3.978, 0.262, 0.849, 0.116);
+      box(accent, 0, 4.365, 0, 3.861, 0.167, 0.839, 0.071);
+      for (const s of [-1, 1]) {
+        const x = s * 1.786;
+        rod(11952952, [x, 0.425, 0], [x, 4.185, 0], 0.176, 0.164, 10);
+        for (const y of [0.61, 1.044, 3.7, 4.056]) rod(brass, [x, y - 0.071, 0], [x, y + 0.071, 0], 0.185, 0.191, 10);
+        for (const z of [-0.306, 0.306]) {
+          box(16240250, s * 1.615, 2.355, z, 0.06, 3.79, 0.085);
+          for (const y of [0.506, 4.18]) orb(brass, s * 1.526, y, z * 1.12, 0.054);
+        }
+      }
+    });
+  }
+  function cottage(w, d, h, roof) {
+    return sculpt("porch-" + [w, d, h, roof], ({ box, orb, rod, add }) => {
+      const z = d / 2;
+      const a = w / 2 + 0.37, b = d / 2 + 0.38, rise = Math.min(2.03, w * 0.41), len = Math.hypot(a, rise);
+      box(7555379, 0, 0.228, 0, w + 0.137, 0.408, d + 0.132, 0.05);
+      box(ivory2, 0, h - 0.043, 0, w + 0.37, 0.183, d + 0.39);
+      const gable = new T2.Shape();
+      gable.moveTo(-a, 0);
+      gable.lineTo(a, 0);
+      gable.lineTo(0, rise);
+      gable.closePath();
+      const infill = new T2.ExtrudeGeometry(gable, { depth: d, bevelEnabled: false, steps: 1 });
+      add(infill, ivory2, 0, h - 0.035, -z);
+      infill.dispose();
+      for (const i of [-1, 1]) {
+        const slope = -i * Math.atan2(rise, a);
+        box(roof, i * a * 0.5, h + rise * 0.5, 0, len + 0.13, 0.235, 2 * b, 0.076, slope);
+        for (const side of [-1, 1]) box(ivory2, i * a * 0.5, h + rise * 0.5, side * b, len + 0.154, 0.143, 0.118, 0, slope);
+        for (let j = 0; j < 4; j++) box(roof, i * a * (0.125 + j / 4), h + rise * (0.875 - j / 4) + 0.117, 0, 0.118, 0.061, 2 * b, 0, slope);
+        box(5980212, i * w * 0.305, h * 0.54, z + 0.088, 1.063, 1.24, 0.17, 0.064);
+        box(7846089, i * w * 0.305, h * 0.54, z + 0.188, 0.837, 0.998, 0.059);
+        box(ivory2, i * w * 0.305, h * 0.54, z + 0.239, 0.073, 1.057, 0.047);
+        box(ivory2, i * w * 0.305, h * 0.54, z + 0.24, 0.85, 0.072, 0.047);
+        box(11428148, i * w * 0.305, h * 0.54 - 0.639, z + 0.213, 1.222, 0.126, 0.278);
+        box(9918005, i * w * 0.494, h * 0.47, z, 0.139, h * 0.97, 0.158);
+        box(16766099, i * 0.594, 1.215, z + 0.056, 0.161, 2.122, 0.203);
+      }
+      box(jade, 0, 1.221, z + 0.103, 1.072, 2.142, 0.142, 0.054);
+      orb(brass, 0.327, 1.151, z + 0.225, 0.085);
+      box(12349506, 0, 0.174, z + 0.321, 1.647, 0.31, 0.658, 0.072);
+      box(roof, 0, 2.368, z + 0.29, 1.629, 0.155, 0.765, 0.046, 0, 0.19);
+      rod(roof, [0, h + rise, -b], [0, h + rise, b], 0.172);
+      box(10375734, w * 0.28, h + 1.414, -d * 0.15, 0.56, 1.611, 0.569, 0.053);
+      box(ivory2, w * 0.28, h + 2.203, -d * 0.15, 0.72, 0.217, 0.72, 0.047);
+    });
+  }
+  function wildflowers(petal) {
+    return sculpt("floret-" + petal, ({ rod, orb }) => {
+      rod(3702100, [0, -0.325, 0], [0, 0, 0], 0.022, 0.021, 5);
+      for (const s of [-1, 1]) orb(6467158, 0.069 * s, -0.193, 0.02, 0.109, 0.038, 0.05, 0.515 * s);
+      for (let j = 0; j < 5; j++) {
+        const a = tau * j / 5;
+        orb(petal, 0.092 * Math.sin(a), 0.04 * Math.cos(a), 0.081 * Math.cos(a), 0.073, 0.048, 0.071);
+      }
+      orb(brass, 0, 0.046, -0.026, 0.071);
+    });
+  }
+
   // home.js
   function preview(host, lot, angle, canvas, site2) {
-    const T = window.THREE, renderer = host.renderer();
-    const scene = new T.Scene(), camera = new T.OrthographicCamera(-7.4, 7.4, 5.35, -5.35, 0.1, 90);
-    scene.background = new T.Color(8575460);
+    const T4 = window.THREE, renderer = host.renderer();
+    const scene = new T4.Scene(), camera = new T4.OrthographicCamera(-8, 8, 5.79, -5.79, 0.1, 90);
+    scene.background = new T4.Color(8575460);
     camera.position.set(Math.sin(angle) * 14, 12, Math.cos(angle) * 14);
     camera.lookAt(0, 0, 0);
-    const sun = new T.DirectionalLight(16773839, 1.3);
+    const modern = !!T4.SRGBColorSpace;
+    const sun = new T4.DirectionalLight(16773590, modern ? 1.69 : 0.57);
     sun.position.set(5, 12, 7);
-    scene.add(sun, new T.HemisphereLight(16776436, 9486028, 1.9));
+    scene.add(sun, new T4.HemisphereLight(16054783, 11771040, modern ? 1.72 : 0.61));
     const materials2 = /* @__PURE__ */ new Map();
-    const shapes = { box: new T.BoxGeometry(), ball: new T.SphereGeometry(0.5, 12, 10), cylinder: new T.CylinderGeometry(0.5, 0.5, 1, 12), roof: new T.ConeGeometry(0.72, 1, 4), spire: new T.ConeGeometry(0.5, 1, 8) };
-    const cream = 16772031, wood2 = 9592892, blue2 = 2255244, teal = 1472873, red2 = 14902596, gold2 = 16762190, leaf = 4426582;
+    const shapes = { box: new T4.BoxGeometry(), ball: new T4.SphereGeometry(0.5, 12, 10), cylinder: new T4.CylinderGeometry(0.5, 0.5, 1, 12), roof: new T4.ConeGeometry(0.72, 1, 4), spire: new T4.ConeGeometry(0.5, 1, 8) };
+    const cream2 = 16772031, wood2 = 9592892, blue2 = 2255244, teal = 1472873, red3 = 14902596, gold4 = 16762190, leaf = 4426582;
     function put(type, col, x, y, z, w, h, d, parent = scene) {
-      if (!materials2.has(col)) materials2.set(col, new T.MeshLambertMaterial({ color: col }));
-      const mesh = new T.Mesh(shapes[type], materials2.get(col));
+      if (!materials2.has(col)) materials2.set(col, new T4.MeshLambertMaterial({ color: col }));
+      const mesh = new T4.Mesh(shapes[type], materials2.get(col));
       mesh.position.set(x, y, z);
       mesh.scale.set(w, h, d);
       parent.add(mesh);
       return mesh;
     }
-    put("ball", 11333350, 0, -0.55, 0, 14, 0.28, 11.4);
-    put("box", 15977345, 0, -0.39, 0, 10.5, 0.65, 8.3);
-    put("box", 9817705, 0, -0.08, -0.86, 10.2, 0.18, 6.25);
+    const terrace = (color, w, h, d, r, y, z) => {
+      const m = put("box", color, 0, y, z, 1, 1, 1);
+      m.geometry = rounded(w, h, d, r);
+    };
+    put("ball", 11266780, 0, -0.654, 0, 14.51, 0.3, 12.1);
+    terrace(5422781, 11.72, 0.6, 9.52, 0.281, -0.754, 0);
+    terrace(16108420, 11.12, 0.65, 8.91, 0.31, -0.396, 0);
+    terrace(8963940, 10.34, 0.38, 6.29, 0.179, -0.18, -0.86);
+    for (let i = 0; i < 38; i++) {
+      const s = i % 2 ? 1 : -1, along = Math.sin(i * 2.38), shallow = i % 3 === 0;
+      const x = shallow ? along * 5.16 : s * (5.38 + 0.04 * Math.sin(i)), z = shallow ? s * 4.27 : along * 4.08;
+      put("ball", shallow ? 15249001 : 16112799, x, -0.084, z, 0.238, 0.176, 0.255);
+      if (i % 4 === 0) put("ball", 7645786, x * 0.92, 0.048, z * 0.92 - 0.236, 0.272, 0.248, 0.252);
+    }
     for (let i = 0; i < 24; i++) {
       const a = i * Math.PI / 12;
       put("box", i % 3 ? 14286838 : 5816015, Math.cos(a) * 7.6, -0.26, Math.sin(a) * 6, 0.48, 0.035, 0.08).rotation.y = 0.3;
     }
     for (let n = 0; n < 20; n++) {
       const x = (n % 5 - 2) * 2, z = (Math.floor(n / 5) - 1.5) * 2;
-      const g = new T.Group();
+      const g = new T4.Group();
       g.position.set(x, n >= 15 ? -0.055 : 0, z);
       scene.add(g);
       const box = (col, x2, y, z2, w, h, d) => put("box", col, x2, y, z2, w, h, d, g);
       const orb = (col, x2, y, z2, size) => put("ball", col, x2, y, z2, size, size, size, g);
       const stick = (col, x2, y, z2, w, h) => put("cylinder", col, x2, y, z2, w, h, w, g);
       const roof = (col, y, w, h) => {
-        put("roof", col, 0, y, 0, w, h, w, g).rotation.y = Math.PI / 4;
+        if (site2 === "chinese") {
+          const roof2 = eaves(w * 3, w * 3, h * 3, col);
+          roof2.scale.setScalar(1 / 3);
+          roof2.position.y = y - h / 2;
+          g.add(roof2);
+        } else put("roof", col, 0, y, 0, w, h, w, g).rotation.y = Math.PI / 4;
       };
       const kind = lot[n];
       if (!kind) {
-        orb(n >= 15 ? 16769696 : 7781209, 0.3, 0, 0.24, 0.19);
+        if (n >= 15) {
+          orb(16769696, 0.31, 0, 0.23, 0.181);
+          orb(16772049, 0.14, 0.016, 0.148, 0.113);
+        } else if (n % 3 === 0) {
+          const flower = wildflowers(n % 2 ? 16756051 : 16772591);
+          flower.position.set(0.38, 0.288, 0.42);
+          g.add(flower);
+        } else for (let j = 0; j < 3; j++) put("ball", j % 2 ? 11458406 : 6465620, 0.49 - j * 0.074, 0.081, 0.47, 0.076, 0.242, 0.098, g).rotation.z = (j - 1) * 0.64;
         continue;
       }
-      put("ball", n >= 15 ? 14265957 : 7711829, -0.1, 0.025, -0.07, 1.72, 0.075, 1.55, g);
+      put("ball", n >= 15 ? 14265957 : 6330707, -0.143, 0.021, -0.137, 1.84, 0.055, 1.62, g);
       switch (kind) {
         case "house":
         case "hut": {
           if (kind === "hut") g.scale.setScalar(0.72);
-          box(cream, 0, 0.6, 0, 1.44, 1.2, 1.32);
-          roof(kind === "hut" ? teal : red2, 1.65, 1.77, 0.96);
+          box(cream2, 0, 0.6, 0, 1.44, 1.2, 1.32);
+          roof(kind === "hut" ? teal : site2 === "chinese" ? 2641761 : red3, 1.65, 1.77, 0.96);
           box(wood2, 0, 0.43, 0.68, 0.4, 0.8, 0.1);
-          orb(gold2, 0.12, 0.42, 0.76, 0.07);
+          orb(gold4, 0.12, 0.42, 0.76, 0.07);
+          box(wood2, 0, 0.125, 0, 1.51, 0.17, 1.37);
+          box(cream2, 0, 0.091, 0.762, 0.62, 0.16, 0.31);
+          box(teal, 0, 0.936, 0.735, 0.63, 0.107, 0.295);
           for (const s of [-1, 1]) {
             box(blue2, s * 0.475, 0.65, 0.675, 0.26, 0.36, 0.06);
             box(blue2, s * 0.73, 0.61, 0, 0.05, 0.43, 0.5);
+            box(cream2, s * 0.475, 0.65, 0.712, 0.034, 0.358, 0.021);
+            box(wood2, s * 0.475, 0.452, 0.704, 0.349, 0.048, 0.126);
+            box(cream2, s * 0.759, 0.61, 0, 0.025, 0.43, 0.046);
+            box(cream2, s * 0.76, 0.61, 0, 0.025, 0.049, 0.49);
+            box(site2 === "chinese" ? red3 : wood2, s * 0.694, 0.621, 0.65, 0.081, 1.149, 0.075);
           }
-          if (kind === "hut") orb(gold2, 0, 1.35, 0.72, 0.19);
+          if (kind === "hut") orb(gold4, 0, 1.35, 0.72, 0.19);
           else box(wood2, 0.42, 1.78, -0.37, 0.28, 0.65, 0.28);
           break;
         }
@@ -68,15 +629,17 @@
           stick(wood2, 0, 0.65, 0, 0.25, 1.3);
           orb(leaf, 0, 1.35, 0, 1.43);
           orb(8833351, 0.2, 1.82, 0.16, 0.99);
-          for (let j = 0; j < 7; j++) orb(red2, 0.64 * Math.sin(j * 2.4), 1.2 + j * 0.08, 0.64 * Math.cos(j * 2.4), 0.23);
+          for (let j = 0; j < 7; j++) orb(red3, 0.64 * Math.sin(j * 2.4), 1.2 + j * 0.08, 0.64 * Math.cos(j * 2.4), 0.23);
           break;
         case "garden":
           box(wood2, 0, 0.14, 0, 1.57, 0.22, 1.35);
           for (let j = 0; j < 6; j++) {
             const a = (j % 3 - 1) * 0.47, b = Math.floor(j / 3) * 0.6 - 0.3, h = 0.6 + 0.14 * (j % 2);
             stick(teal, a, h / 2, b, 0.055, h);
-            orb([red2, gold2, cream][j % 3], a, h, b, 0.38);
-            orb(gold2, a, h + 0.15, b, 0.16);
+            const bloom2 = wildflowers([red3, 16748175, cream2][j % 3]);
+            bloom2.position.set(a, h, b);
+            bloom2.scale.setScalar(1.3);
+            g.add(bloom2);
           }
           break;
         case "chair":
@@ -100,42 +663,42 @@
         case "lamp":
           stick(wood2, 0, 0.9, 0, 0.11, 1.8);
           orb(16751684, 0, 1.6, 0, 0.8);
-          stick(gold2, 0, 1.6, 0, 0.81, 0.1);
-          roof(red2, 2.04, 0.85, 0.4);
+          stick(gold4, 0, 1.6, 0, 0.81, 0.1);
+          roof(red3, 2.04, 0.85, 0.4);
           break;
         case "cup":
           box(wood2, 0, 0.18, 0, 1, 0.36, 0.85);
-          stick(gold2, 0, 0.59, 0, 0.19, 0.52);
-          orb(gold2, 0, 1, 0, 0.94);
-          for (const i of [-1, 1]) orb(gold2, i * 0.48, 1.13, 0, 0.35);
+          stick(gold4, 0, 0.59, 0, 0.19, 0.52);
+          orb(gold4, 0, 1, 0, 0.94);
+          for (const i of [-1, 1]) orb(gold4, i * 0.48, 1.13, 0, 0.35);
           break;
         case "beacon":
           if (site2 === "chinese") {
             for (let j = 0; j < 3; j++) {
               const w = 1.5 - j * 0.26;
-              box(red2, 0, 0.5 + j * 0.8, 0, w, 0.9, w);
-              box(cream, 0, 0.53 + j * 0.8, w / 2, 0.45, 0.43, 0.04);
+              box(red3, 0, 0.5 + j * 0.8, 0, w, 0.9, w);
+              box(cream2, 0, 0.53 + j * 0.8, w / 2, 0.45, 0.43, 0.04);
               roof(teal, 1 + j * 0.8, w + 0.44, 0.7);
             }
-            orb(gold2, 0, 3, 0, 0.35);
+            orb(gold4, 0, 3, 0, 0.35);
           } else if (site2 === "english") {
-            box(cream, 0, 0.5, 0, 1.8, 1, 1.4);
+            box(cream2, 0, 0.5, 0, 1.8, 1, 1.4);
             box(blue2, 0, 0.59, 0.72, 1.55, 0.45, 0.04);
-            stick(cream, 0, 1.57, 0, 0.42, 1.15);
+            stick(cream2, 0, 1.57, 0, 0.42, 1.15);
             stick(blue2, 0, 2.02, 0, 1.28, 0.52);
-            stick(gold2, 0, 2.34, 0, 1.42, 0.14);
-            stick(red2, 0, 2.59, 0, 0.08, 0.55);
-            orb(red2, 0, 2.94, 0, 0.19);
+            stick(gold4, 0, 2.34, 0, 1.42, 0.14);
+            stick(red3, 0, 2.59, 0, 0.08, 0.55);
+            orb(red3, 0, 2.94, 0, 0.19);
           } else {
-            for (let j = 0; j < 4; j++) stick(j % 2 ? red2 : cream, 0, 0.28 + j * 0.55, 0, 1.24 - 0.13 * j, 0.56);
+            for (let j = 0; j < 4; j++) stick(j % 2 ? red3 : cream2, 0, 0.28 + j * 0.55, 0, 1.24 - 0.13 * j, 0.56);
             stick(blue2, 0, 2.24, 0, 1.22, 0.16);
-            stick(gold2, 0, 2.62, 0, 0.76, 0.62);
-            roof(red2, 3.12, 1.01, 0.48);
+            stick(gold4, 0, 2.62, 0, 0.76, 0.62);
+            roof(red3, 3.12, 1.01, 0.48);
           }
           break;
       }
     }
-    const target = new T.WebGLRenderTarget(canvas.width, canvas.height);
+    const target = new T4.WebGLRenderTarget(canvas.width, canvas.height);
     const prev = renderer.getRenderTarget(), px = new Uint8Array(canvas.width * canvas.height * 4);
     try {
       renderer.setRenderTarget(target);
@@ -146,7 +709,7 @@
         const start = (canvas.height - 1 - y) * canvas.width * 4;
         image.data.set(px.subarray(start, start + canvas.width * 4), y * canvas.width * 4);
       }
-      if (T.SRGBColorSpace) {
+      if (modern) {
         const lut = Array.from({ length: 256 }, (_, i) => Math.round(255 * (i <= 0.8 ? i / 255 * 12.92 : 1.055 * (i / 255) ** (1 / 2.4) - 0.055)));
         for (let j = 0; j < image.data.length; j++) if (j % 4 !== 3) image.data[j] = lut[image.data[j]];
       }
@@ -160,51 +723,51 @@
   }
 
   // art.js
-  var ink = "#173d52";
-  var gold = "#ffca54";
+  var ink2 = "#173d52";
+  var gold2 = "#ffca54";
   var paper = "#fff6dc";
   var red = "#ef6849";
   var green = "#68cc97";
   var blue = "#6bbaef";
   var wood = "#ba7247";
-  var path = (d, f = "none", s = ink, w = 3) => `<path d="${d}" stroke="${s}" stroke-width="${w}" fill="${f}"/>`;
-  var dot = (x, y, r, f, s = ink, w = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
-  var rect = (x, y, w, h, r, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${ink}" stroke-width="3"/>`;
+  var path = (d, f = "none", s = ink2, w = 3) => `<path d="${d}" stroke="${s}" stroke-width="${w}" fill="${f}"/>`;
+  var dot = (x, y, r, f, s = ink2, w = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+  var rect = (x, y, w, h, r, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${ink2}" stroke-width="3"/>`;
   var group = (x, y, s, body) => `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`;
-  var star = (x, y, r, f = gold) => group(x, y, r / 22, path("M0 -22L7 -8 22 -6 11 5 14 21 0 14 -14 21 -11 5 -22 -6 -7 -8Z", f));
-  var wave = path("M5 78q10 -9 22 0t22 0t22 0t22 0", "#50bdcc", ink, 3);
+  var star = (x, y, r, f = gold2) => group(x, y, r / 22, path("M0 -22L7 -8 22 -6 11 5 14 21 0 14 -14 21 -11 5 -22 -6 -7 -8Z", f));
+  var wave = path("M5 78q10 -9 22 0t22 0t22 0t22 0", "#50bdcc", ink2, 3);
   var sail = path("M49 17V64M44 25L13 58H44ZM55 31L84 58H55Z", paper) + path("M49 17L70 22 49 27Z", red) + path("M10 64H90L78 79H24Z", red) + wave;
   var envelope = rect(11, 26, 78, 51, 7, paper) + path("M14 30L50 57 86 30M14 72L39 49M86 72L61 49") + dot(50, 54, 9, red);
   function building(roof, wall = paper) {
     return rect(20, 40, 60, 44, 2, wall) + path("M10 45L49 13 90 45Z", roof) + rect(43, 56, 15, 28, 2, wood) + rect(26, 54, 10, 11, 2, blue) + rect(64, 54, 10, 11, 2, blue);
   }
-  var tower = path("M34 79L41 27H59L67 79Z", paper) + path("M39 40H61L63 52H37Z", red) + rect(35, 16, 30, 14, 3, gold) + path("M28 16L50 4 72 16Z", red) + rect(44, 64, 12, 16, 3, ink) + wave;
+  var tower = path("M34 79L41 27H59L67 79Z", paper) + path("M39 40H61L63 52H37Z", red) + rect(35, 16, 30, 14, 3, gold2) + path("M28 16L50 4 72 16Z", red) + rect(44, 64, 12, 16, 3, ink2) + wave;
   function tree(x, y) {
     return group(x, y, 0.86, rect(43, 50, 14, 35, 4, wood) + dot(33, 44, 18, green) + dot(67, 44, 18, green) + dot(50, 27, 22, "#a7db75") + dot(42, 27, 5, red) + dot(65, 46, 5, red));
   }
   function bloom(x, y, r) {
-    return group(x, y, r / 16, path("M0 3V37L15 23L0 28 -13 22") + dot(-9, 0, 7, paper) + dot(9, 0, 7, paper) + dot(0, -9, 7, paper) + dot(0, 9, 7, paper) + dot(0, 0, 6, gold));
+    return group(x, y, r / 16, path("M0 3V37L15 23L0 28 -13 22") + dot(-9, 0, 7, paper) + dot(9, 0, 7, paper) + dot(0, -9, 7, paper) + dot(0, 9, 7, paper) + dot(0, 0, 6, gold2));
   }
   function pet(type) {
-    const eyes = dot(38, 52, 3, ink, ink, 1) + dot(62, 52, 3, ink, ink, 1);
+    const eyes = dot(38, 52, 3, ink2, ink2, 1) + dot(62, 52, 3, ink2, ink2, 1);
     const smile = path("M45 63Q50 68 55 63");
-    if (type === "fox") return path("M18 48L14 11 40 29Q50 25 60 29L86 11 82 48Q94 65 50 84Q6 65 18 48Z", "#f89745") + path("M19 55Q38 52 50 67Q62 52 81 55Q76 69 50 82Q24 69 19 55Z", paper, paper) + eyes + dot(50, 65, 4, ink);
-    if (type === "panda") return dot(23, 26, 15, ink) + dot(77, 26, 15, ink) + dot(50, 51, 34, "#fff9e2") + dot(35, 49, 10, ink) + dot(65, 49, 10, ink) + dot(37, 46, 3, paper, paper) + dot(63, 46, 3, paper, paper) + smile;
-    if (type === "crane") return path("M68 69Q22 91 11 55Q33 65 48 61L44 30Q44 10 65 17L69 33 58 38Z", paper) + dot(54, 18, 8, red) + dot(59, 29, 2, ink) + path("M68 29L93 36 68 38Z", gold) + path("M51 76L47 92M62 74L70 88M15 58L41 65 32 76Z", ink);
-    if (type === "qilin") return path("M29 34L20 7 36 20 39 9 45 32M71 34L80 7 64 20 61 9 55 32", gold) + dot(50, 53, 33, "#61caa2") + rect(30, 59, 40, 22, 11, paper) + eyes + smile + star(50, 32, 10);
-    if (type === "dolphin") return path("M12 58Q2 22 55 26Q68 30 82 56L90 67 73 66Q65 87 38 78Q18 73 12 58Z", blue) + path("M21 65Q51 54 76 65Q56 90 25 70Z", paper, paper) + path("M37 25Q38 10 57 9L52 25M22 61L7 74Q20 80 35 68", blue) + dot(60, 46, 4, ink) + path("M67 61Q74 65 79 61");
-    if (type === "parrot") return path("M28 64L18 91 47 77", blue) + dot(50, 48, 33, red) + dot(63, 45, 17, paper) + dot(64, 44, 4, ink) + path("M77 45Q98 48 84 65L72 60Z", gold) + path("M40 48Q12 43 11 78Q43 82 40 48Z", green);
-    if (type === "owl") return path("M18 47L16 13 32 24Q50 17 68 24L84 13 82 49Q84 83 50 85Q16 82 18 47Z", wood) + dot(34, 45, 16, paper) + dot(66, 45, 16, paper) + dot(36, 44, 6, ink) + dot(64, 44, 6, ink) + path("M43 57L57 57 50 67Z", gold) + path("M39 70L50 76 61 70", paper);
+    if (type === "fox") return path("M18 48L14 11 40 29Q50 25 60 29L86 11 82 48Q94 65 50 84Q6 65 18 48Z", "#f89745") + path("M19 55Q38 52 50 67Q62 52 81 55Q76 69 50 82Q24 69 19 55Z", paper, paper) + eyes + dot(50, 65, 4, ink2);
+    if (type === "panda") return dot(23, 26, 15, ink2) + dot(77, 26, 15, ink2) + dot(50, 51, 34, "#fff9e2") + dot(35, 49, 10, ink2) + dot(65, 49, 10, ink2) + dot(37, 46, 3, paper, paper) + dot(63, 46, 3, paper, paper) + smile;
+    if (type === "crane") return path("M68 69Q22 91 11 55Q33 65 48 61L44 30Q44 10 65 17L69 33 58 38Z", paper) + dot(54, 18, 8, red) + dot(59, 29, 2, ink2) + path("M68 29L93 36 68 38Z", gold2) + path("M51 76L47 92M62 74L70 88M15 58L41 65 32 76Z", ink2);
+    if (type === "qilin") return path("M29 34L20 7 36 20 39 9 45 32M71 34L80 7 64 20 61 9 55 32", gold2) + dot(50, 53, 33, "#61caa2") + rect(30, 59, 40, 22, 11, paper) + eyes + smile + star(50, 32, 10);
+    if (type === "dolphin") return path("M12 58Q2 22 55 26Q68 30 82 56L90 67 73 66Q65 87 38 78Q18 73 12 58Z", blue) + path("M21 65Q51 54 76 65Q56 90 25 70Z", paper, paper) + path("M37 25Q38 10 57 9L52 25M22 61L7 74Q20 80 35 68", blue) + dot(60, 46, 4, ink2) + path("M67 61Q74 65 79 61");
+    if (type === "parrot") return path("M28 64L18 91 47 77", blue) + dot(50, 48, 33, red) + dot(63, 45, 17, paper) + dot(64, 44, 4, ink2) + path("M77 45Q98 48 84 65L72 60Z", gold2) + path("M40 48Q12 43 11 78Q43 82 40 48Z", green);
+    if (type === "owl") return path("M18 47L16 13 32 24Q50 17 68 24L84 13 82 49Q84 83 50 85Q16 82 18 47Z", wood) + dot(34, 45, 16, paper) + dot(66, 45, 16, paper) + dot(36, 44, 6, ink2) + dot(64, 44, 6, ink2) + path("M43 57L57 57 50 67Z", gold2) + path("M39 70L50 76 61 70", paper);
     if (type === "star") return star(50, 49, 40) + eyes + smile;
-    return dot(50, 50, 31, blue) + path("M24 42Q4 26 6 48L22 60M76 42Q96 26 94 48L78 60", paper) + path("M32 40H68M40 40V61M60 40V61Q60 68 67 61", "none", ink, 5) + star(64, 15, 11);
+    return dot(50, 50, 31, blue) + path("M24 42Q4 26 6 48L22 60M76 42Q96 26 94 48L78 60", paper) + path("M32 40H68M40 40V61M60 40V61Q60 68 67 61", "none", ink2, 5) + star(64, 15, 11);
   }
   var marks = {
     ship: sail,
     mail: envelope,
     beacon: tower,
     light: tower,
-    wheel: dot(50, 52, 37, red) + path("M50 52V15A37 37 0 0 1 87 52ZM50 52V89A37 37 0 0 1 13 52Z", blue) + dot(50, 52, 8, gold) + path("M39 5H61L50 24Z", gold),
-    crate: rect(12, 28, 76, 58, 6, wood) + path("M12 29L26 15H90L88 29Z", "#f8cd86") + rect(43, 29, 14, 26, 2, gold) + path("M23 66H44M23 75H39", "none", paper, 4),
+    wheel: dot(50, 52, 37, red) + path("M50 52V15A37 37 0 0 1 87 52ZM50 52V89A37 37 0 0 1 13 52Z", blue) + dot(50, 52, 8, gold2) + path("M39 5H61L50 24Z", gold2),
+    crate: rect(12, 28, 76, 58, 6, wood) + path("M12 29L26 15H90L88 29Z", "#f8cd86") + rect(43, 29, 14, 26, 2, gold2) + path("M23 66H44M23 75H39", "none", paper, 4),
     tree: tree(7, 10),
     garden: bloom(27, 48, 14) + bloom(68, 47, 13) + bloom(48, 32, 20),
     house: building(red),
@@ -213,37 +776,37 @@
     chair: rect(14, 23, 72, 32, 6, wood) + rect(9, 55, 82, 12, 4, "#ffc378") + path("M22 67V82M76 67V82M17 40H83"),
     pond: path("M8 56Q12 36 34 38T68 32Q97 34 89 58T51 77Q4 79 8 56Z", blue) + dot(60, 46, 12, green) + dot(35, 51, 9, green) + bloom(65, 33, 8),
     bridge: rect(12, 18, 11, 62, 5, wood) + rect(77, 18, 11, 62, 5, wood) + path("M18 26Q50 56 82 26M18 63Q50 83 82 63") + Array.from({ length: 6 }, (_, i) => rect(8 + i * 14, 40 + Math.sin(i * Math.PI / 5) * 10, 14, 14, 3, "#ffa847")).join("") + wave,
-    fish: path("M65 46L91 29 85 53 92 73 65 62Z", "#e88c35") + path("M8 55Q35 9 74 53Q38 98 8 55Z", gold) + dot(27, 50, 4, ink) + path("M42 34Q32 54 42 72M53 52L66 48 60 59Z", red) + dot(17, 26, 6, blue) + dot(29, 13, 4, paper),
-    blocks: rect(11, 49, 37, 36, 4, blue) + rect(50, 49, 37, 36, 4, red) + rect(31, 12, 37, 36, 4, gold) + star(50, 30, 10, paper),
-    scale: path("M49 13V77M22 82H78M10 31L90 20M21 30L7 60H35L21 30M78 22L64 52H92L78 22", paper) + dot(49, 26, 7, gold) + path("M6 60Q21 85 36 60ZM63 52Q78 77 93 52Z", red),
+    fish: path("M65 46L91 29 85 53 92 73 65 62Z", "#e88c35") + path("M8 55Q35 9 74 53Q38 98 8 55Z", gold2) + dot(27, 50, 4, ink2) + path("M42 34Q32 54 42 72M53 52L66 48 60 59Z", red) + dot(17, 26, 6, blue) + dot(29, 13, 4, paper),
+    blocks: rect(11, 49, 37, 36, 4, blue) + rect(50, 49, 37, 36, 4, red) + rect(31, 12, 37, 36, 4, gold2) + star(50, 30, 10, paper),
+    scale: path("M49 13V77M22 82H78M10 31L90 20M21 30L7 60H35L21 30M78 22L64 52H92L78 22", paper) + dot(49, 26, 7, gold2) + path("M6 60Q21 85 36 60ZM63 52Q78 77 93 52Z", red),
     snow: path("M6 80L37 15 56 51 69 24 95 80Z", blue) + path("M24 42L37 15 51 42 36 35ZM58 47L69 24 81 47 69 40Z", paper) + star(81, 13, 7),
-    cut: path("M13 14H84V85L13 14Z", gold) + path("M8 29L64 85H8Z", green) + path("M12 19L77 86"),
+    cut: path("M13 14H84V85L13 14Z", gold2) + path("M8 29L64 85H8Z", green) + path("M12 19L77 86"),
     ball: dot(50, 50, 37, "#f68941") + path("M21 28L80 72M26 78L73 22M15 50Q50 51 53 14M47 86Q45 50 86 52"),
-    chest: rect(11, 27, 78, 56, 9, wood) + rect(9, 39, 82, 13, 3, gold) + rect(41, 42, 18, 22, 3, gold) + dot(50, 52, 3, ink) + star(68, 18, 11),
+    chest: rect(11, 27, 78, 56, 9, wood) + rect(9, 39, 82, 13, 3, gold2) + rect(41, 42, 18, 22, 3, gold2) + dot(50, 52, 3, ink2) + star(68, 18, 11),
     stamp: rect(20, 11, 60, 78, 7, "#ed7559") + rect(28, 20, 44, 60, 3, paper) + path("M48 29V34M35 42V35H65V42M40 47H58L50 54V70H45M35 57H64", "none", "#a23523", 4),
     tiles: rect(12, 20, 38, 62, 5, paper) + rect(50, 20, 38, 62, 5, paper) + path("M18 42H43M30 30V71M18 62L30 43 43 62M57 42H81M69 30V71M56 64L69 43 82 64", "none", "#126c62", 4),
     stage: rect(10, 17, 80, 65, 5, paper) + path("M11 19H43Q42 41 25 50Q32 59 35 81H11ZM89 19H57Q58 41 75 50Q68 59 65 81H89Z", red) + star(50, 53, 12),
     hill: dot(68, 27, 17, red) + path("M6 81L46 15 81 81Z", green) + path("M34 81L72 36 95 81Z", "#248f86") + wave,
     bow: path("M23 10Q91 50 23 90L44 50Z", paper) + path("M23 10Q91 50 23 90", "none", wood, 7) + path("M17 50H91M75 39L91 50 75 61M18 41L31 50 18 59", "none", red, 5),
-    pagoda: rect(28, 27, 44, 58, 4, red) + path("M50 5L89 33H11ZM27 45L9 59H91L73 45Z", green) + rect(40, 64, 20, 21, 4, gold),
-    brush: path("M25 60L71 9 86 22 35 71Z", wood) + path("M24 58Q9 59 10 91Q44 81 40 71Z", ink) + path("M27 53L45 68", "none", gold, 7) + path("M45 85H86", "none", red, 6),
-    lens: dot(39, 38, 29, "#b6e9e9", ink, 6) + path("M61 61L85 85", "none", ink, 14) + path("M61 61L85 85", "none", wood, 7) + star(40, 37, 14),
+    pagoda: rect(28, 27, 44, 58, 4, red) + path("M50 5L89 33H11ZM27 45L9 59H91L73 45Z", green) + rect(40, 64, 20, 21, 4, gold2),
+    brush: path("M25 60L71 9 86 22 35 71Z", wood) + path("M24 58Q9 59 10 91Q44 81 40 71Z", ink2) + path("M27 53L45 68", "none", gold2, 7) + path("M45 85H86", "none", red, 6),
+    lens: dot(39, 38, 29, "#b6e9e9", ink2, 6) + path("M61 61L85 85", "none", ink2, 14) + path("M61 61L85 85", "none", wood, 7) + star(40, 37, 14),
     book: path("M50 29Q36 17 9 20V75Q33 70 50 83Q67 70 91 75V20Q64 17 50 29Z", paper) + path("M50 29V83M19 37L37 41M19 49L37 53M61 41L79 37M61 53L79 49"),
     cafe: path("M12 37H74Q77 85 42 85Q8 85 12 37Z", red) + path("M75 42Q104 49 71 68M33 27Q23 18 35 9M51 27Q40 19 51 9") + star(42, 57, 11, paper),
     run: path("M14 34L43 42Q50 60 82 54L94 74H27Q9 61 14 34Z", blue) + path("M22 65H90M10 21L33 28M4 36H8M45 49L34 57M57 54L46 62") + star(72, 26, 12),
-    cart: path("M6 17H20L36 71H81M25 33H93L81 62H35Z", gold) + dot(42, 81, 7, ink) + dot(78, 81, 7, ink) + path("M47 38V58M65 38V58"),
-    paw: dot(20, 43, 10, wood) + dot(40, 25, 10, wood) + dot(63, 25, 10, wood) + dot(82, 45, 10, wood) + path("M23 74Q20 66 36 50Q48 36 60 48L78 67Q88 89 62 82Q48 76 37 82Q26 84 23 74Z", gold),
+    cart: path("M6 17H20L36 71H81M25 33H93L81 62H35Z", gold2) + dot(42, 81, 7, ink2) + dot(78, 81, 7, ink2) + path("M47 38V58M65 38V58"),
+    paw: dot(20, 43, 10, wood) + dot(40, 25, 10, wood) + dot(63, 25, 10, wood) + dot(82, 45, 10, wood) + path("M23 74Q20 66 36 50Q48 36 60 48L78 67Q88 89 62 82Q48 76 37 82Q26 84 23 74Z", gold2),
     plane: path("M35 47L9 27 20 19 55 33 77 13Q94 4 88 24L68 46 79 80 70 89 51 62 31 78 29 92 18 83 8 73 22 68Z", paper) + path("M57 30L69 43M36 49L50 62", "none", blue, 6),
     sprout: path("M50 77V44Q9 53 10 13Q46 9 50 44Q58 15 89 18Q85 53 50 48", green) + path("M10 84Q50 56 90 84Z", wood),
     map: path("M9 29L35 17 63 28 90 17V74L63 85 35 74 9 85Z", paper) + path("M35 17V74M63 28V85M18 61Q41 19 74 48") + path("M69 42L83 56M83 42L69 56", "none", red, 5),
     bottle: path("M56 10L79 24 69 39 75 54 50 88 12 63 35 30 48 29Z", "#94e1dc") + path("M49 28L70 41M57 12L78 25", "none", wood, 5) + star(46, 58, 14),
-    cup: path("M18 27H8Q8 55 32 51M82 27H92Q92 55 68 51M50 59V82M29 84H71", "none", ink, 5) + path("M19 15H81Q79 64 50 64Q21 64 19 15Z", gold) + star(50, 37, 13, paper),
-    lamp: rect(32, 13, 36, 71, 5, gold) + dot(50, 48, 32, red) + path("M50 15Q13 49 50 81Q85 49 50 15M50 84V96", "none", gold, 4),
-    gate: path("M10 85V36Q50 -11 90 36V85Z", green) + path("M28 85V45Q50 19 72 45V85Z", ink) + star(50, 57, 16)
+    cup: path("M18 27H8Q8 55 32 51M82 27H92Q92 55 68 51M50 59V82M29 84H71", "none", ink2, 5) + path("M19 15H81Q79 64 50 64Q21 64 19 15Z", gold2) + star(50, 37, 13, paper),
+    lamp: rect(32, 13, 36, 71, 5, gold2) + dot(50, 48, 32, red) + path("M50 15Q13 49 50 81Q85 49 50 15M50 84V96", "none", gold2, 4),
+    gate: path("M10 85V36Q50 -11 90 36V85Z", green) + path("M28 85V45Q50 19 72 45V85Z", ink2) + star(50, 57, 16)
   };
   function illustration(name, hat = 0) {
     if (name === "beacon") name = true ? "pagoda" : false ? "plane" : "light";
-    const topper = hat === 1 ? star(76, 21, 13) : hat === 2 ? path("M24 24L19 3 40 14 50 2 62 14 80 3 74 24Z", gold) : hat === 3 ? path("M80 4A18 18 0 1 0 95 29Q70 33 80 4Z", gold) + star(90, 13, 6, paper) : "";
+    const topper = hat === 1 ? star(76, 21, 13) : hat === 2 ? path("M24 24L19 3 40 14 50 2 62 14 80 3 74 24Z", gold2) : hat === 3 ? path("M80 4A18 18 0 1 0 95 29Q70 33 80 4Z", gold2) + star(90, 13, 6, paper) : "";
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${marks[name] || pet(name)}${topper}</svg>`;
   }
 
@@ -386,6 +949,140 @@
     return tool === "erase" ? `已收起${materials[old].name}，材料全部退回。` : `${materials[tool].name}建好了！${old ? "原建筑材料已退回。" : ""}`;
   }
 
+  // companions.js
+  var T3 = globalThis.THREE;
+  var cream = 16774356;
+  var ink3 = 2108484;
+  var gold3 = 16759608;
+  var red2 = 15159353;
+  var jade2 = 2599816;
+  function companion(type, hat) {
+    const group2 = new T3.Group(), wings = [];
+    const owl = type === "owl", bird = owl || type === "parrot" || type === "crane";
+    const coat = { panda: ink3, crane: cream, qilin: jade2, owl: 9851693, parrot: 14960179, fox: 15300913, dolphin: 3779810, star: gold3, sprite: 4573409 }[type];
+    const body = sculpt("friend-" + type, ({ add, orb, rod, box }) => {
+      if (type === "star") {
+        const outline = new T3.Shape();
+        for (let j = 0; j < 10; j++) {
+          const a = j * Math.PI / 5, r = j % 2 ? 0.29 : 0.55;
+          const x = Math.sin(a) * r, y = Math.cos(a) * r;
+          if (!j) outline.moveTo(x, y);
+          else outline.lineTo(x, y);
+        }
+        outline.closePath();
+        const shape = new T3.ExtrudeGeometry(outline, { depth: 0.13, bevelEnabled: true, bevelSize: 0.054, bevelThickness: 0.08, bevelSegments: 3, steps: 1 });
+        add(shape.translate(0, 0, -0.065), gold3);
+        shape.dispose();
+        for (const i of [-1, 1]) {
+          orb(ink3, i * 0.12, 0.036, 0.163, 0.032, 0.055, 0.034);
+          orb(red2, i * 0.19, -0.045, 0.16, 0.037, 0.02, 0.018);
+        }
+        orb(ink3, 0, -0.066, 0.161, 0.054, 0.022, 0.018);
+        return;
+      }
+      if (type === "dolphin") {
+        orb(coat, 0, 0.02, 0, 0.37, 0.345, 0.546, 0, -0.15);
+        orb(cream, 0, -0.093, 0.133, 0.323, 0.232, 0.413);
+        orb(coat, 0, 0.03, 0.487, 0.202, 0.116, 0.285);
+        orb(cream, 0, -0.022, 0.5, 0.18, 0.074, 0.276);
+        rod(coat, [0, 0.225, 0.04], [0, 0.524, -0.185], 0.134, 0.024);
+        rod(coat, [0, 0.028, -0.15], [0, -0.18, -0.655], 0.283, 0.08);
+        for (const i of [-1, 1]) {
+          orb(coat, i * 0.157, -0.166, -0.656, 0.241, 0.049, 0.13, 0, 0, i * 0.39);
+          orb(coat, i * 0.37, -0.13, -0.05, 0.212, 0.065, 0.123, -i * 0.65);
+          orb(ink3, i * 0.254, 0.099, 0.38, 0.044);
+          orb(cream, i * 0.262, 0.124, 0.405, 0.012);
+        }
+        return;
+      }
+      const head = type === "panda" ? cream : coat;
+      orb(coat, 0, -0.167, 0, 0.325, 0.313, 0.291);
+      orb(cream, 0, -0.19, 0.085, 0.291, 0.234, 0.225);
+      orb(head, 0, 0.124, 0, 0.42, 0.357, 0.369);
+      for (const i of [-1, 1]) {
+        if (type === "panda") {
+          orb(ink3, i * 0.304, 0.385, -0.043, 0.149, 0.152, 0.103);
+          orb(ink3, i * 0.142, 0.156, 0.319, 0.103, 0.124, 0.063, -i * 0.42);
+        } else if (type === "fox" || owl) {
+          rod(coat, [i * 0.238, 0.315, 0], [i * 0.387, 0.61, -0.06], 0.168, 0.023);
+          if (!owl) rod(16760716, [i * 0.277, 0.391, 0.09], [i * 0.364, 0.54, 0.031], 0.084, 0.014);
+          orb(cream, i * 0.197, owl ? 0.125 : 0.02, 0.275, owl ? 0.192 : 0.171, owl ? 0.198 : 0.122, 0.095, i * 0.22);
+        } else if (type === "qilin") {
+          rod(gold3, [i * 0.216, 0.306, -0.062], [i * 0.31, 0.63, -0.165], 0.081, 0.014);
+          rod(gold3, [i * 0.261, 0.48, -0.11], [i * 0.43, 0.556, -0.071], 0.048, 0.01);
+          orb(jade2, i * 0.377, 0.275, -0.019, 0.165, 0.076, 0.08, i * 0.52);
+          orb(cream, 0, 8e-3, 0.317, 0.238, 0.119, 0.122);
+        } else if (bird) {
+          orb(cream, i * 0.146, 0.144, 0.277, 0.166, 0.161, 0.096);
+        }
+        const eyeZ = bird || type === "panda" ? 0.382 : 0.355;
+        orb(ink3, i * 0.149, 0.153, eyeZ, owl ? 0.086 : 0.054, owl ? 0.103 : 0.07, 0.044);
+        orb(16777215, i * 0.149 - 0.013, 0.179, eyeZ + 0.037, 0.017);
+        if (type !== "panda") orb(16419957, i * 0.252, 0.062, 0.295, 0.056, 0.03, 0.04);
+        if (!bird && type !== "sprite") orb(coat, i * 0.295, -0.177, 0.093, 0.083, 0.161, 0.095, i * 0.43);
+        orb(bird ? gold3 : coat, i * 0.146, -0.426, 0.1, 0.106, 0.072, 0.119);
+      }
+      if (bird) {
+        rod(gold3, [0, 0.119, 0.353], [0, 0.013, type === "crane" ? 0.726 : 0.531], 0.094, 0.019);
+        if (type === "crane") orb(red2, 0, 0.441, -0.028, 0.166, 0.088, 0.151);
+        if (type === "parrot") for (const i of [-1, 0, 1]) orb(i ? 2656151 : jade2, 0.1 * i, -0.29, -0.27, 0.077, 0.295, 0.081, i * 0.25, 0.44);
+      } else if (type === "sprite") {
+        box(ink3, 0, -0.19, 0.313, 0.272, 0.052, 0.04, 0.02);
+        for (const i of [-1, 1]) box(ink3, i * 0.067, -0.253, 0.303, 0.039, 0.153, 0.035, 0.014);
+        orb(cream, 0, 0.062, 0.373, 0.043, 0.023, 0.012);
+      } else orb(ink3, 0, 0.033, type === "qilin" ? 0.431 : 0.376, 0.063, 0.042, 0.039);
+      if (type === "fox") {
+        orb(coat, 0.275, -0.117, -0.3, 0.16, 0.35, 0.161, -0.6, -0.51);
+        orb(cream, 0.451, 0.122, -0.414, 0.118, 0.146, 0.125, -0.57);
+      }
+    });
+    group2.add(body);
+    if (bird || type === "sprite") for (const i of [-1, 1]) {
+      const wing = sculpt("wing-" + type + i, ({ orb }) => {
+        const color = type === "parrot" ? jade2 : type === "sprite" ? cream : coat;
+        orb(color, 0.143 * i, 0, 0, 0.216, 0.103, 0.148, 0.22 * i);
+        orb(type === "crane" ? ink3 : type === "parrot" ? 2316697 : color, 0.284 * i, 0.025, -0.028, 0.158, 0.071, 0.116, 0.32 * i);
+      });
+      wing.position.set(i * 0.233, -0.109, -0.045);
+      wings.push(wing);
+      group2.add(wing);
+    }
+    if (hat) {
+      const deco = sculpt("deco" + hat, ({ orb, rod, lathe }) => {
+        if (hat === 2) {
+          lathe(gold3, [[0.01, 0], [0.166, 0], [0.19, 0.132], [0.03, 0.141], [0, 0.14]], 0, 0, 0, 10);
+          for (let j = 0; j < 5; j++) {
+            const x = Math.sin(j * 1.257) * 0.136, z = Math.cos(j * 1.257) * 0.136;
+            rod(gold3, [x, 0.093, z], [x * 1.44, 0.259, z * 1.44], 0.085, 0.015);
+            orb(gold3, x * 1.44, 0.255, z * 1.44, 0.034);
+          }
+          orb(red2, 0, 0.124, 0.183, 0.05);
+        } else if (hat === 1) {
+          for (let j = 0; j < 5; j++) {
+            const a = j * 1.257;
+            rod(gold3, [0, 0, 0], [0.162 * Math.sin(a), 0.162 * Math.cos(a), 0], 0.071, 0.01);
+          }
+          orb(cream, 0, 0, 0.043, 0.044);
+        } else {
+          for (let j = 0; j < 12; j++) {
+            const a = 1.45 + j * 0.34;
+            orb(gold3, 0.108 * Math.cos(a), 0.108 * Math.sin(a), 0, 0.018 + 0.038 * Math.sin(j * Math.PI / 11));
+          }
+          orb(cream, 0.048, 0.028, 0, 0.049);
+        }
+      });
+      deco.position.set(hat === 2 ? 0 : 0.246, hat === 2 ? type === "star" ? 0.536 : 0.43 : 0.34, hat === 2 ? 0.024 : 0.266);
+      group2.add(deco);
+    }
+    group2.userData = { wings, type, hat };
+    return group2;
+  }
+  function animateFriend(obj, yaw, t, trick, level) {
+    const { type, wings } = obj.userData;
+    obj.rotation.set(-0.095 + Math.sin(t * 2) * 0.086, yaw + Math.sin(t * 1.7) * 0.21 + (type === "dolphin" ? 0.76 : 0), level >= 12 ? trick * Math.PI * 2 : Math.sin(trick * Math.PI * 4) * 0.29, "YXZ");
+    wings.forEach((wing, i) => wing.rotation.z = (i ? 1 : -1) * (0.12 + Math.sin(t * 7.5) * 0.47));
+  }
+
   // expeditions.js
   var deltas = { n: [0, -1, "上"], s: [0, 1, "下"], w: [-1, 0, "左"], e: [1, 0, "右"] };
   var layouts = [
@@ -457,7 +1154,7 @@
     return { id: "sea" + k, name: ["瓶中的坐标", "小岛救援", "修复栈道", "双生石门", "星光洞窟"][k], area: "奇遇海图", create: (_, duo) => voyage(k, duo) };
   }
   function expeditionWorld(host, state, notify) {
-    const T = window.THREE, buddies = [], textures = /* @__PURE__ */ new Map();
+    const T4 = window.THREE, buddies = [], textures = /* @__PURE__ */ new Map();
     let post, radar, visit = "", current = null, lastTime = 0, duration = 0, nearby = false, lastStep = null, travel = 0, trickTime = 0;
     function trick() {
       if (!host.players().some((_, i) => state.pets[i] != null)) return host.toast("打开伙伴页，选一位伙伴跟随你。");
@@ -465,7 +1162,7 @@
       host.sound?.("step");
     }
     function sprite(size) {
-      const obj = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthWrite: false }));
+      const obj = new T4.Sprite(new T4.SpriteMaterial({ transparent: true, depthWrite: false }));
       obj.scale.set(size, size, 1);
       obj.visible = false;
       host.scene().add(obj);
@@ -476,10 +1173,10 @@
       if (obj.name === id) return;
       obj.name = id;
       if (!textures.has(id)) {
-        const img = new Image(), texture = new T.Texture(img);
-        if (T.SRGBColorSpace) texture.colorSpace = T.SRGBColorSpace;
-        else texture.encoding = T.sRGBEncoding;
-        texture.minFilter = T.LinearFilter;
+        const img = new Image(), texture = new T4.Texture(img);
+        if (T4.SRGBColorSpace) texture.colorSpace = T4.SRGBColorSpace;
+        else texture.encoding = T4.sRGBEncoding;
+        texture.minFilter = T4.LinearFilter;
         texture.generateMipmaps = false;
         img.onload = () => {
           texture.needsUpdate = true;
@@ -511,19 +1208,25 @@
           if (buddies[i]) buddies[i].visible = false;
           continue;
         }
-        const obj = buddies[i] || (buddies[i] = sprite(1.12));
-        picture(obj, site.pets[pet2], state.hat);
+        const type = site.pets[pet2];
+        let obj = buddies[i];
+        if (!obj || obj.userData.type !== type || obj.userData.hat !== state.hat) {
+          if (obj) host.scene().remove(obj);
+          obj = buddies[i] = companion(type, state.hat);
+          obj.visible = false;
+          host.scene().add(obj);
+        }
         const yaw = host.yaw(), rightX = Math.cos(yaw), rightZ = -Math.sin(yaw);
         const other = crew[1 - i];
         const side = other ? Math.sign((pos.x - other.x) * rightX + (pos.z - other.z) * rightZ) || (i ? 1 : -1) : -1;
-        const narrow = innerWidth < 520, offset = side * (narrow ? 0.92 : 1.28);
-        obj.scale.setScalar(narrow ? 0.85 : 1.12);
+        const narrow = innerWidth < 520, offset = side * (narrow ? 1.03 : 1.42);
+        obj.scale.setScalar(narrow ? 0.8 : 1.07);
         const x = pos.x + rightX * offset, z = pos.z + rightZ * offset;
         const lerp = !obj.visible || Math.hypot(obj.position.x - x, obj.position.z - z) > 6 ? 1 : 1 - Math.exp(-dt * 5);
         obj.position.x += (x - obj.position.x) * lerp;
         obj.position.z += (z - obj.position.z) * lerp;
         obj.position.y = pos.y + 1.45 + Math.sin(lastTime * 3 + i) * 0.18 + Math.sin(trickTime * Math.PI) * (state.xp >= 6 ? 1.4 : 0.24);
-        obj.material.rotation = state.xp >= 12 ? trickTime * Math.PI * 2 : Math.sin(trickTime * Math.PI * 4) * 0.29;
+        animateFriend(obj, yaw, lastTime + i, trickTime, state.xp);
         obj.visible = true;
       }
       if (lastStep) {
@@ -595,6 +1298,7 @@
   }
 
   // club.js
+  window.IslandModels = { ...sculpt_exports, ...scenery_exports };
   var escape = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var tag = (n) => `<span class="ip-pill ip-b${n}">${n}P</span>`;
   var choices = ["小游戏", "伙伴", "家园", "奇遇", "终章"];
