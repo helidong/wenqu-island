@@ -101,7 +101,7 @@
   const Save = window.Save = {
     now() {
       if (resetting) return; // 清档引起的页面卸载不能把旧进度写回去。
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); return true; } catch (e) { return false; }
     },
     soon() { clearTimeout(saveTimer); saveTimer = setTimeout(Save.now, 400); },
     reset() {

@@ -130,6 +130,23 @@ body.touch .hint-keys{display:none}
 
 /* 题目 */
 .qwrap{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
+#modal{box-sizing:border-box;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.scroll,.paper,.mbody,.course-item,.course-work textarea,.course-search{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+.course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:12px 0}
+.course-search,.course-item,.course-work textarea{display:block;min-width:0;width:100%;padding:12px 14px;font:inherit;border:1px solid var(--paper-edge);border-radius:12px;background:#fffdf7;color:var(--ink);text-align:left;line-height:1.5}
+.course-item small,.course-work small,.course-card small{display:block;color:var(--ink-soft);font:13px/1.6 var(--f-sans)}
+.course-item:hover{border-color:var(--azurite)}
+.course-item[data-course="catalog"],.course-item[data-course="start"]{background:var(--azurite);color:#fff;margin-bottom:12px}
+.course-item:is([data-course="catalog"],[data-course="start"]) small{color:#d7ecf5}
+.course-item[data-course="related"],.course-work,.course-note{margin-top:12px}
+.course-work,.course-note{padding:14px;border-radius:10px;background:var(--paper-2);line-height:1.75;text-align:left;max-width:100%}
+.course-work label{display:block;cursor:pointer}
+.course-work h4{margin:.6em 0}.course-note summary{cursor:pointer;color:var(--azurite);font-weight:bold}
+.course-work textarea,.course-search{font-size:16px;user-select:text;-webkit-user-select:text}
+.course-work textarea{resize:vertical;min-height:110px}
+.course-figure{display:block;width:min(100%,420px);max-height:190px;object-fit:contain;background:white;border-radius:10px}
+.qhtml{min-width:0;max-width:100%}.opt.small{overflow-wrap:anywhere;white-space:normal}
+@media(max-width:560px){.qwrap:has(.opt.small) .opts{grid-template-columns:minmax(0,1fr)}.course-grid{grid-template-columns:minmax(0,1fr)}}
 .qtop{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
 .qprog{flex:1;height:6px;margin:0 12px;background:var(--paper-2);border-radius:3px;overflow:hidden}
 .qprog i{display:block;height:100%;background:var(--malachite);transition:width .3s}
@@ -259,6 +276,9 @@ body.touch .hint-keys{display:none}
 [data-pad-focus]{outline:4px solid #1170bf!important;outline-offset:3px;scroll-margin:10px}
 #title [data-pad-focus]{outline-color:#ffdb81!important}
 #pad-info{margin-top:5px;color:var(--gold-soft)}
+#ip-dialog::backdrop{background:#172825b8}
+#ip-open{background:var(--cinnabar);color:white}
+#ip-open.ip-news{box-shadow:0 0 0 3px var(--gold-soft)}
 .tkeys #duo-guide{margin-top:6px;padding-top:6px;border-top:1px solid var(--hud-line)}
 #duo-guide strong{color:var(--gold-soft);text-align:center}
 #duo-guide .badge{margin-right:6px;border:1px solid #fff9;font-size:12px}
@@ -289,6 +309,7 @@ body.touch .hint-keys{display:none}
   .hz-detail{grid-template-columns:1fr;justify-items:center}
   .hz-meta{width:100%}
   .abtn{width:50px;height:50px}
+  #actions{gap:5px;max-width:calc(100% - 24px)}
   .mhead h2{font-size:25px}
   .match{grid-template-columns:1fr 1.3fr}
   .opt{font-size:18px}
@@ -328,6 +349,7 @@ body.touch .hint-keys{display:none}
 <div id="zone-banner"><div class="zn" id="zb-name"></div><div class="zs" id="zb-sub"></div></div>
 
 <div id="actions" hidden>
+  <button class="abtn" id="ip-open" hidden aria-label="小游戏与家园"><span class="i">游</span>游艺坊<kbd>G</kbd></button>
   <button class="abtn" id="b-map" aria-label="地图"><span class="i">图</span>地图<kbd>M</kbd></button>
   <button class="abtn" id="b-book" aria-label="图鉴"><span class="i">鉴</span>图鉴<kbd>B</kbd></button>
   <button class="abtn" id="b-shop" aria-label="商铺"><span class="i">铺</span>商铺<kbd>N</kbd></button>
@@ -361,6 +383,7 @@ body.touch .hint-keys{display:none}
     <div id="loading">正在铺开画卷…</div>
     <div class="tkeys">
       单人走近人物或石碑按 <b>E</b> 互动，手机点按钮
+      <div>按 <b>G</b> 或手柄 View 进入游艺坊 · 9 个小游戏、伙伴和家园</div>
       <div id="pad-info" role="status">Xbox 手柄 · 按任意键连接 · 双人时一只手柄控制 2P，两只各控一人</div>
       <div id="duo-guide">
         <strong>双人同屏 · 共用进度 · R 召回 2P</strong>
@@ -378,11 +401,13 @@ body.touch .hint-keys{display:none}
 <script charset="utf-8" src="js/data/chengyu.js"></script>
 <script charset="utf-8" src="js/data/poems.js"></script>
 <script charset="utf-8" src="js/data/history.js"></script>
-<script charset="utf-8" src="js/data/curriculum.js"></script>
-<script charset="utf-8" src="js/core.js?v=coop-1"></script>
-<script src="gamepad.js?v=coop-1"></script>
-<script charset="utf-8" src="js/world.js?v=coop-1"></script>
-<script charset="utf-8" src="js/games.js?v=coop-1"></script>
-<script charset="utf-8" src="js/main.js?v=coop-1"></script>
+<script defer charset="utf-8" src="js/data/curriculum.js?v=books-1"></script>
+<script charset="utf-8" src="js/core.js?v=play-4"></script>
+<script src="gamepad.js?v=play-4"></script>
+<script defer src="island-play.js?v=play-4"></script>
+<script defer src="minigames.js?v=play-4"></script>
+<script defer charset="utf-8" src="js/world.js?v=play-4"></script>
+<script defer charset="utf-8" src="js/games.js?v=play-4"></script>
+<script defer charset="utf-8" src="js/main.js?v=play-4"></script>
 </body>
 </html>

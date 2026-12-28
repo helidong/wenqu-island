@@ -96,6 +96,7 @@ window.createIslandPads = function (game) {
       return { id, x: (buttons[15] - buttons[14]) || x, y: (buttons[13] - buttons[12]) || y,
         rx, ry, run: buttons[7], tap: n => buttons[n] && !old[n], wasDown: n => old[n] };
     });
+    if (window.islandPlay?.handlePads(pads, dt)) { mark(null); root = undefined; held = null; return; }
     const panel = game.panel(); // null: exploring; undefined: locked / cutscene
     if (panel !== root) { mark(null); root = panel; held = null; }
     if (panel !== null) return menuInput(pads, dt);

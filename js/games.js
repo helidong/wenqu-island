@@ -14,6 +14,7 @@
   function finish({ id, title, score, total, back, stars, sealName, again }) {
     stars = stars ?? STAR(score, total);
     S.stats.played++;
+    if (score > 0 && !id.startsWith('kc')) window.islandPlay?.studied('hall:' + id);
     const prev = S.best[id] || 0; if (score > prev) S.best[id] = score;
     const earned = stars >= 3 || score / total >= 0.8;
     let first = false;
@@ -46,8 +47,8 @@
   }
 
   /* 通用选择题流程 */
-  function runQuiz({ id, title, sub, back, rounds = 10, make, sealName }) {
-    const again = () => runQuiz({ id, title, sub, back, rounds, make, sealName });
+  function runQuiz({ id, title, sub, back, rounds = 10, make, sealName, replay }) {
+    const again = replay || (() => runQuiz({ id, title, sub, back, rounds, make, sealName }));
     const m = UI.modal({ title, sub, back });
     let i = 0, score = 0, combo = 0;
     const used = new Set();
@@ -81,6 +82,7 @@
           score++; combo++; S.stats.correct++; Sfx.ok(); if (combo >= 3) Sfx.streak(combo);
           Reward.give(6 + Math.min(combo, 6), 1, true);
           if (q.learn) Reward.learn(q.learn[0], q.learn[1], 2);
+          if (q.topic) window.islandPlay?.studied('topic:' + q.topic);
         } else { combo = 0; b.classList.add('no'); Sfx.no(); }
         i++;
         const ex = $('.expl-wrap', m.body);
@@ -223,7 +225,8 @@
       say: `小书生，你现在是「<b>${R[r].n}</b>」。岛上五处学堂各有考官，集齐印章、积攒学识，就能一路考到<b>状元</b>！`,
       items: [
         { id: 'zy', t: '状元大挑战', d: '拼音、汉字、成语、诗词、历史混合 15 题', kind: '玩', seal: '魁星', run: zhuangyuan },
-        { id: 'kc', t: '课标闯关', d: `国家课程标准题库 · ${(GD.curriculum || []).length} 道题，按知识点分组`, kind: '玩', seal: '课标', run: curriculumMenu },
+        { id: 'kc', t: '课标闯关', d: books ? `一至九年级 · ${books.count} 个知识点 · 读写专项` : '教材尚未加载，请刷新重试', kind: '玩', seal: '课标', run: curriculumMenu },
+        ...(window.islandPlay ? [{ id: 'play', t: '游艺坊', d: '九种小游戏 · 奇遇 · 家园 · 失落的藏书阁', kind: '玩', run: () => { UI.close(); islandPlay.open(); } }] : []),
         { id: 'daily', t: '今日功课', d: '每天一个字、一首诗、一个成语', kind: '学', run: () => Games.daily(Games.hub) },
         { id: 'book', t: '我的图鉴', d: '学过的字词诗、印章和知识卡', kind: '学', run: () => Games.book() },
         { id: 'help', t: '怎么玩', d: '操作方法与探险提示', kind: '学', run: () => Games.guide(Games.hub) }
@@ -236,41 +239,84 @@
   }
 
   /* ====================== 课标题库 ====================== */
-  // 题目来自 cn-math-taxonomy 国家课程标准题库（CC BY-NC 4.0），按语文 5 大板块（知识点）分组
+  // 手稿仅保留在本次游戏中，不写进存档，也不上传。
+  const drafts = new Map();
+  const readingNotes = {
+    cnc_p039: '乌鸦找到一个细颈瓶。瓶底有水，可嘴够不到。它把小石子一颗一颗放进去，水面慢慢升高，终于能喝到了。',
+    cnc_p138: '羊圈破了个洞，邻居劝主人快点补。主人想，羊已经丢了，补洞还有什么用？又丢了一只羊后，主人马上修好羊圈，再也没有丢羊。',
+    cnc_p207: '有个农夫偶然捡到一只撞上树桩的兔子。从此他放下农具，天天守着树桩。田地荒了，兔子也没有再来。',
+    cnc_j001: '朱自清先写人们对春天的盼望，再写春草、春花、春风、春雨和迎春的人们，最后用三个比喻赞美春天的新、美和力量。',
+    cnc_j002: '老舍笔下的济南，冬天温暖而晴朗。小山围着城，山坡上有薄雪，水里还看得见绿藻。试着从山、水两处找出描写温晴的细节。',
+  };
+  const subjectNames = Object.fromEntries((GD.curriculumKps || []).map(k => [k.id, k.t]));
+  const books = window.createTextbook?.({
+    questions: GD.curriculum, groups: subjectNames,
+    show: (title, sub, back) => UI.modal({ title, sub, back }).body,
+    practice: curriculumQuiz,
+    extra({id,t,body,again,add,button}) {
+      const title = /《([^》]+)》/.exec(t.name)?.[1];
+      const poem = GD.poems.find(p => p.t === title);
+      if (poem) button(body, '去诗词书阁朗读', poem.a, () => Games.poemView(poem, again));
+      if (GD.chengyu.some(c => c.w === title)) button(body, '读成语故事', title, () => Games.chengyuCard(title, again));
+      if (t.k !== 'writing' && t.k !== 'reading') return;
+      const writing = t.k === 'writing';
+      const panel = add(body, 'section', '', 'course-work');
+      add(panel, 'h4', writing ? '动笔试一试' : '读后小练笔');
+      if (readingNotes[id]) add(panel, 'p', '故事梗概 · ' + readingNotes[id]);
+      add(panel, 'p', writing ? '按上面的要求写一段话。写完读一遍，找一处可以说得更清楚的地方。' : '对照课本读一读。用自己的话概括主要内容，再写出一个支持你看法的细节。');
+      const draft = add(panel, 'textarea'); draft.rows = 4; draft.maxLength = 3000;
+      draft.placeholder = id === 'cnc_p169' ? '日期　星期　天气\n今天，我注意到……' : '把你的想法写在这里……';
+      draft.setAttribute('aria-label', t.name + '练笔'); draft.value = drafts.get(id) || '';
+      const note = add(panel, 'small');
+      draft.oninput = () => {
+        drafts.set(id,draft.value);
+        note.textContent = `${[...draft.value.trim()].length} 字 · 草稿仅本次打开有效，刷新前请复制。`;
+      };
+      draft.oninput();
+      add(panel, 'h4', '自查 · 不自动评分');
+      for (const goal of t.skills) {
+        const label = add(panel, 'label'); add(label, 'input').type = 'checkbox'; label.append(' ' + goal);
+      }
+    },
+  });
+  Games.studyTopic = id => books?.topic(id, curriculumMenu);
   function curriculumMenu() {
-    const all = GD.curriculum || [];
-    const kps = GD.curriculumKps || [];
-    menu({
-      title: '课标闯关', sub: '国家课程标准 · 语文题库',
+    if (!books) return UI.toast({big:'书', t1:'教材未加载，请检查网络后刷新，学堂仍可使用。'});
+    const m = menu({
+      title: '课标闯关', sub: `统编语文 · ${books.count} 个知识点 · ${GD.curriculum.length} 题`,
       npc: '文曲星君', face: '文',
-      say: `这些题目来自<b>国家课程标准</b>配套题库（cn-math-taxonomy，CC BY-NC 4.0），按<b>知识点</b>分组，答错会显示解析。一共 ${all.length} 道，挑一个知识点开始吧。`,
+      say: '按教材找到你正在学的课，也可以按专题练 10 题。阅读和习作的知识卡里还能动笔写一写。',
       back: Games.hub,
-      items: kps.map(kp => ({
-        id: 'kc', t: kp.t,
-        d: `${kp.d} · ${all.filter(it => it.k === kp.id).length} 道`,
-        kind: '玩', run: () => curriculumQuiz(kp)
+      items: GD.curriculumKps.map(kp => ({
+        id: 'kc-' + kp.id, t: kp.t,
+        d: `${kp.d} · ${books.pool(kp.id).length} 道`,
+        kind: '玩', run: () => curriculumQuiz(books.pool(kp.id), kp.t, curriculumMenu),
       }))
     });
+    const browse = U.h('<button class="course-item" data-course="catalog"><b>按教材找题</b><small>一年级至九年级 · 上下册 / 单元 / 专项</small></button>');
+    browse.onclick = () => books.directory(curriculumMenu);
+    $('.menu-grid',m.body).before(browse);
+    const credit = U.h('<p class="muted">题库改编自肖杨 · <a href="https://github.com/xiaoyang111222/cn-math-taxonomy" target="_blank" rel="noopener">cn-math-taxonomy</a> · CC BY-NC 4.0</p>');
+    m.body.appendChild(credit);
   }
-  function curriculumQuiz(kp) {
-    const pool = (GD.curriculum || []).filter(it => it.k === kp.id);
-    if (!pool.length) return;
+  function curriculumQuiz(pool, name, back) {
+    const rows = books.round(pool);
     runQuiz({
-      id: 'kc', title: `课标闯关 · ${kp.t}`, sub: '语文 · 答错会显示解析',
-      back: curriculumMenu, rounds: 10, sealName: '课标',
-      make: (i, used) => {
-        for (let k = 0; k < 16; k++) {
-          const it = pool[(Math.random() * pool.length) | 0];
-          if (!it || used.has(it.id)) continue;
-          return {
-            key: it.id,
-            html: `${it.c ? `<div style="max-width:540px;font-size:13.5px;line-height:1.55;background:#f6eedf;border-radius:10px;padding:8px 12px;color:#5b4a36"><b>阅读提示：</b>${esc(it.c)}</div>` : ''}<div class="qprompt">${esc(it.q)}</div>`,
-            opts: it.o.map((t, j) => ({ t, ok: j === it.a })),
-            explain: `${esc(it.e || '再读一遍题目，想一想。')}<div style="font-size:12.5px;color:var(--ink-soft);margin-top:6px">${esc(kp.t)} · ${esc(it.t)} · ${it.g}年级 · ${esc(it.d)}</div>`,
-            speak: it.q,
-          };
-        }
-        return null;
+      id: rows.length === 10 ? 'kc' : 'kc-' + rows[0].topicId, title: name, sub: '语文 · 课标练习',
+      back, rounds: rows.length, sealName: rows.length === 10 ? '课标' : null,
+      replay: () => curriculumQuiz(pool, name, back),
+      make: i => {
+        const it = rows[i], t = books.topics[it.topicId];
+        const hint = ['reading','classics','writing'].includes(it.k)
+          ? `<details class="course-note"><summary>课前提示 · 对照课本</summary>${esc(readingNotes[it.topicId] || t.goal)}</details>` : '';
+        const fig = it.fig ? `<img class="course-figure" alt="看图练习配图" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(it.fig)}">` : '';
+        return {
+          key: it.id, topic: it.topicId, cls: 'small',
+          html: `<small class="muted">${esc(books.book(t))} · ${esc(it.t)}</small>${fig}<div class="qprompt">${esc(it.q)}</div>${hint}`,
+          opts: it.o.map((text, j) => ({ t: text, ok: j === it.a })),
+          explain: `${esc(it.e)}<div class="muted">${esc(t.chapter)} · ${esc(it.id)}</div>`,
+          speak: it.q,
+        };
       },
     });
   }
@@ -364,7 +410,27 @@
       ]
     })
   };
-  Games.zoneMenu = id => ZONE_MENUS[id] && ZONE_MENUS[id]();
+  Games.zoneMenu = id => {
+    const page = ZONE_MENUS[id]?.();
+    const sideGames = { pinyin:['archery'], hanzi:['press','match','repair'], chengyu:['theatre','story'], poem:['poem'], history:['history','detective'] };
+    if (page && window.islandPlay) {
+      const grid = $('.menu-grid',page.body);
+      for (const gameId of sideGames[id] || []) {
+        const game = window.IslandGames.find(g => g.id === gameId);
+        if (!game) continue;
+        const entry = U.h(`<button class="mcard"><span class="tag play">游艺坊</span><span class="mt">${esc(game.name)}</span><span class="md">${esc(game.intro)}</span></button>`);
+        entry.onclick = () => { UI.close(); islandPlay.open(gameId); };
+        grid.appendChild(entry);
+      }
+    }
+    const key = { pinyin: 'pinyin', hanzi: 'hanzi', chengyu: 'words', poem: 'classics' }[id];
+    if (page && key && books) {
+      const entry = U.h(`<button class="course-item" data-course="related"><b>教材专项 · ${esc(subjectNames[key])}</b><small>查看各年级关联知识点</small></button>`);
+      entry.onclick = () => books.group(key, subjectNames[key], () => Games.zoneMenu(id));
+      page.body.appendChild(entry);
+    }
+    return page;
+  };
 
   /* ====================== 拼音 ====================== */
   function pyChart(tab = 'ini') {

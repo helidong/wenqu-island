@@ -970,7 +970,7 @@
       if (UI.open) return UI.cur.advancing ? undefined : U.$('#modal');
       return paused ? undefined : null;
     },
-    primary: '#start, .mcard, .opt, .tile, .balloon, #q-next, #fh-n, #hs-n, #hg-n, #r-again, [data-tp]',
+    primary: '#start, .mcard, .opt, .tile, .balloon, #q-next, #fh-n, #hs-n, #hg-n, #r-again, [data-tp], [data-course]:not([data-course="catalog"]):not([data-course="related"])',
     changed(n) {
       padCount = n;
       const [one, two] = players;
@@ -1456,17 +1456,47 @@
   W.setShadows = on => { renderer.shadowMap.enabled = on; scene.traverse(o => { if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.needsUpdate = true; }); } }); };
   W.start = function () {
     if (started) return; started = true;
+    window.islandPlay = window.createIslandClub?.({
+      data:S, persist:Save.now, duo:W.isDuo, scene:()=>scene, yaw:()=>cam.yaw, renderer:()=>renderer,
+      ready:()=>!paused && !UI.open && U.$('#title').hidden,
+      zone:()=>players[0].zone || 'center', players:()=>players.map(p=>p.pos),
+      pause(on) {
+        W.pause(on);
+        for (const p of players) { p.target = p.onArrive = null; }
+        if (tMark) tMark.visible = false;
+      },
+      spot(p) {
+        for (let i=0;i<12;i++) {
+          const a=cam.yaw+Math.PI+i*Math.PI/6, x=p.x+5*Math.sin(a), z=p.z+5*Math.cos(a);
+          if (isLand(x,z,0.35) && Math.abs(height(x,z)-p.y)<2 && !colliders.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+0.7)) return {x,z,y:height(x,z)};
+        }
+      },
+      treasure(p) {
+        let best, gap=32;
+        for (const c of CHESTS) {
+          if (c.open) continue;
+          const d=Math.hypot(p.x-c.x,p.z-c.z);
+          if (d<gap) { gap=d; best={x:c.x, z:c.z, y:Y(c.x,c.z)}; }
+        }
+        return best;
+      },
+      toast:t1=>UI.toast({big:'游', t1}), study:id=>G().studyTopic(id),
+      say:text=>Voice.say(text), stop:()=>Voice.stop(),
+      sound:kind=>kind==='win'?Sfx.fanfare():Sfx.click(),
+    });
     const mini = U.$('#minimap'); let mmT = 0;
     const loop = () => {
       requestAnimationFrame(loop);
       const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
       pads?.poll(dt);
+      if (window.islandPlay?.active) return;
       for (const P of players) {
         if (paused) break;
         updatePlayer(P, dt);
         if (!paused) updateInteract(P);
       }
       if (!paused) updateSpirits(t);
+      window.islandPlay?.tick(dt);
       updateCamera(dt);
       updateDay(paused ? 0 : dt);
       anims.forEach(f => f(t, dt));
