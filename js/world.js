@@ -1103,22 +1103,24 @@
     }
   }
   const ray = new T.Raycaster(), ndc = new T.Vector2();
-  function tap(cx, cy) {
+  function tap(cx,cy,owner=players[0],objectsOnly=false) {
     if (paused) return;
-    const p = players[0].pos;
+    const p = owner.pos;
     const r = renderer.domElement.getBoundingClientRect();
     ndc.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1);
     ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObjects(clickables, true)[0];
     if (hit && hit.distance < 60) {
       let o = hit.object; while (o && !o.userData.onClick && !o.userData.inter) o = o.parent;
-      if (o && o.userData.onClick) { o.userData.onClick(); return; }
+      if (o && o.userData.onClick) { o.userData.onClick(); return true; }
       if (o && o.userData.inter) {
         const it = o.userData.inter, d = Math.hypot(p.x - it.x, p.z - it.z);
-        if (d <= it.r + 0.5) { it.act(); return; }
-        walkTo(it.x, it.z, it); return;
+        if (d <= it.r + 0.5) { it.act(); return true; }
+        if(objectsOnly)return false;
+        walkTo(it.x, it.z, it); return true;
       }
     }
+    if(objectsOnly)return false;
     const g = ray.intersectObject(W.terrain)[0];
     if (g && g.point.y > 0.5) { walkTo(g.point.x, g.point.z, null); markTarget(g.point); }
   }
@@ -1181,6 +1183,8 @@
     if (stick) { mx += joy.x; mz -= joy.y; }
     const pad = pads?.slots[P.second ? 1 : 0];
     if (pad) { mx += pad.x; mz -= pad.y; }
+    const touch=window.islandTablet.movement(P.second?1:0,p,cam.yaw,mx||mz,dt);
+    if(touch){mx+=touch.x;mz+=touch.y;}
     if (mx || mz) P.target = P.onArrive = null;
     const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = -fz, rz = fx;
     let dx = fx * mz + rx * mx, dz = fz * mz + rz * mx;
@@ -1194,7 +1198,7 @@
       }
     }
     const len = Math.hypot(dx, dz);
-    const run = pad?.run || (wasd && keys.ShiftLeft) || (arrows && keys.ShiftRight) || (stick && Math.hypot(joy.x, joy.y) > 0.92);
+    const run = touch?.run || pad?.run || (wasd && keys.ShiftLeft) || (arrows && keys.ShiftRight) || (stick && Math.hypot(joy.x, joy.y) > 0.92);
     const speed = (run ? 9.5 : 6) * (S.wear.cloud ? 1.55 : 1);
     if (len > 0.01) {
       const k = Math.min(1, len);
@@ -1491,6 +1495,16 @@
       data:S, persist:Save.now, duo:W.isDuo, scene:()=>scene, yaw:()=>cam.yaw, renderer:()=>renderer,
       ready:()=>!paused && !UI.open && U.$('#title').hidden,
       zone:()=>players[0].zone || 'center', players:()=>players.map(p=>p.pos),
+      tablet:{
+        canvas:renderer.domElement,camera,terrain:W.terrain,
+        ground:(x,z)=>S.wear.cloud||isLand(x,z,.35)?walkSurface(x,z):null,
+        passable:(x,z)=>(S.wear.cloud||isLand(x,z,.35))&&!colliders.some(c=>(x-c.x)**2+(z-c.z)**2<(c.r+.42)**2),
+        look(dx,dy){cam.tYaw-=dx*.006;cam.pitch=U.clamp(cam.pitch+dy*.004,.08,1.25)},
+        zoom:k=>{cam.dist=U.clamp(cam.dist*k,5,30)},shadows:()=>S.settings.shadows!==false,
+        jump:i=>jump(players[i]),near:i=>!!players[i]?.near,interact:i=>doInteract(players[i]),recall:recallPartner,
+        tapObject:(x,y,i)=>tap(x,y,players[i],true),
+        reset(){for(const k in keys)keys[k]=false;joy.reset();for(const p of players)p.target=p.onArrive=null;if(tMark)tMark.visible=false},
+      },
       pause(on) {
         W.pause(on);
         for (const p of players) { p.target = p.onArrive = null; }
@@ -1520,7 +1534,7 @@
       requestAnimationFrame(loop);
       const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
       pads?.poll(dt);
-      if (window.islandPlay?.active) return;
+      if (window.islandTablet.frame(dt) || window.islandPlay?.active) return;
       for (const P of players) {
         if (paused) break;
         updatePlayer(P, dt);

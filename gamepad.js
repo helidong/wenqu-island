@@ -32,6 +32,8 @@ window.createIslandPads = function (game) {
       const [u, v] = center(el), horiz = Math.abs(dir) === 1;
       const along = (horiz ? u - x : v - y) * Math.sign(dir);
       const across = Math.abs(horiz ? v - y : u - x);
+      // The tablet settings button sits under the two title actions.
+      if (root.id === 'title' && horiz && across > 12) continue;
       if (along > 2 && along + across * 3 < min) { best = el; min = along + across * 3; }
     }
     if (best) mark(best);
@@ -96,6 +98,10 @@ window.createIslandPads = function (game) {
       return { id, x: (buttons[15] - buttons[14]) || x, y: (buttons[13] - buttons[12]) || y,
         rx, ry, run: buttons[7], tap: n => buttons[n] && !old[n], wasDown: n => old[n] };
     });
+    if (window.islandTablet?.active) {
+      if (pads.some(p => p.tap(1)) && !pads.some(p => p.wasDown(1))) window.islandTablet.close();
+      mark(null); root = undefined; held = null; return;
+    }
     if (window.islandPlay?.handlePads(pads, dt)) { mark(null); root = undefined; held = null; return; }
     const panel = game.panel(); // null: exploring; undefined: locked / cutscene
     if (panel !== root) { mark(null); root = panel; held = null; }
