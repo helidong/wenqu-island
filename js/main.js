@@ -13,6 +13,7 @@
       console.error(e); loading.textContent = '画卷铺开失败：' + e.message; return;
     }
     World.pause(true);
+    window.prepareAtlas(S);
     World.start();
     HUD.update();
     const returning = S.xp > 0;
@@ -33,7 +34,8 @@
     $('#title').hidden = true;
     ['#hud-top', '#minimap-wrap', '#actions', '#hint-keys'].forEach(s => { $(s).hidden = false; });
     World.pause(false);
-    if (!S.visited.center) {
+    window.chapterAtlas?.start();
+    if (!window.chapterAtlas?.active && !S.visited.center) {
       setTimeout(() => UI.toast({ big: '墨', t1: '欢迎来到文曲岛！', t2: '先去广场中央拜见文曲星君，或者问问书童小墨', ms: 5000 }), 800);
       Voice.say('欢迎来到文曲岛！');
     }

@@ -103,6 +103,7 @@ window.createIslandPads = function (game) {
       mark(null); root = undefined; held = null; return;
     }
     if (window.islandPlay?.handlePads(pads, dt)) { mark(null); root = undefined; held = null; return; }
+    if (window.chapterAtlas?.handlePads(pads,dt)) { mark(null); root = undefined; held = null; return; }
     const panel = game.panel(); // null: exploring; undefined: locked / cutscene
     if (panel !== root) { mark(null); root = panel; held = null; }
     if (panel !== null) return menuInput(pads, dt);

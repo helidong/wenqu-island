@@ -208,7 +208,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     const k = (ratio2 - 0.12) / 0.88 / len;
     return { x: dx * k, y: -dy * k, run: ratio2 > 0.91 };
   }
-  function footpath(from, to, passable) {
+  function footpath(from, to, passable2) {
     const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
     const stride = 0.68, distance = gap(from, to);
     if (!Number.isFinite(distance) || distance > 28 || distance < 0.25) return [];
@@ -216,7 +216,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
       const steps = Math.ceil(gap(a, b) / 0.32);
       for (let i = 1; i <= steps; i++) {
         const f = i / steps;
-        if (!passable(a.x + (b.x - a.x) * f, a.z + (b.z - a.z) * f)) return false;
+        if (!passable2(a.x + (b.x - a.x) * f, a.z + (b.z - a.z) * f)) return false;
       }
       return true;
     }
@@ -237,8 +237,8 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
         const i = p.i + di, j = p.j + dj, key = i * 256 + j, cost = p.cost + stride * (di && dj ? Math.SQRT2 : 1);
         if (cost > distance + 11 || (costs.get(key) ?? Infinity) <= cost) continue;
         const x = from.x + i * stride, z = from.z + j * stride;
-        if (!tested.has(key)) tested.set(key, passable(x, z));
-        if (!tested.get(key) || !passable((p.x + x) / 2, (p.z + z) / 2)) continue;
+        if (!tested.has(key)) tested.set(key, passable2(x, z));
+        if (!tested.get(key) || !passable2((p.x + x) / 2, (p.z + z) / 2)) continue;
         costs.set(key, cost);
         frontier.push({ i, j, x, z, cost, f: cost + 1.07 * Math.hypot(x - to.x, z - to.z), prev: p });
       }
@@ -272,8 +272,8 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
   };
   var colors = ["#1c3954", "#1863cf", "#bb3933", "#087b62"];
   function notebook(site3, settings2, save2, icon2) {
-    const spec = sheets[site3], math2 = site3 === "math", cn2 = site3 === "chinese";
-    const tools = math2 ? ["pen", "line", "box", "circle", "eraser"] : ["pen", "eraser"];
+    const spec = sheets[site3], math3 = site3 === "math", cn3 = site3 === "chinese";
+    const tools = math3 ? ["pen", "line", "box", "circle", "eraser"] : ["pen", "eraser"];
     const labels = { pen: "画笔", line: "直线", box: "矩形", circle: "圆", eraser: "橡皮", undo: "撤销", redo: "重做", clean: "清空" };
     const strokes = [], future = [];
     let stroke = null, sample = spec.samples[0], tool = "pen", color = colors[0], canvas, base, ctx, root;
@@ -292,7 +292,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
         c.lineWidth = width;
         c.stroke();
       };
-      if (math2) {
+      if (math3) {
         if (sample === "空白纸") return;
         for (let i = -16; i <= 16; i++) line(W / 2 + i * 32, 0, W / 2 + i * 32, H, i % 5 ? "#d8e7eb" : "#b6d0d7");
         for (let i = -9; i <= 9; i++) line(0, H / 2 + i * 32, W, H / 2 + i * 32, i % 5 ? "#d8e7eb" : "#b6d0d7");
@@ -310,7 +310,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
           c.fillText("x", 969, H / 2 + 27);
           c.fillText("y", 515, 26);
         }
-      } else if (cn2) {
+      } else if (cn3) {
         const side = 222;
         for (let i = 0; i < 8; i++) {
           const x = 25 + i % 4 * 243, y = 48 + Math.floor(i / 4) * 245;
@@ -416,7 +416,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
       container.replaceChildren(root);
       root.innerHTML = `<div class="tb-lesson" hidden></div><div class="tb-inks">${tools.map(action).join("")}<div class="tb-swatches">${colors.map((c, i) => `<button aria-label="${["墨色", "蓝色", "红色", "绿色"][i]}" data-ink="${c}" style="--swatch:${c}"></button>`).join("")}</div>${["undo", "redo", "clean"].map(action).join("")}</div>
       <div class="tb-paper"><canvas aria-hidden="true"></canvas><canvas aria-label="可用笔或手指书写的练习纸" id="tb-writing"></canvas></div>
-      <div class="tb-samples"><select aria-label="练习模板">${spec.samples.map((t) => `<option>${t}</option>`).join("")}</select>${math2 ? "" : `<input class="tb-copy" placeholder="${cn2 ? "输入汉字" : "输入英文"}" aria-label="自选临摹内容" maxlength="${cn2 ? 4 : 22}" autocomplete="off"><button class="tb-use">临摹</button>`}<label><input type="checkbox" id="tb-stylus" ${settings2.pen ? "checked" : ""}> 仅用笔书写</label></div>
+      <div class="tb-samples"><select aria-label="练习模板">${spec.samples.map((t) => `<option>${t}</option>`).join("")}</select>${math3 ? "" : `<input class="tb-copy" placeholder="${cn3 ? "输入汉字" : "输入英文"}" aria-label="自选临摹内容" maxlength="${cn3 ? 4 : 22}" autocomplete="off"><button class="tb-use">临摹</button>`}<label><input type="checkbox" id="tb-stylus" ${settings2.pen ? "checked" : ""}> 仅用笔书写</label></div>
       <p class="tb-paper-tip">${spec.tips} 笔迹只保留到刷新页面。</p>`;
       const find = (q) => root.querySelector(q);
       if (settings2.pen) find(".tb-paper-tip").textContent = "只接受浏览器识别为笔的输入。若无法落笔，请关闭此选项。";
@@ -440,7 +440,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
         finish();
         sample = t;
         renderPaper();
-        if (!math2 && strokes.length && strokes.at(-1).tool !== "clean") {
+        if (!math3 && strokes.length && strokes.at(-1).tool !== "clean") {
           strokes.push({ tool: "clean" });
           future.length = 0;
           redraw();
@@ -448,12 +448,12 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
         }
       };
       select.onchange = () => change(select.value);
-      if (!math2) {
+      if (!math3) {
         const input = find(".tb-copy");
         find(".tb-use").onclick = () => {
           const v = input.value.trim();
           if (!v) return;
-          change(cn2 ? [...v][0] : v);
+          change(cn3 ? [...v][0] : v);
           select.selectedIndex = spec.samples.indexOf(sample);
         };
         input.onkeydown = (e) => {
@@ -547,6 +547,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
   }
   var enabled = false;
   var host;
+  var baseHost;
   var duo = false;
   var visible = false;
   var modal = false;
@@ -554,6 +555,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
   var oldLevel = -1;
   var ratio = 1;
   var hasShadow = true;
+  var showControls = () => enabled || host !== baseHost && matchMedia("(any-pointer:coarse)").matches;
   var installPrompt = null;
   var frames = 0;
   var start = 0;
@@ -651,7 +653,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     idle = 0;
   }
   function show(on) {
-    const active = enabled && on && !modal;
+    const active = showControls() && on && !modal;
     if (visible === active) return;
     visible = active;
     overlay.hidden = !active;
@@ -768,6 +770,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     };
   }
   function selectedQuestion() {
+    if (window.chapterAtlas?.active) return window.chapterAtlas.question || "";
     const candidates = math ? [".ch-prompt", "#modal-card h2"] : cn ? [".qprompt", ".mhead h2"] : ["#dEn", "#mBox h2", "#cTitle"];
     for (const selector of candidates) {
       const el2 = $(selector);
@@ -883,18 +886,18 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     cancelPath(hand);
     if (host.tapObject?.(x, y, which)) return;
     if (!prefs.tap) return;
-    const T4 = window.THREE, ray = new T4.Raycaster(), rect2 = host.canvas.getBoundingClientRect();
-    ray.setFromCamera(new T4.Vector2(2 * (x - rect2.left) / rect2.width - 1, 1 - 2 * (y - rect2.top) / rect2.height), host.camera);
+    const T5 = window.THREE, ray = new T5.Raycaster(), rect2 = host.canvas.getBoundingClientRect();
+    ray.setFromCamera(new T5.Vector2(2 * (x - rect2.left) / rect2.width - 1, 1 - 2 * (y - rect2.top) / rect2.height), host.camera);
     let goal;
     if (host.terrain) goal = ray.intersectObject(host.terrain, false)[0]?.point;
     else {
-      const plane = new T4.Plane(new T4.Vector3(0, 1, 0), 0);
-      goal = ray.ray.intersectPlane(plane, new T4.Vector3());
+      const plane = new T5.Plane(new T5.Vector3(0, 1, 0), 0);
+      goal = ray.ray.intersectPlane(plane, new T5.Vector3());
       if (goal) {
         const height = host.ground(goal.x, goal.z);
         if (height != null) {
           plane.constant = -height;
-          goal = ray.ray.intersectPlane(plane, new T4.Vector3());
+          goal = ray.ray.intersectPlane(plane, new T5.Vector3());
         }
       }
     }
@@ -904,7 +907,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     hand.route = footpath(from, goal, host.passable);
     if (!hand.route.length) return note("这条路走不通，换个落点试试");
     if (!hand.marker) {
-      hand.marker = new T4.Mesh(new T4.RingGeometry(0.29, 0.42, 28).rotateX(-Math.PI / 2), new T4.MeshBasicMaterial({ color: which ? 16745261 : 2128639, transparent: true, opacity: 0.9, side: T4.DoubleSide, depthWrite: false }));
+      hand.marker = new T5.Mesh(new T5.RingGeometry(0.29, 0.42, 28).rotateX(-Math.PI / 2), new T5.MeshBasicMaterial({ color: which ? 16745261 : 2128639, transparent: true, opacity: 0.9, side: T5.DoubleSide, depthWrite: false }));
       host.scene().add(hand.marker);
     }
     const dest = hand.route.at(-1);
@@ -1001,7 +1004,10 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
   for (const id of ["modal", "dialog", "challenge"]) if (by(id)) changes.observe(by(id), { attributes: true, attributeFilter: ["hidden"], childList: true, subtree: true });
   function frame(dt) {
     if (modal) return true;
-    if (!host || !enabled) return false;
+    if (!host || !showControls()) {
+      if (visible) show(false);
+      return false;
+    }
     const active = host.ready() && !window.islandPlay?.active;
     if (active && cn && host.renderer().shadowMap.enabled !== (!!host.shadows() && oldLevel !== 0)) quality();
     if (duo !== host.duo()) {
@@ -1065,12 +1071,31 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
   apply();
   window.islandTablet = {
     attach(adapter) {
-      host = adapter;
+      baseHost = host = adapter;
       ratio = host.renderer().getPixelRatio();
       hasShadow = host.renderer().shadowMap.enabled;
       gestures(host.canvas);
       quality();
       frame(0);
+    },
+    useWorld(adapter) {
+      show(false);
+      reset();
+      for (const h of hands) if (h.marker) {
+        h.marker.parent?.remove(h.marker);
+        h.marker.geometry.dispose();
+        h.marker.material.dispose();
+        h.marker = null;
+      }
+      host = adapter ? { ...baseHost, ...adapter } : baseHost;
+      start = 0;
+      frame(0);
+    },
+    write() {
+      open("pen");
+    },
+    get touch() {
+      return showControls();
     },
     frame,
     movement,
@@ -1085,8 +1110,317 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     }
   };
 
-  // play.css
-  var play_default = ":host{display:block;width:100%;min-width:0;text-align:left;letter-spacing:normal;touch-action:pan-y;color-scheme:light;--ink:#123449;--sea:#096d71;--mist:#e3f3ee;--paper:#fffefa;--gold:#ffca54;--muted:#496676;--p1:#155eb6;--p2:#b0451c;--line:#cbdfdf;--base:system-ui,'PingFang SC','Microsoft YaHei',sans-serif;--heading:'Fredoka','ZCOOL KuaiLe','PingFang SC',sans-serif}\n*{box-sizing:border-box}button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit;border:0;background:none;padding:0;border-radius:10px;position:relative}button:disabled{cursor:default;opacity:.52}button:focus-visible{outline:3px solid var(--sea);outline-offset:3px}button:hover:not(:disabled){filter:brightness(.96)}button:active:not(:disabled){transform:translateY(1px)}\n.ip-shell{background:var(--paper);font:15px/1.55 var(--base);color:var(--ink);border:3px solid var(--ink);border-radius:22px;overflow:hidden;isolation:isolate;user-select:none;-webkit-user-select:none}\n.ip-shell.chinese{--ink:#302e28;--sea:#17614e;--mist:#ebefe1;--line:#d8cdb7;--paper:#fffbf1;--gold:#f2c572;--heading:'Ma Shan Zheng','Kaiti SC',serif}\n.ip-shell.english{--ink:#0c3541;--sea:#086e6d;--mist:#def4ee;--paper:#fbf9f0;--gold:#ffc845}\n.ip-body{max-height:calc(94vh - 6px);max-height:calc(94dvh - 6px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scroll-padding:76px 12px 20px;scrollbar-width:thin}\nh2,h3,h4,p{margin:0}h2,h3{font:700 clamp(21px,3vw,29px)/1.32 var(--heading);overflow-wrap:anywhere}.chinese :is(h2,h3){font-weight:400}h3{font-size:21px;margin-block:12px 7px}p{color:var(--muted);line-height:1.7;margin-top:5px}small{font-size:13px;color:var(--muted)}.sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}\n.ip-flex,.ip-row,.ip-bar,.ip-heading,.ip-bank,.ip-level-dots,.ip-story,.ip-result,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ip-row{justify-content:center;gap:8px}.ip-heading{justify-content:space-between;margin-bottom:18px}.ip-bar{padding:12px 20px;gap:12px;background:var(--ink);color:white;position:sticky;top:0;z-index:8;flex-wrap:nowrap}.ip-brand{font:700 clamp(18px,3vw,24px)/1.3 var(--heading);letter-spacing:.02em}.ip-spacer{flex:1}.ip-bar>svg{width:40px;height:38px}.ip-close{width:36px;height:36px;font-size:23px;line-height:1;border:1px solid #ffffff50;flex:none}.ip-bank{gap:6px;font-size:14px;white-space:nowrap;flex-wrap:nowrap}.ip-bank svg{width:28px;height:28px}.ip-bank b{font-size:20px;color:var(--gold)}\nnav{padding:10px 21px;gap:8px;justify-content:flex-start;border-bottom:1px solid var(--line)}nav button{padding:8px 18px;font-weight:700}nav .ip-selected{background:var(--ink);color:var(--paper)}.ip-new:after{content:'';position:absolute;right:4px;top:4px;width:8px;height:8px;background:#e95c39;border:1px solid white;border-radius:50%}\nmain{padding:20px 24px 22px;background:var(--paper);min-width:0;overflow-wrap:anywhere}.ip-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}.ip-tilegame{background:white;border:1.5px solid var(--line);text-align:left;border-radius:16px;padding:14px 14px 14px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 3px var(--line);transition:border-color .16s,transform .16s}.ip-tilegame:hover:not(:disabled){border-color:var(--sea);transform:translateY(-2px)}.ip-desc{display:grid;gap:4px;min-width:0;flex:1}.ip-desc b{font-size:17px;line-height:1.25}.ip-desc small{line-height:1.5}.ip-kicker{font-size:12px;color:var(--sea);font-weight:750}.ip-cover,.ip-portrait,.ip-medal{display:grid;place-items:center;border-radius:50%;background:#def3ec;flex:none}.ip-cover{width:clamp(54px,7.3vw,80px);aspect-ratio:1}.ip-cover svg{height:auto;width:83%}.ip-tilegame:nth-child(3n+2) .ip-cover{background:#ffedcf}.ip-tilegame:nth-child(3n) .ip-cover{background:#e2f0ff}.ip-recommended{background:linear-gradient(135deg,#eafaf5,#fffefa);border-color:var(--sea)}.ip-level-dots{gap:4px;color:var(--muted);font-size:12px}.ip-level-dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.ip-level-dots i.lit{background:#f4b02c;border:1px solid #dc9217}.ip-level-dots i:last-child{margin-right:4px}.ip-progress{font:600 14px var(--base);color:var(--sea);vertical-align:middle;white-space:nowrap}.ip-btn,.ip-tile{border:1.5px solid var(--line);background:white;color:var(--ink);border-radius:11px;padding:9px 13px;font-weight:650;line-height:1.4;min-height:42px;box-shadow:0 2px var(--line);min-width:0;overflow-wrap:anywhere}.ip-btn:not(:disabled):hover,.ip-tile:hover{border-color:var(--sea)}.ip-primary,.ip-tile.on{background:var(--gold);border-color:var(--ink);box-shadow:0 3px var(--ink)}.ip-active,.ip-tile.ok{background:var(--mist);color:var(--sea);border-color:var(--sea);opacity:1!important}.ip-bar .ip-btn{background:#ffffff14;color:white;border:1px solid #ffffff57;box-shadow:none;min-height:34px;padding:5px 11px}\n.ip-play{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(242px,1fr);align-items:start;gap:20px}.ip-panel{display:grid;gap:14px;min-width:0}.ip-task{font-size:16px;line-height:1.65;font-weight:650;white-space:pre-line}.ip-roles>span{display:inline-flex;gap:5px;align-items:center;font-weight:650;font-size:13px}.ip-pill{display:inline-flex;align-items:center;justify-content:center;font:700 12px/1.45 var(--base);border-radius:6px;padding:1px 6px;vertical-align:middle;white-space:nowrap;flex:none}.ip-b1{background:var(--p1);color:white}.ip-b2{background:var(--p2);color:white}.ip-actions,.ip-builders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ip-actions:empty{display:none}.ip-actions .ip-btn{padding:9px 7px;min-height:46px}.ip-actions .wide{grid-column:1/-1}.ip-feedback,.ip-flash{background:var(--mist);padding:11px 13px;border-radius:12px;font-size:14px;line-height:1.65;color:var(--ink);white-space:pre-line}.ip-flash{margin-bottom:13px;font-weight:650}.ip-warn{background:#ffe8cb;color:#732d0b;padding:9px 16px}.ip-extras{gap:7px}.ip-extras .ip-btn{font-size:13px;flex:1;min-width:55px;padding:7px 5px;min-height:36px}.ip-board{width:100%;min-width:0;display:grid;align-items:center;position:relative;align-self:center;container-type:inline-size}.ip-board svg{max-width:100%;height:auto}.ip-scene{position:relative;width:100%;min-width:0;display:block;overflow:hidden;background:var(--mist);color:var(--ink);padding:clamp(10px,2vw,20px);border-radius:16px;text-align:center}.ip-note{font-size:14px;line-height:1.6;color:var(--muted)}.ip-complete{pointer-events:none;margin:20px auto 0;max-width:630px}.ip-result,.ip-story{padding:clamp(16px,3vw,28px);background:var(--mist);border-radius:18px;gap:20px;flex-wrap:nowrap}.ip-story>div,.ip-result>div{flex:1;min-width:0}.ip-medal{max-width:105px;background:#fff8cb;aspect-ratio:1;animation:pop .38s ease}.ip-medal svg,.ip-portrait svg{width:85%;height:auto}.ip-story>svg{max-width:24%;height:auto}.ip-results{justify-content:center;margin:20px 0 4px}\n.ip-companion{background:var(--mist);border-radius:16px;text-align:center;padding:20px 10px}.ip-companion .ip-flex{justify-content:center}.ip-portrait{margin:auto;background:var(--paper);width:108px;height:108px}.ip-village{border-radius:18px;padding:0 5% 2%;background:linear-gradient(#94dcee 0%,#f6f7d9 30%,#58c7d1 30%,#2489a8 100%);text-align:center;overflow:hidden}.ip-sky{display:flex;align-items:center;justify-content:space-between;padding-left:4%;height:clamp(55px,12cqw,90px);font-size:clamp(13px,3cqw,19px);font-weight:800}.ip-sky svg{width:14%}.ip-lot{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:14% / 17%;border:7px solid #ffde93;overflow:hidden;background:#9ed879;box-shadow:0 7px #b77c50,0 15px #9aede869}.ip-cell{display:grid;place-items:center;width:100%;min-width:0;aspect-ratio:1.35;border:1px dashed #4a995683;color:#27614395;border-radius:0;font-size:20px}.ip-cell.shore{background:#ffe2a5}.ip-cell:hover{background:#fff5b1}.ip-cell svg{height:100%;width:100%;position:absolute;inset:0;filter:drop-shadow(1px 3px 1px #14384b42)}.ip-shore{font-size:13px;color:white;padding:17px 0 3px}.ip-builders .ip-btn{font-size:14px;display:flex;align-items:center;justify-content:center;gap:4px;padding:6px}.ip-builders .ip-btn svg{width:34px;height:34px;flex:none}.ip-builders small{display:block;font-size:12px;font-weight:500}\n.ip-chart{background:#76d3dd;position:relative}.ip-archipelago{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--ink);border-radius:12px;overflow:hidden;margin-bottom:9px}.ip-sea-cell{position:relative;display:flex;align-items:center;justify-content:center;border:1px dashed #20778b77;background:#a5e2e3;aspect-ratio:1.3}.ip-sea-cell small{position:absolute;left:3px;top:0;font:700 11px/1.4 var(--base)}.ip-sea-cell svg{position:absolute;max-width:75%;height:85%;top:11%;left:13%}.ip-goal1{box-shadow:inset 0 0 0 4px var(--p1);background:#bbdaff}.ip-goal2{box-shadow:inset 0 0 0 4px var(--p2);background:#ffcc9b}.ip-boat{z-index:1;color:white;border:2px solid white;border-radius:50%;padding:4px;font-size:clamp(11px,3cqw,17px);box-shadow:0 2px var(--ink)}.ip-label-1,.ip-label-2{background:var(--paper);border-radius:12px;padding:4px 11px;font-size:14px}.ip-label-1{color:var(--p1)}.ip-label-2{color:var(--p2)}.ip-market{margin-bottom:15px}\n.ip-footnote,footer{font-size:13px;color:var(--muted);line-height:1.75}footer{border-top:1px solid var(--line);background:var(--paper);padding:12px 22px}footer span{display:inline-block}.ip-body [data-p1],.ip-body [data-p2]{outline:3px solid var(--p1)!important;outline-offset:1px}.ip-body [data-p2]{outline-color:var(--p2)!important}.ip-body [data-p1][data-p2]{outline-color:var(--p1)!important;box-shadow:inset 0 0 0 3px var(--p2)!important}.ip-body .ip-cell:is([data-p1],[data-p2]){outline-offset:-4px}\n.ip-market{padding:10px 16px;border-radius:16px;background:#173d52;gap:12px}.ip-market svg{width:65px;height:65px}.ip-market button:disabled{opacity:.76}\n.ip-diorama{display:block;width:min(100%,840px);height:auto;max-height:58vh;object-fit:contain;border-radius:18px;margin:auto;background:#82d9e4}\n.ip-board [data-act]{cursor:pointer;touch-action:manipulation}.ip-board [data-act][disabled]{cursor:default}\n@keyframes pop{from{opacity:.4;transform:scale(.66) rotate(-15deg)}to{opacity:1;transform:none}}\n@media(max-width:900px){.ip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:15px}.ip-play{gap:14px;grid-template-columns:minmax(0,1.7fr) minmax(218px,1fr)}.ip-panel{gap:10px}.ip-brand{font-size:19px}.ip-task{font-size:15px}.ip-bar{padding:10px 14px}.ip-portrait{width:76px;height:76px}.ip-tilegame{padding:12px}}\n@media(max-width:700px){.ip-play{display:flex;flex-direction:column;gap:12px}.ip-panel{width:100%}.ip-board{align-self:auto}.ip-bar{padding:9px;gap:6px}.ip-bank{font-size:12px;gap:3px}.ip-bank b{font-size:16px}.ip-bank svg,.ip-bar>svg{width:22px;height:22px}.ip-brand{font-size:16px}.ip-btn{font-size:14px}.ip-heading{margin-bottom:11px;gap:8px}.ip-heading h2{font-size:21px}.ip-heading p{font-size:14px}.ip-levels .ip-btn{min-height:34px;padding:6px 9px;font-size:13px}main{padding:12px}.ip-grid{gap:11px}.ip-extras .ip-btn{min-height:39px}.ip-tilegame{gap:10px}.ip-actions .ip-btn{min-height:42px}.ip-builders{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ip-builders .ip-btn{font-size:12px;flex-wrap:wrap}.ip-builders .ip-btn svg{width:26px;height:26px}.ip-desc b{font-size:16px}.ip-desc small{font-size:12px}nav{gap:3px;padding:9px 8px}nav button{padding:8px 3px;flex:1;font-size:14px;white-space:nowrap}nav button:first-child{flex:1.32}.ip-level-dots{font-size:11px}.ip-results{gap:7px;margin-top:12px}.ip-result{gap:10px;padding:14px}.ip-medal{max-width:58px}footer{padding:10px 12px;font-size:12px}.ip-story{gap:8px}.ip-story p,.ip-result p{font-size:14px}}\n@media(max-width:545px){.ip-grid{grid-template-columns:minmax(0,1fr)}.ip-cover{width:64px}.ip-tilegame{padding:10px}.ip-companion{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:9px;text-align:left;padding:12px}.ip-companion .ip-flex{justify-content:flex-start}.ip-companion h3{margin:0}.ip-portrait{grid-row:span 2;width:68px;height:68px}.ip-companion .ip-btn{padding:7px 9px}.ip-sea-cell small{font-size:9px}.ip-boat{padding:3px}.ip-label-1,.ip-label-2{font-size:12px}}\n@media(max-width:380px){.ip-bar>svg,.ip-bank svg{display:none}.ip-brand{font-size:14px}.ip-bar .ip-btn{font-size:12px;padding-inline:7px}.ip-actions .ip-btn{font-size:13px}.ip-scene{padding:9px}.ip-pill{font-size:11px;padding:1px 4px}}\n.tablet :is(nav button,.ip-btn,.ip-close,.ip-extras .ip-btn,.ip-levels .ip-btn){min-height:44px;min-width:44px;touch-action:manipulation}\n.tablet .ip-actions .ip-btn{min-height:53px}.tablet .ip-roles{gap:12px}.tablet .ip-pill{font-size:14px;min-height:23px}\n@media(orientation:portrait) and (min-width:701px){.tablet .ip-play{display:flex;flex-direction:column}.tablet .ip-board,.tablet .ip-panel{width:100%;max-width:650px;align-self:center}.tablet .ip-actions,.tablet .ip-builders{grid-template-columns:repeat(3,minmax(0,1fr))}.tablet .ip-play{gap:14px}.tablet .ip-panel{gap:12px}.tablet .ip-flex.ip-roles{justify-content:center}.tablet .ip-board .ip-scene>svg{max-height:39vh}}\n@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n";
+  // atlas.css
+  var atlas_default = `/* Keep the 3D canvas and touch controls shared between both worlds. */
+body.at-active :is(#hud,#hud-top,#actions,#minimap-wrap,#hint-keys,#prompts,.prompts,#joy,#btn-jump,#zone-banner,#toasts,#toast,.player-tag){display:none!important}
+body.at-title #title :is(.road,.ladder,.tzones){display:none}
+.tb-english.at-title #title .tFoot{font-size:0}
+.tb-english.at-title #title .tFoot:before{content:'按册选择地图，沿桥探索各单元。每站答题进度自动保存。';font-size:13px;line-height:1.5;display:block}
+.tb-english.at-title #newBtn{margin-top:9px}
+.tb-math.at-title.touch #controls-help span:nth-child(2){font-size:0}
+.tb-math.at-title.touch #controls-help span:nth-child(2):after{content:'双人共用一块屏幕，左侧控制 1P，右侧控制 2P';font-size:13px}
+:is(#at-choice,#at-panel,#at-hud){--sea:#096e70;--navy:#13364b;--paper:#fffdf6;--line:#bbd6da;--muted:#406276;--gold:#ffcf58;--mint:#e4f5ef;--accent:#0c7d75;--font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;--heading:"Fredoka","ZCOOL KuaiLe",var(--font);font:600 15px/1.45 var(--font);color:var(--navy);text-align:left;box-sizing:border-box;letter-spacing:0;text-shadow:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.tb-chinese :is(#at-choice,#at-panel,#at-hud){--sea:#1d655a;--navy:#283c37;--muted:#645844;--paper:#fff9eb;--line:#dbc8aa;--mint:#f3ebd9;--gold:#ffce73;--accent:#a83627;--heading:"Ma Shan Zheng","Kaiti SC",KaiTi,serif}
+.tb-english :is(#at-choice,#at-panel,#at-hud){--navy:#103442;--sea:#08786c;--paper:#fffcf2;--gold:#ffcd56;--heading:"Fredoka",var(--font)}
+:is(#at-choice,#at-panel,#at-hud) *{box-sizing:border-box;letter-spacing:normal;text-shadow:none}
+:is(#at-choice,#at-panel,#at-hud) [hidden],#at-hud[hidden],#at-panel:not([open]){display:none!important}
+:is(#at-choice,#at-panel,#at-hud) :is(button,select,input){font:inherit;cursor:pointer;touch-action:manipulation;border:1.5px solid var(--line);border-radius:13px;background:var(--paper);color:var(--navy);padding:9px 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:0;line-height:1.4;margin:0;white-space:normal;box-shadow:0 2px var(--line);transition:background-color .15s}
+:is(#at-choice,#at-panel,#at-hud) button:not(:disabled):active{scale:.975}
+:is(#at-choice,#at-panel,#at-hud) button:disabled{opacity:.56;cursor:default}
+:is(#at-choice,#at-panel,#at-hud) :is(button,select,input):focus-visible{outline:3px solid #308be2;outline-offset:2px}
+#at-choice{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 14px;margin:13px auto;max-width:min(600px,100%);width:fit-content;flex:none;padding:9px 12px;color:#fff;border:1px solid #ffffff60;background:var(--navy);border-radius:22px;box-shadow:0 6px 20px #102e4530}
+#at-choice .at-modes{display:flex;align-items:center;gap:2px}
+#at-choice .at-modes button{font-size:15px;color:#e0f3fc;box-shadow:none;border:0;background:none;font-weight:700;padding:8px 12px}
+#at-choice .at-modes button[aria-pressed=true]{background:var(--gold);color:var(--navy)}
+#at-choice label{display:flex;align-items:center;gap:5px;max-width:100%}
+#at-choice svg{width:39px;height:39px}
+#at-choice select{font-size:16px;padding:7px 11px;max-width:100%;box-shadow:none;border:none;appearance:auto}
+#at-choice .at-amount{width:100%;color:#c8efe8;text-align:center;font-size:14px;padding:0 3px 3px}
+.tb-english #at-choice{margin:12px auto 18px;width:100%}
+.tb-english #at-choice label{flex:1;min-width:220px}.tb-english #at-choice select{flex:1}
+.tb-chinese #at-choice{margin-block:0;max-width:min(548px,100%)}
+#at-launch{min-height:42px;white-space:nowrap;cursor:pointer;pointer-events:auto}
+.tb-chinese #at-launch{color:#fff5ce;background:#235e58}
+.tb-english #at-launch{background:#087568;color:#fff7e2}
+.tb-english #hud.busy #at-launch,.tb-math.in-ch #at-launch{display:none}
+#at-hud{position:fixed;inset:0;pointer-events:none;z-index:12;--top:max(14px,env(safe-area-inset-top));--r:max(16px,env(safe-area-inset-right));--l:max(16px,env(safe-area-inset-left))}
+#at-hud button{pointer-events:auto;box-shadow:0 3px 0 #0c304bb5,0 4px 13px #1437491e;border:2px solid var(--navy)}
+#at-hud svg{height:24px;width:24px;flex:none}
+#at-hud .at-status{position:absolute;top:var(--top);left:var(--l);right:var(--r);display:flex;align-items:flex-start;gap:15px;justify-content:space-between;z-index:4}
+#at-hud #at-progress{display:flex;text-align:left;justify-content:flex-start;padding:10px 15px 10px 10px;min-width:0;width:fit-content;max-width:min(44vw,432px);border-radius:18px;gap:11px}
+#at-progress>span{display:grid;gap:3px;min-width:0}
+#at-progress strong{font:600 clamp(17px,2vw,23px)/1.3 var(--heading);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#at-progress small{font-size:13px;color:var(--sea);font-weight:700}
+#at-progress .at-bar{display:block;border-radius:5px;background:#c8dfdd;overflow:hidden;height:5px;margin:3px 0}
+#at-progress .at-bar i{background:var(--accent);display:block;height:100%}
+#at-hud #at-progress svg{width:55px;height:55px;padding:4px;background:#e4f1ec;border-radius:50%}
+#at-hud .at-nav,#at-hud .at-actions,#at-panel .at-row{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:10px}
+#at-hud .at-nav{justify-content:flex-end;gap:8px}
+#at-hud .at-nav button{min-height:46px;padding:8px 13px;font-size:15px;font-weight:750}
+:is(#at-hud,#at-panel) button.at-gold{background:var(--gold);border-color:var(--navy);color:var(--navy);font-weight:800}
+#at-mini{position:absolute;right:var(--r);top:calc(var(--top) + 62px);z-index:3}
+#at-hud #at-mini{background:#0b667bcc;border:2px solid white;padding:5px;overflow:hidden;border-radius:20px}
+#at-hud #at-mini svg{display:block;width:clamp(132px,16vw,210px);height:auto;max-height:18vh}
+#at-hud .at-crossing{position:absolute;top:0;left:0;padding:6px 11px;background:#0f524dee;border:1px solid #fff9;border-radius:10px;font-size:13px;line-height:1.4;color:white;white-space:nowrap;box-shadow:0 3px 6px #09292b26}
+#at-hud .at-crossing:before{content:'⚑';color:#ffce53;margin-right:5px}
+#at-hud.at-over .at-crossing{display:none}
+#at-tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#at-hud .at-pin,#at-hud .at-person{position:absolute;left:0;top:0;will-change:transform;z-index:1}
+#at-hud .at-pin{font-size:13px;background:#11334aea;color:white;line-height:1.28;max-width:178px;padding:6px 10px 6px 7px;min-height:38px;border:1.5px solid #fff9;border-radius:13px;box-shadow:0 3px 7px #15344f30}
+#at-hud .at-pin span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#at-hud.at-touch .at-pin{min-height:44px}
+#at-hud .at-pin b{font:800 14px/24px var(--font);color:var(--navy);background:white;min-width:25px;flex:none;border-radius:8px}
+#at-hud .at-pin:after{content:'';position:absolute;bottom:-8px;border:4px solid transparent;border-top:5px solid white;left:calc(50% - 4px)}
+#at-hud .at-pin.at-selected{background:var(--gold);color:var(--navy);z-index:2;border-color:var(--navy)}
+#at-hud .at-pin.at-lit{background:#076e5e;color:white}
+#at-hud.at-over #at-mini,#at-hud.at-over #at-target{display:none}
+#at-hud.at-over .at-nav [data-at=view]{color:white;background:var(--accent)}
+#at-hud.at-over #at-progress{max-height:76px;overflow:hidden}
+#at-hud.at-over #at-progress strong,#at-hud.at-over #at-progress .at-bar{display:none}
+#at-over-info{display:none}
+.at-over #at-over-info{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:block;width:max-content;max-width:93vw;color:white;font-size:14px;text-align:center;background:#0d3a4de8;border-radius:16px;padding:9px 18px;border:1px solid #fff7;line-height:1.55}
+#at-over-info strong{display:block;color:var(--gold);font-size:17px}
+@media(max-height:560px){.at-over #at-over-info{display:none}}
+#at-hud .at-island{position:absolute;top:0;left:0;display:flex;flex-direction:column;gap:1px;border-radius:14px;border:2px solid white;min-height:42px;max-width:min(148px,20vw);padding:6px 12px;background:#11374bef;color:white;font-size:13px;box-shadow:0 3px 8px #16364458}
+#at-hud .at-island strong{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#at-hud .at-island small{font-weight:600;color:#aff1dc;font-size:11px}
+#at-hud .at-island.at-current{background:#ffcf58;color:#11374b;border-color:#11374b}
+#at-hud .at-island.at-current small{color:#11374b}
+.at-island>b{display:none}
+@media(max-width:570px),(max-height:520px){
+ #at-hud.at-over .at-island{min-height:0;padding:0;width:clamp(26px,calc(65vw / var(--cols)),42px);height:clamp(26px,calc(65vw / var(--cols)),42px);border-radius:50%;font-size:14px}
+ #at-hud .at-island :is(strong,small){display:none}.at-island>b{display:block}
+}
+#at-hud .at-person,#at-hud .at-actions b{color:white;font-weight:800;padding:2px 7px;border-radius:9px;border:2px solid white;box-shadow:0 2px 4px #001f3a35;font-size:14px}
+#at-hud .at-team0{background:#1163c7}#at-hud .at-team1{background:#c54c17}
+#at-target{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:13px;width:min(860px,96vw)}
+#at-target kbd{color:var(--navy);background:#fff9df;border:1px solid var(--navy);font:700 13px/1.5 var(--font);padding:1px 5px;height:auto;border-radius:6px}
+#at-target>small,#at-pop{color:white;background:#133448da;border-radius:20px;padding:8px 14px;font-size:13px}
+#at-hud .at-actions{gap:8px}#at-hud .at-actions button{max-width:min(340px,42vw);min-height:47px}
+#at-hud .at-actions button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#at-hud.at-touch #at-target{bottom:calc(95px + env(safe-area-inset-bottom,0px));width:calc(100vw - 565px)}
+#at-hud.at-touch .at-actions button{max-width:100%}
+#at-pop{position:absolute;left:50%;transform:translateX(-50%);bottom:31%;font-size:16px;text-align:center;max-width:90vw;z-index:4}
+#at-panel{padding:0;margin:auto;position:fixed;inset:0;width:min(764px,95vw);max-width:96vw;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;color-scheme:light;border:2px solid var(--navy);border-radius:23px;background:var(--paper);box-shadow:0 18px 75px #041f4054;touch-action:pan-y}
+#at-panel.at-map{width:min(1040px,96vw)}
+#at-panel::backdrop{background:#092842a3;backdrop-filter:blur(3px)}
+#at-panel header{display:flex;gap:15px;align-items:center;background:var(--navy);color:#fff;padding:13px 19px;flex:none}
+#at-panel header>div{flex:1;min-width:0;overflow-wrap:anywhere}
+#at-panel :is(h2,h3,p){margin:0;text-align:left;overflow-wrap:anywhere}
+#at-panel h2{font:600 clamp(20px,2.3vw,28px)/1.3 var(--heading);color:white}
+#at-panel h3{font-size:19px;line-height:1.55;margin-block:8px 13px;color:var(--navy);white-space:pre-line}
+#at-panel header small{color:#bfe5df;display:block;font-size:13px;margin-bottom:3px}
+#at-panel header button{background:#ffffff12;border:1px solid #fff8;color:white;box-shadow:none}
+#at-panel .at-x{width:44px;padding:0;font-size:24px;flex:none}
+#at-panel header .at-back{flex:none}
+#at-panel button:focus{outline:3px solid #2777c6;outline-offset:2px}
+#at-panel main{overflow:auto;padding:19px 22px 24px;touch-action:pan-y;overscroll-behavior:contain;min-width:0}
+#at-panel p,#at-panel li{font-size:15px;color:var(--muted);line-height:1.68;font-weight:500;margin-block:9px}
+#at-panel .at-filter{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:17px}
+#at-panel .at-filter label{display:flex;gap:7px;align-items:center}
+#at-panel :is(select,input){font-size:16px;user-select:text;-webkit-user-select:text}
+#at-search{flex:1;width:100%;cursor:text!important}
+#at-panel .at-layout{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:20px}
+#at-panel .at-water{display:grid;place-items:center;max-width:100%;border-radius:21px;background:radial-gradient(ellipse at 24% 1%,#68ccd0,transparent 75%),repeating-radial-gradient(ellipse at 70% 70%,transparent 0 24px,#78e4e416 25px 26px),#157e99;padding:12px;overflow:hidden}
+#at-panel .at-chart{width:100%;height:auto;max-height:clamp(205px,40vh,390px);overflow:visible}
+#at-panel .at-chart g{cursor:pointer}
+#at-panel .at-bookline{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px;gap:5px;font-size:14px;text-align:center}
+#at-panel .at-bookline button{font-size:14px;padding:6px 11px;flex:none}
+#at-panel .at-wide{width:100%}
+#at-panel :is(.at-list,#at-units,#at-results){display:grid;gap:9px;align-content:start;padding:5px;min-width:0}
+#at-panel :is(#at-units,#at-results){max-height:min(55vh,520px);position:relative;overflow:auto;overscroll-behavior:contain;grid-auto-rows:max-content}
+#at-panel #at-units button{min-height:63px}
+#at-panel :is(.at-list,#at-units) button>span{min-width:0}
+#at-panel :is(.at-list,#at-units,#at-results) button{justify-content:start;text-align:left;width:100%;background:white;padding:12px;gap:12px;overflow-wrap:anywhere}
+#at-panel :is(#at-units,.at-list) button b{font-size:13px;min-width:36px;text-align:center;padding:6px 7px;background:var(--mint);border-radius:8px;color:var(--sea);flex:none}
+#at-panel :is(#at-units,.at-list) button.at-chosen{background:var(--mint);border:2px solid var(--sea)}
+#at-panel :is(#at-units,.at-list) button.at-chosen b{color:white;background:var(--sea)}
+#at-panel :is(#at-units,.at-list) em{margin-left:auto;flex:none;color:var(--sea);font-style:normal}
+#at-panel button small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+#at-panel #at-results button{display:block}
+#at-panel .at-source{font-size:12px;margin:0}
+#at-panel .at-mapfoot{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;margin-top:12px}
+#at-panel .at-mapfoot button{font-size:13px}
+#at-panel .at-info,#at-panel .at-explain{display:flex;align-items:center;gap:16px;padding:16px;background:var(--mint);border-radius:16px;overflow-wrap:anywhere}
+#at-panel .at-info b{font-size:18px}
+#at-panel .at-info p{margin:4px 0 0}
+#at-panel .at-info svg{width:72px;height:72px;flex:none}
+#at-panel .at-row{margin-top:18px}
+#at-panel .at-row .at-gold{max-width:100%;overflow-wrap:anywhere}
+#at-panel .at-figure{display:block;width:auto;max-width:100%;max-height:29vh;object-fit:contain;margin:10px auto}
+#at-panel .at-answers{display:grid;gap:10px}
+#at-panel .at-answers button{background:white;justify-content:flex-start;font-size:17px;padding:12px 15px;text-align:left;overflow-wrap:anywhere;white-space:pre-line}
+#at-panel .at-answers b{border:1px solid var(--line);width:29px;height:29px;flex:none;text-align:center;line-height:27px;border-radius:8px;font-size:14px}
+#at-panel .at-answers .at-right{background:#d6f3db;border-color:#279a65;color:#18593c;opacity:1}
+#at-panel .at-answers .at-wrong{background:#ffe2d3;border-color:#b74f25;color:#86270c;opacity:1}
+#at-panel .at-explain{display:block;margin:15px 0 12px}
+#at-panel .at-explain p{margin:4px 0 0;white-space:pre-line}
+#at-feedback{margin-top:14px;color:var(--sea);font-size:16px}
+#at-panel .at-alert{color:#942d17;background:#ffebc8;padding:8px 13px;border-radius:12px}
+@media(max-width:995px){
+ #at-hud.at-touch #at-target{width:calc(100vw - 473px)}
+ #at-hud .at-actions{gap:5px}#at-hud .at-actions button{padding:7px 10px;font-size:14px;min-height:44px}
+ .tb-enabled.tb-chinese #actions #at-launch{white-space:nowrap;min-width:49px;padding:0}
+ .tb-enabled.tb-chinese #hud-top{max-width:calc(50vw - 186px)}
+}
+@media(max-width:750px){
+ #at-panel .at-layout{grid-template-columns:1fr;gap:12px}#at-panel .at-chart{max-height:205px}
+ #at-panel .at-filter input{flex-basis:100%}#at-panel #at-units{max-height:none}
+ #at-panel header{padding:10px;gap:9px}#at-panel main{padding:12px 13px 19px}
+ #at-panel .at-info{gap:10px;padding:12px}#at-panel .at-info svg{width:49px;height:49px}
+ #at-panel .at-info b{font-size:16px}#at-panel .at-answers button{padding:8px 9px;font-size:16px}
+ #at-panel header .at-back{padding:6px 10px}#at-panel .at-bookline{font-size:13px}
+ #at-panel .at-filter label{font-size:13px}#at-panel .at-filter select{padding:5px 6px}
+ #at-choice{padding:7px;gap:5px;margin:7px auto}#at-choice .at-amount{font-size:12px}
+ #at-choice svg{width:32px;height:32px}#at-choice select{min-height:39px;font-size:15px}
+ #at-hud{--l:10px;--r:10px;--top:max(9px,env(safe-area-inset-top))}
+ #at-hud .at-nav{gap:5px;max-width:45%}#at-hud .at-nav button{font-size:13px;padding:6px 9px;min-height:42px}
+ #at-hud #at-progress{padding:8px;max-width:54vw}#at-hud #at-progress svg,#at-hud .at-nav svg{display:none}
+ #at-hud .at-status{gap:5px}#at-progress small{font-size:11px}#at-progress strong{font-size:16px}
+ #at-mini{top:calc(var(--top) + 99px)}#at-hud #at-mini svg{width:100px;max-height:89px}
+ #at-hud .at-pin{max-width:126px;font-size:12px}#at-hud.at-touch #at-target{width:95vw;bottom:calc(198px + env(safe-area-inset-bottom,0px))}
+ #at-hud.at-touch .at-actions button{max-width:54vw}#at-hud .at-actions{gap:6px}
+ .tb-english #at-launch{padding:6px;min-height:37px;font-size:12px}
+}
+@media(max-width:750px),(max-height:570px){
+ #at-hud .at-island{font-size:11px;min-height:35px;padding:3px 5px;max-width:15vw;line-height:1.15;gap:2px}
+ #at-hud .at-island small{font-size:10px}
+ #at-hud .at-nav button{min-height:40px;min-width:0;flex:1;padding:6px 5px;font-size:12px;white-space:nowrap}
+ #at-hud .at-nav{display:grid;grid-template-columns:1fr 1fr;width:46%;column-gap:5px;row-gap:6px}
+ #at-hud.at-touch .at-actions button span{max-width:37vw}
+}
+@media(max-height:570px){
+ #at-hud #at-mini{display:none}#at-hud.at-touch #at-target{width:calc(100vw - 399px);bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+ #at-hud.at-touch .at-actions button{max-width:100%}#at-hud .at-actions button{min-height:38px}
+ #at-hud #at-progress svg{display:none}#at-hud #at-progress{padding:5px 11px}
+ #at-hud .at-pin:not(.at-selected){display:none}#at-panel header{padding-block:6px}
+}
+`;
+
+  // chapters.js
+  function chapterType(label) {
+    if (label.startsWith("旧版课时")) return "旧版";
+    if (label.startsWith("预备单元")) return "预备";
+    if (label.startsWith("复习")) return "复习";
+    if (label.startsWith("综合与实践")) return "实践";
+    if (label.startsWith("数学建模")) return "建模";
+    if (label.startsWith("数学探究")) return "探究";
+    return "正课";
+  }
+  function organize(topics, questions2) {
+    const byId = /* @__PURE__ */ new Map(), volumes = /* @__PURE__ */ new Map(), units = /* @__PURE__ */ new Map();
+    for (const [id, t] of Object.entries(topics)) {
+      const key = t.grade + "·" + t.volume;
+      if (!volumes.has(key)) volumes.set(key, { key, grade: t.grade, volume: t.volume, name: t.grade + (t.grade === "高中" ? " · " : "") + t.volume, chapters: [] });
+      const book = volumes.get(key), code = key + "·" + t.chapter;
+      if (!units.has(code)) {
+        const ch2 = { book, name: t.chapter, key: code, type: chapterType(t.chapter), stations: [] };
+        book.chapters.push(ch2);
+        units.set(code, ch2);
+      }
+      const ch = units.get(code), station2 = { id, ...t, ch, questions: [], number: ch.stations.length + 1 };
+      ch.stations.push(station2);
+      byId.set(id, station2);
+    }
+    for (const q of questions2) if (q.topicId) {
+      const station2 = byId.get(q.topicId);
+      if (!station2) throw Error("Unknown textbook topic " + q.topicId);
+      station2.questions.push(q);
+    }
+    const books = [...volumes.values()], chapters = [];
+    for (const [i, book] of books.entries()) {
+      book.index = i;
+      const order = (ch) => {
+        const n = ch.name.match(/^第(\d+)单元/);
+        if (n) return +n[1];
+        if (ch.type === "预备") return -100 + Number(ch.name.match(/\d+/)?.[0] || 0);
+        if (ch.type === "正课") return 0;
+        return ch.type === "旧版" ? 200 : 100;
+      };
+      book.chapters.sort((a, b) => order(a) - order(b));
+      for (const [idx, ch] of book.chapters.entries()) {
+        ch.index = idx;
+        ch.order = chapters.length;
+        chapters.push(ch);
+        ch.caption = ch.name.match(/^第.{1,6}?(?:单元|章)$/) ? ch.stations.slice(0, 2).map((t) => t.name).join(" · ") : ch.name.replace(/^(第\S+?(?:章|单元)|综合与实践|数学探究|数学建模|旧版课时|复习|预备单元\d+)\s+/, "");
+        ch.badge = ch.name.match(/^(第\S+?(?:单元|章)|预备单元\d+)/)?.[0] || ch.type;
+        if (ch.type !== "正课" && ch.type !== "预备") ch.badge += book.chapters.slice(0, idx + 1).filter((c) => c.type === ch.type).length;
+        for (const st of ch.stations) if (!st.questions.length) throw Error("No exercise for " + st.id);
+      }
+      book.stations = book.chapters.flatMap((c) => c.stations);
+      book.legacy = book.chapters.filter((ch) => ch.type === "旧版").length;
+      book.extra = book.chapters.filter((ch) => ch.type !== "正课").length;
+      layout(book);
+    }
+    return { books, chapters, byId };
+  }
+  function link(a, b) {
+    const len = Math.hypot(b.x - a.x, b.z - a.z), dx = (b.x - a.x) / len, dz = (b.z - a.z) / len;
+    return { a, b, dx, dz, length: len - a.radius - b.radius + 3, x: a.x + dx * (a.radius - 1.5), z: a.z + dz * (a.radius - 1.5) };
+  }
+  function layout(book) {
+    const n = book.chapters.length, cols = Math.ceil(Math.sqrt(n * 1.38));
+    book.bridges = [];
+    book.columns = cols;
+    book.rows = Math.ceil(n / cols);
+    for (const [k, c] of book.chapters.entries()) {
+      const row = Math.floor(k / cols), col = row % 2 ? cols - 1 - k % cols : k % cols;
+      const seed = (book.index + 1) * 13 + k * 3.25;
+      c.radius = 22 + Math.min(13, c.stations.length * 0.74);
+      c.x = col * 85 + Math.sin(seed) * 4;
+      c.z = -row * 85 + Math.cos(2 * seed) * 5;
+      c.variant = (book.index * 3 + k) % 6;
+      if (k) book.bridges.push(link(book.chapters[k - 1], c));
+      c.props = [];
+      for (const [i, st] of c.stations.entries()) {
+        const a = 2 * Math.PI * i / c.stations.length, d = c.radius * (0.61 + 0.054 * Math.sin(i * 3.4));
+        st.x = c.x + d * Math.sin(a);
+        st.z = c.z - d * Math.cos(a);
+        st.angle = a;
+      }
+      c.neighbours = [book.chapters[k - 1], book.chapters[k + 1]].filter(Boolean);
+    }
+    for (const c of book.chapters) {
+      for (let i = 0; i < 26; i++) {
+        const a = (i + c.order * 0.37) * 2.4, r = c.radius * (0.76 + 0.098 * Math.sin(i * 17) ** 2);
+        const x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
+        if (c.neighbours.some((b) => Math.abs((x - c.x) * (b.z - c.z) - (z - c.z) * (b.x - c.x)) / Math.hypot(b.x - c.x, b.z - c.z) < 4.9)) continue;
+        if (c.stations.some((s) => Math.hypot(s.x - x, s.z - z) < 4.2 || Math.hypot(s.x + 4.3 * Math.sin(s.angle) - x, s.z - 4.3 * Math.cos(s.angle) - z) < 3.8) || c.props.some((p) => Math.hypot(p.x - x, p.z - z) < 3.2)) continue;
+        c.props.push({ x, z, size: 0.77 + 0.45 * Math.abs(Math.sin(a * 6)), kind: i % 5 });
+      }
+    }
+  }
+  function islandAt(book, x, z, margin = 0) {
+    return book.chapters.find((c) => (x - c.x) ** 2 + (z - c.z) ** 2 <= (c.radius + margin) ** 2);
+  }
+  function passable(book, x, z) {
+    const c = islandAt(book, x, z, -0.32);
+    if (c) return (x - c.x) ** 2 + (z - c.z) ** 2 > 2.56 ** 2 && !c.stations.some((s) => (s.x - x) ** 2 + (s.z - z) ** 2 < 1.22 ** 2) && !c.props.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < (0.56 * p.size + 0.33) ** 2);
+    return book.bridges.some((b) => {
+      const u = (x - b.x) * b.dx + (z - b.z) * b.dz, v = (x - b.x) * b.dz - (z - b.z) * b.dx;
+      return u >= 0 && u <= b.length && Math.abs(v) < 2.18;
+    });
+  }
+  function journey(data, syllabus2) {
+    const p = data.atlas ?? (data.atlas = { solved: {}, flags: {} });
+    p.solved ?? (p.solved = {});
+    p.flags ?? (p.flags = {});
+    const count = (st) => st.questions.reduce((n, q) => n + Number(p.solved[q.id] === 1), 0);
+    const done = (st) => count(st) === st.questions.length;
+    const lit = (ch) => ch.stations.filter(done).length;
+    const passed = (ch) => ch.stations.every(done);
+    const progress = (book) => book.chapters.filter(passed).length;
+    const first = (ch) => ch.stations.find((s) => !done(s)) || ch.stations[0];
+    function answer(q) {
+      const st = syllabus2.byId.get(q.topicId);
+      if (!st || !st.questions.includes(q) || p.solved[q.id]) return null;
+      p.solved[q.id] = 1;
+      const flag = passed(st.ch) && !p.flags[st.ch.key];
+      if (flag) p.flags[st.ch.key] = 1;
+      return { st, flag };
+    }
+    return { p, count, lit, done, passed, first, progress, answer };
+  }
 
   // sculpt.js
   var sculpt_exports = {};
@@ -1200,14 +1534,14 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     const m = new T.Mesh(cached(forms, "contact" + radius, () => new T.PlaneGeometry(radius * 2, radius * 2).rotateX(-Math.PI / 2)), new T.MeshBasicMaterial({ color: 2830660, map, opacity, transparent: true, depthWrite: false }));
     return m;
   }
-  function turf(geo, radius, style) {
-    const tex = cached(forms, `meadow-${style}`, () => {
+  function turf(geo, radius, style2) {
+    const tex = cached(forms, `meadow-${style2}`, () => {
       const c = document.createElement("canvas");
       c.width = c.height = 1024;
       const g = c.getContext("2d");
       let seed = 17;
       const random = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296;
-      g.fillStyle = style === "sand" ? "#fdf8ee" : "#f2f9ed";
+      g.fillStyle = style2 === "sand" ? "#fdf8ee" : "#f2f9ed";
       g.fillRect(0, 0, 1024, 1024);
       for (let i = 0; i < 180; i++) {
         const x = random() * 1024, y = random() * 1024, r = 25 + random() * 100;
@@ -1219,7 +1553,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
       }
       for (let i = 0; i < 950; i++) {
         const x = random() * 1024, y = random() * 1024, s = 0.4 + random() * 0.9;
-        g.fillStyle = i % 3 === 0 ? "rgba(255,255,225,.75)" : style === "sand" ? "rgba(169,123,83,.25)" : "rgba(48,125,99,.21)";
+        g.fillStyle = i % 3 === 0 ? "rgba(255,255,225,.75)" : style2 === "sand" ? "rgba(169,123,83,.25)" : "rgba(48,125,99,.21)";
         for (let j = 0; j < 3; j++) {
           g.beginPath();
           g.ellipse(x + j * 4 * s, y + random() * 5, 2.7 * s, 1.25 * s, j - 0.9, 0, Math.PI * 2);
@@ -1228,7 +1562,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
       }
       const map = new T.CanvasTexture(c);
       map.anisotropy = 4;
-      if (style === "valley") {
+      if (style2 === "valley") {
         map.wrapS = map.wrapT = T.RepeatWrapping;
         map.repeat.set(7, 7);
       }
@@ -1243,8 +1577,8 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
   var gold = 16758067;
   var ink = 2241866;
   var leather = 10571824;
-  function face(skin, hair, style = "short", four = false) {
-    return sculpt(`face-${skin}-${hair}-${style}-${four}`, ({ orb, rod, add }) => {
+  function face(skin, hair, style2 = "short", four = false) {
+    return sculpt(`face-${skin}-${hair}-${style2}-${four}`, ({ orb, rod, add }) => {
       add(ball(20, 14), skin, 0, 0, 0, 0.485, 0.45, 0.452);
       for (const i of [-1, 1]) {
         orb(skin, i * 0.462, -0.03, 0, 0.088, 0.113, 0.084);
@@ -1255,26 +1589,28 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
           orb(16775922, i * 0.162 - 9e-3, y + 0.024, z + 0.032, 0.015);
         }
         orb(15896961, i * 0.28, -0.085, 0.354, 0.075, 0.035, 0.022, 0, 0, i * 0.54);
-        if (style !== "monk") orb(hair, i * 0.179, 0.133, 0.393, 0.065, 0.019, 0.019, -i * 0.11);
+        if (style2 !== "monk") orb(hair, i * 0.179, 0.133, 0.393, 0.065, 0.019, 0.019, -i * 0.11);
       }
       rod(8404025, [-0.062, -0.11, 0.444], [0, -0.139, 0.437], 0.012);
       rod(8404025, [0, -0.139, 0.437], [0.062, -0.11, 0.444], 0.012);
-      if (style === "monk" || style === "bald") return;
+      if (style2 === "monk" || style2 === "bald") return;
       orb(hair, 0, 0.028, -0.145, 0.515, 0.478, 0.404);
       orb(hair, 0, 0.264, 0.018, 0.506, 0.275, 0.456);
       orb(hair, -0.155, 0.302, 0.312, 0.302, 0.128, 0.137, 0.27);
       orb(hair, 0.26, 0.276, 0.288, 0.202, 0.116, 0.12, -0.48);
       for (const i of [-1, 1]) orb(hair, i * 0.422, 0.113, 0.145, 0.074, 0.183, 0.117, i * 0.12);
-      if (style === "long") orb(hair, 0, -0.279, -0.28, 0.452, 0.47, 0.24);
-      if (style === "pig") for (const i of [-1, 1]) orb(hair, i * 0.51, -0.154, -0.2, 0.162, 0.235, 0.165, i * 0.28);
-      if (style === "bun") orb(hair, 0, 0.442, -0.19, 0.198);
+      if (style2 === "long") orb(hair, 0, -0.279, -0.28, 0.452, 0.47, 0.24);
+      if (style2 === "pig") for (const i of [-1, 1]) orb(hair, i * 0.51, -0.154, -0.2, 0.162, 0.235, 0.165, i * 0.28);
+      if (style2 === "bun") orb(hair, 0, 0.442, -0.19, 0.198);
     });
   }
-  function trailHat(sea) {
-    return sculpt("hat" + sea, ({ lathe, ring, orb, rod }) => {
-      const col = sea ? 2377838 : 15646843, band = sea ? 16299847 : 7881779;
+  function trailHat(sea, team = 0) {
+    return sculpt(`hat-${sea}-${team}`, ({ lathe, ring, orb, rod }) => {
+      const col = sea ? [2377838, 2260714, 16741924][team] : 15646843;
+      const band = sea ? [16299847, 1392520, 12074258][team] : 7881779;
       lathe(col, [[0, 0.245], [0.54, 0.235], [0.68, 0.248], [0.708, 0.275], [0.7, 0.305], [0.52, 0.323], [0.476, 0.345], [0.436, 0.59], [0.39, 0.649], [0.29, 0.672], [0, 0.664]], 0, 0, 0, 24);
-      ring(sea ? 1256520 : 11169852, 0, 0.278, 0, 0.69, 0.021, false, 28);
+      ring(sea ? [1256520, 737418, 9580818][team] : 11169852, 0, 0.278, 0, 0.69, 0.021, false, 28);
+      if (team) ring(ivory, 0, 0.649, 0, 0.37, 0.017, false, 28);
       lathe(band, [[0.486, 0.345], [0.476, 0.456]], 0, 0, 0, 24);
       ring(ivory, 0, 0.463, 0, 0.469, 0.014);
       orb(gold, 0, 0.44, 0.485, 0.108, 0.107, 0.032);
@@ -1611,282 +1947,138 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     });
   }
 
-  // home.js
-  function preview(host2, lot, angle, canvas, site3) {
-    const T4 = window.THREE, renderer = host2.renderer();
-    const scene = new T4.Scene(), camera = new T4.OrthographicCamera(-8, 8, 5.79, -5.79, 0.1, 90);
-    scene.background = new T4.Color(8575460);
-    camera.position.set(Math.sin(angle) * 14, 12, Math.cos(angle) * 14);
-    camera.lookAt(0, 0, 0);
-    const modern = !!T4.SRGBColorSpace;
-    const sun = new T4.DirectionalLight(16773590, modern ? 1.69 : 0.57);
-    sun.position.set(5, 12, 7);
-    scene.add(sun, new T4.HemisphereLight(16054783, 11771040, modern ? 1.72 : 0.61));
-    const materials2 = /* @__PURE__ */ new Map();
-    const shapes = { box: new T4.BoxGeometry(), ball: new T4.SphereGeometry(0.5, 12, 10), cylinder: new T4.CylinderGeometry(0.5, 0.5, 1, 12), roof: new T4.ConeGeometry(0.72, 1, 4), spire: new T4.ConeGeometry(0.5, 1, 8) };
-    const cream2 = 16772031, wood2 = 9592892, blue2 = 2255244, teal = 1472873, red3 = 14902596, gold4 = 16762190, leaf = 4426582;
-    function put(type, col, x, y, z, w, h, d, parent = scene) {
-      if (!materials2.has(col)) materials2.set(col, new T4.MeshLambertMaterial({ color: col }));
-      const mesh = new T4.Mesh(shapes[type], materials2.get(col));
-      mesh.position.set(x, y, z);
-      mesh.scale.set(w, h, d);
-      parent.add(mesh);
-      return mesh;
-    }
-    const terrace = (color, w, h, d, r, y, z) => {
-      const m = put("box", color, 0, y, z, 1, 1, 1);
-      m.geometry = rounded(w, h, d, r);
-    };
-    put("ball", 11266780, 0, -0.654, 0, 14.51, 0.3, 12.1);
-    terrace(5422781, 11.72, 0.6, 9.52, 0.281, -0.754, 0);
-    terrace(16108420, 11.12, 0.65, 8.91, 0.31, -0.396, 0);
-    terrace(8963940, 10.34, 0.38, 6.29, 0.179, -0.18, -0.86);
-    for (let i = 0; i < 38; i++) {
-      const s = i % 2 ? 1 : -1, along = Math.sin(i * 2.38), shallow = i % 3 === 0;
-      const x = shallow ? along * 5.16 : s * (5.38 + 0.04 * Math.sin(i)), z = shallow ? s * 4.27 : along * 4.08;
-      put("ball", shallow ? 15249001 : 16112799, x, -0.084, z, 0.238, 0.176, 0.255);
-      if (i % 4 === 0) put("ball", 7645786, x * 0.92, 0.048, z * 0.92 - 0.236, 0.272, 0.248, 0.252);
-    }
-    for (let i = 0; i < 24; i++) {
-      const a = i * Math.PI / 12;
-      put("box", i % 3 ? 14286838 : 5816015, Math.cos(a) * 7.6, -0.26, Math.sin(a) * 6, 0.48, 0.035, 0.08).rotation.y = 0.3;
-    }
-    for (let n = 0; n < 20; n++) {
-      const x = (n % 5 - 2) * 2, z = (Math.floor(n / 5) - 1.5) * 2;
-      const g = new T4.Group();
-      g.position.set(x, n >= 15 ? -0.055 : 0, z);
-      scene.add(g);
-      const box = (col, x2, y, z2, w, h, d) => put("box", col, x2, y, z2, w, h, d, g);
-      const orb = (col, x2, y, z2, size) => put("ball", col, x2, y, z2, size, size, size, g);
-      const stick = (col, x2, y, z2, w, h) => put("cylinder", col, x2, y, z2, w, h, w, g);
-      const roof = (col, y, w, h) => {
-        if (site3 === "chinese") {
-          const roof2 = eaves(w * 3, w * 3, h * 3, col);
-          roof2.scale.setScalar(1 / 3);
-          roof2.position.y = y - h / 2;
-          g.add(roof2);
-        } else put("roof", col, 0, y, 0, w, h, w, g).rotation.y = Math.PI / 4;
-      };
-      const kind = lot[n];
-      if (!kind) {
-        if (n >= 15) {
-          orb(16769696, 0.31, 0, 0.23, 0.181);
-          orb(16772049, 0.14, 0.016, 0.148, 0.113);
-        } else if (n % 3 === 0) {
-          const flower = wildflowers(n % 2 ? 16756051 : 16772591);
-          flower.position.set(0.38, 0.288, 0.42);
-          g.add(flower);
-        } else for (let j = 0; j < 3; j++) put("ball", j % 2 ? 11458406 : 6465620, 0.49 - j * 0.074, 0.081, 0.47, 0.076, 0.242, 0.098, g).rotation.z = (j - 1) * 0.64;
-        continue;
-      }
-      put("ball", n >= 15 ? 14265957 : 6330707, -0.143, 0.021, -0.137, 1.84, 0.055, 1.62, g);
-      switch (kind) {
-        case "house":
-        case "hut": {
-          if (kind === "hut") g.scale.setScalar(0.72);
-          box(cream2, 0, 0.6, 0, 1.44, 1.2, 1.32);
-          roof(kind === "hut" ? teal : site3 === "chinese" ? 2641761 : red3, 1.65, 1.77, 0.96);
-          box(wood2, 0, 0.43, 0.68, 0.4, 0.8, 0.1);
-          orb(gold4, 0.12, 0.42, 0.76, 0.07);
-          box(wood2, 0, 0.125, 0, 1.51, 0.17, 1.37);
-          box(cream2, 0, 0.091, 0.762, 0.62, 0.16, 0.31);
-          box(teal, 0, 0.936, 0.735, 0.63, 0.107, 0.295);
-          for (const s of [-1, 1]) {
-            box(blue2, s * 0.475, 0.65, 0.675, 0.26, 0.36, 0.06);
-            box(blue2, s * 0.73, 0.61, 0, 0.05, 0.43, 0.5);
-            box(cream2, s * 0.475, 0.65, 0.712, 0.034, 0.358, 0.021);
-            box(wood2, s * 0.475, 0.452, 0.704, 0.349, 0.048, 0.126);
-            box(cream2, s * 0.759, 0.61, 0, 0.025, 0.43, 0.046);
-            box(cream2, s * 0.76, 0.61, 0, 0.025, 0.049, 0.49);
-            box(site3 === "chinese" ? red3 : wood2, s * 0.694, 0.621, 0.65, 0.081, 1.149, 0.075);
-          }
-          if (kind === "hut") orb(gold4, 0, 1.35, 0.72, 0.19);
-          else box(wood2, 0.42, 1.78, -0.37, 0.28, 0.65, 0.28);
-          break;
+  // companions.js
+  var T3 = globalThis.THREE;
+  var cream = 16774356;
+  var ink2 = 2108484;
+  var gold2 = 16759608;
+  var red = 15159353;
+  var jade2 = 2599816;
+  function companion(type, hat) {
+    const group2 = new T3.Group(), wings = [];
+    const owl = type === "owl", bird = owl || type === "parrot" || type === "crane";
+    const coat = { panda: ink2, crane: cream, qilin: jade2, owl: 9851693, parrot: 14960179, fox: 15300913, dolphin: 3779810, star: gold2, sprite: 4573409 }[type];
+    const body2 = sculpt("friend-" + type, ({ add, orb, rod, box }) => {
+      if (type === "star") {
+        const outline = new T3.Shape();
+        for (let j = 0; j < 10; j++) {
+          const a = j * Math.PI / 5, r = j % 2 ? 0.29 : 0.55;
+          const x = Math.sin(a) * r, y = Math.cos(a) * r;
+          if (!j) outline.moveTo(x, y);
+          else outline.lineTo(x, y);
         }
-        case "tree":
-          stick(wood2, 0, 0.65, 0, 0.25, 1.3);
-          orb(leaf, 0, 1.35, 0, 1.43);
-          orb(8833351, 0.2, 1.82, 0.16, 0.99);
-          for (let j = 0; j < 7; j++) orb(red3, 0.64 * Math.sin(j * 2.4), 1.2 + j * 0.08, 0.64 * Math.cos(j * 2.4), 0.23);
-          break;
-        case "garden":
-          box(wood2, 0, 0.14, 0, 1.57, 0.22, 1.35);
-          for (let j = 0; j < 6; j++) {
-            const a = (j % 3 - 1) * 0.47, b = Math.floor(j / 3) * 0.6 - 0.3, h = 0.6 + 0.14 * (j % 2);
-            stick(teal, a, h / 2, b, 0.055, h);
-            const bloom2 = wildflowers([red3, 16748175, cream2][j % 3]);
-            bloom2.position.set(a, h, b);
-            bloom2.scale.setScalar(1.3);
-            g.add(bloom2);
-          }
-          break;
-        case "chair":
-          for (const i of [-1, 1]) {
-            box(wood2, i * 0.6, 0.29, 0, 0.12, 0.56, 0.64);
-            box(wood2, i * 0.6, 0.56, -0.3, 0.1, 0.9, 0.1);
-          }
-          box(12088130, 0, 0.55, 0, 1.65, 0.14, 0.7);
-          box(14916442, 0, 0.95, -0.3, 1.65, 0.3, 0.13);
-          break;
-        case "pond":
-          put("ball", blue2, 0, 0.08, 0, 1.72, 0.22, 1.45, g);
-          put("ball", 4441295, 0.05, 0.15, 0, 1.5, 0.14, 1.2, g);
-          for (let j = 0; j < 8; j++) orb(9346195, 0.81 * Math.sin(j * 0.785), 0.13, 0.65 * Math.cos(j * 0.785), 0.27);
-          orb(16748926, 0.3, 0.22, 0.1, 0.22);
-          break;
-        case "dock":
-          for (let j = 0; j < 6; j++) box(j % 2 ? wood2 : 13469264, 0, 0.17, j * 0.37 - 0.85, 1.36, 0.16, 0.33);
-          for (const i of [-1, 1]) for (const j of [-1, 1]) stick(wood2, i * 0.62, 0.26, j * 0.91, 0.18, 1.12);
-          break;
-        case "lamp":
-          stick(wood2, 0, 0.9, 0, 0.11, 1.8);
-          orb(16751684, 0, 1.6, 0, 0.8);
-          stick(gold4, 0, 1.6, 0, 0.81, 0.1);
-          roof(red3, 2.04, 0.85, 0.4);
-          break;
-        case "cup":
-          box(wood2, 0, 0.18, 0, 1, 0.36, 0.85);
-          stick(gold4, 0, 0.59, 0, 0.19, 0.52);
-          orb(gold4, 0, 1, 0, 0.94);
-          for (const i of [-1, 1]) orb(gold4, i * 0.48, 1.13, 0, 0.35);
-          break;
-        case "beacon":
-          if (site3 === "chinese") {
-            for (let j = 0; j < 3; j++) {
-              const w = 1.5 - j * 0.26;
-              box(red3, 0, 0.5 + j * 0.8, 0, w, 0.9, w);
-              box(cream2, 0, 0.53 + j * 0.8, w / 2, 0.45, 0.43, 0.04);
-              roof(teal, 1 + j * 0.8, w + 0.44, 0.7);
-            }
-            orb(gold4, 0, 3, 0, 0.35);
-          } else if (site3 === "english") {
-            box(cream2, 0, 0.5, 0, 1.8, 1, 1.4);
-            box(blue2, 0, 0.59, 0.72, 1.55, 0.45, 0.04);
-            stick(cream2, 0, 1.57, 0, 0.42, 1.15);
-            stick(blue2, 0, 2.02, 0, 1.28, 0.52);
-            stick(gold4, 0, 2.34, 0, 1.42, 0.14);
-            stick(red3, 0, 2.59, 0, 0.08, 0.55);
-            orb(red3, 0, 2.94, 0, 0.19);
-          } else {
-            for (let j = 0; j < 4; j++) stick(j % 2 ? red3 : cream2, 0, 0.28 + j * 0.55, 0, 1.24 - 0.13 * j, 0.56);
-            stick(blue2, 0, 2.24, 0, 1.22, 0.16);
-            stick(gold4, 0, 2.62, 0, 0.76, 0.62);
-            roof(red3, 3.12, 1.01, 0.48);
-          }
-          break;
+        outline.closePath();
+        const shape = new T3.ExtrudeGeometry(outline, { depth: 0.13, bevelEnabled: true, bevelSize: 0.054, bevelThickness: 0.08, bevelSegments: 3, steps: 1 });
+        add(shape.translate(0, 0, -0.065), gold2);
+        shape.dispose();
+        for (const i of [-1, 1]) {
+          orb(ink2, i * 0.12, 0.036, 0.163, 0.032, 0.055, 0.034);
+          orb(red, i * 0.19, -0.045, 0.16, 0.037, 0.02, 0.018);
+        }
+        orb(ink2, 0, -0.066, 0.161, 0.054, 0.022, 0.018);
+        return;
       }
+      if (type === "dolphin") {
+        orb(coat, 0, 0.02, 0, 0.37, 0.345, 0.546, 0, -0.15);
+        orb(cream, 0, -0.093, 0.133, 0.323, 0.232, 0.413);
+        orb(coat, 0, 0.03, 0.487, 0.202, 0.116, 0.285);
+        orb(cream, 0, -0.022, 0.5, 0.18, 0.074, 0.276);
+        rod(coat, [0, 0.225, 0.04], [0, 0.524, -0.185], 0.134, 0.024);
+        rod(coat, [0, 0.028, -0.15], [0, -0.18, -0.655], 0.283, 0.08);
+        for (const i of [-1, 1]) {
+          orb(coat, i * 0.157, -0.166, -0.656, 0.241, 0.049, 0.13, 0, 0, i * 0.39);
+          orb(coat, i * 0.37, -0.13, -0.05, 0.212, 0.065, 0.123, -i * 0.65);
+          orb(ink2, i * 0.254, 0.099, 0.38, 0.044);
+          orb(cream, i * 0.262, 0.124, 0.405, 0.012);
+        }
+        return;
+      }
+      const head = type === "panda" ? cream : coat;
+      orb(coat, 0, -0.167, 0, 0.325, 0.313, 0.291);
+      orb(cream, 0, -0.19, 0.085, 0.291, 0.234, 0.225);
+      orb(head, 0, 0.124, 0, 0.42, 0.357, 0.369);
+      for (const i of [-1, 1]) {
+        if (type === "panda") {
+          orb(ink2, i * 0.304, 0.385, -0.043, 0.149, 0.152, 0.103);
+          orb(ink2, i * 0.142, 0.156, 0.319, 0.103, 0.124, 0.063, -i * 0.42);
+        } else if (type === "fox" || owl) {
+          rod(coat, [i * 0.238, 0.315, 0], [i * 0.387, 0.61, -0.06], 0.168, 0.023);
+          if (!owl) rod(16760716, [i * 0.277, 0.391, 0.09], [i * 0.364, 0.54, 0.031], 0.084, 0.014);
+          orb(cream, i * 0.197, owl ? 0.125 : 0.02, 0.275, owl ? 0.192 : 0.171, owl ? 0.198 : 0.122, 0.095, i * 0.22);
+        } else if (type === "qilin") {
+          rod(gold2, [i * 0.216, 0.306, -0.062], [i * 0.31, 0.63, -0.165], 0.081, 0.014);
+          rod(gold2, [i * 0.261, 0.48, -0.11], [i * 0.43, 0.556, -0.071], 0.048, 0.01);
+          orb(jade2, i * 0.377, 0.275, -0.019, 0.165, 0.076, 0.08, i * 0.52);
+          orb(cream, 0, 8e-3, 0.317, 0.238, 0.119, 0.122);
+        } else if (bird) {
+          orb(cream, i * 0.146, 0.144, 0.277, 0.166, 0.161, 0.096);
+        }
+        const eyeZ = bird || type === "panda" ? 0.382 : 0.355;
+        orb(ink2, i * 0.149, 0.153, eyeZ, owl ? 0.086 : 0.054, owl ? 0.103 : 0.07, 0.044);
+        orb(16777215, i * 0.149 - 0.013, 0.179, eyeZ + 0.037, 0.017);
+        if (type !== "panda") orb(16419957, i * 0.252, 0.062, 0.295, 0.056, 0.03, 0.04);
+        if (!bird && type !== "sprite") orb(coat, i * 0.295, -0.177, 0.093, 0.083, 0.161, 0.095, i * 0.43);
+        orb(bird ? gold2 : coat, i * 0.146, -0.426, 0.1, 0.106, 0.072, 0.119);
+      }
+      if (bird) {
+        rod(gold2, [0, 0.119, 0.353], [0, 0.013, type === "crane" ? 0.726 : 0.531], 0.094, 0.019);
+        if (type === "crane") orb(red, 0, 0.441, -0.028, 0.166, 0.088, 0.151);
+        if (type === "parrot") for (const i of [-1, 0, 1]) orb(i ? 2656151 : jade2, 0.1 * i, -0.29, -0.27, 0.077, 0.295, 0.081, i * 0.25, 0.44);
+      } else if (type === "sprite") {
+        box(ink2, 0, -0.19, 0.313, 0.272, 0.052, 0.04, 0.02);
+        for (const i of [-1, 1]) box(ink2, i * 0.067, -0.253, 0.303, 0.039, 0.153, 0.035, 0.014);
+        orb(cream, 0, 0.062, 0.373, 0.043, 0.023, 0.012);
+      } else orb(ink2, 0, 0.033, type === "qilin" ? 0.431 : 0.376, 0.063, 0.042, 0.039);
+      if (type === "fox") {
+        orb(coat, 0.275, -0.117, -0.3, 0.16, 0.35, 0.161, -0.6, -0.51);
+        orb(cream, 0.451, 0.122, -0.414, 0.118, 0.146, 0.125, -0.57);
+      }
+    });
+    group2.add(body2);
+    if (bird || type === "sprite") for (const i of [-1, 1]) {
+      const wing = sculpt("wing-" + type + i, ({ orb }) => {
+        const color = type === "parrot" ? jade2 : type === "sprite" ? cream : coat;
+        orb(color, 0.143 * i, 0, 0, 0.216, 0.103, 0.148, 0.22 * i);
+        orb(type === "crane" ? ink2 : type === "parrot" ? 2316697 : color, 0.284 * i, 0.025, -0.028, 0.158, 0.071, 0.116, 0.32 * i);
+      });
+      wing.position.set(i * 0.233, -0.109, -0.045);
+      wings.push(wing);
+      group2.add(wing);
     }
-    const target = new T4.WebGLRenderTarget(canvas.width, canvas.height);
-    const prev = renderer.getRenderTarget(), px = new Uint8Array(canvas.width * canvas.height * 4);
-    try {
-      renderer.setRenderTarget(target);
-      renderer.render(scene, camera);
-      renderer.readRenderTargetPixels(target, 0, 0, canvas.width, canvas.height, px);
-      const ctx = canvas.getContext("2d"), image = ctx.createImageData(canvas.width, canvas.height);
-      for (let y = 0; y < canvas.height; y++) {
-        const start2 = (canvas.height - 1 - y) * canvas.width * 4;
-        image.data.set(px.subarray(start2, start2 + canvas.width * 4), y * canvas.width * 4);
-      }
-      if (modern) {
-        const lut = Array.from({ length: 256 }, (_, i) => Math.round(255 * (i <= 0.8 ? i / 255 * 12.92 : 1.055 * (i / 255) ** (1 / 2.4) - 0.055)));
-        for (let j = 0; j < image.data.length; j++) if (j % 4 !== 3) image.data[j] = lut[image.data[j]];
-      }
-      ctx.putImageData(image, 0, 0);
-    } finally {
-      renderer.setRenderTarget(prev);
-      target.dispose();
-      for (const g of Object.values(shapes)) g.dispose();
-      for (const m of materials2.values()) m.dispose();
+    if (hat) {
+      const deco = sculpt("deco" + hat, ({ orb, rod, lathe }) => {
+        if (hat === 2) {
+          lathe(gold2, [[0.01, 0], [0.166, 0], [0.19, 0.132], [0.03, 0.141], [0, 0.14]], 0, 0, 0, 10);
+          for (let j = 0; j < 5; j++) {
+            const x = Math.sin(j * 1.257) * 0.136, z = Math.cos(j * 1.257) * 0.136;
+            rod(gold2, [x, 0.093, z], [x * 1.44, 0.259, z * 1.44], 0.085, 0.015);
+            orb(gold2, x * 1.44, 0.255, z * 1.44, 0.034);
+          }
+          orb(red, 0, 0.124, 0.183, 0.05);
+        } else if (hat === 1) {
+          for (let j = 0; j < 5; j++) {
+            const a = j * 1.257;
+            rod(gold2, [0, 0, 0], [0.162 * Math.sin(a), 0.162 * Math.cos(a), 0], 0.071, 0.01);
+          }
+          orb(cream, 0, 0, 0.043, 0.044);
+        } else {
+          for (let j = 0; j < 12; j++) {
+            const a = 1.45 + j * 0.34;
+            orb(gold2, 0.108 * Math.cos(a), 0.108 * Math.sin(a), 0, 0.018 + 0.038 * Math.sin(j * Math.PI / 11));
+          }
+          orb(cream, 0.048, 0.028, 0, 0.049);
+        }
+      });
+      deco.position.set(hat === 2 ? 0 : 0.246, hat === 2 ? type === "star" ? 0.536 : 0.43 : 0.34, hat === 2 ? 0.024 : 0.266);
+      group2.add(deco);
     }
+    group2.userData = { wings, type, hat };
+    return group2;
   }
-
-  // art.js
-  var ink2 = "#173d52";
-  var gold2 = "#ffca54";
-  var paper2 = "#fff6dc";
-  var red = "#ef6849";
-  var green = "#68cc97";
-  var blue = "#6bbaef";
-  var wood = "#ba7247";
-  var path = (d, f = "none", s = ink2, w = 3) => `<path d="${d}" stroke="${s}" stroke-width="${w}" fill="${f}"/>`;
-  var dot = (x, y, r, f, s = ink2, w = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
-  var rect = (x, y, w, h, r, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${ink2}" stroke-width="3"/>`;
-  var group = (x, y, s, body2) => `<g transform="translate(${x} ${y}) scale(${s})">${body2}</g>`;
-  var star = (x, y, r, f = gold2) => group(x, y, r / 22, path("M0 -22L7 -8 22 -6 11 5 14 21 0 14 -14 21 -11 5 -22 -6 -7 -8Z", f));
-  var wave = path("M5 78q10 -9 22 0t22 0t22 0t22 0", "#50bdcc", ink2, 3);
-  var sail = path("M49 17V64M44 25L13 58H44ZM55 31L84 58H55Z", paper2) + path("M49 17L70 22 49 27Z", red) + path("M10 64H90L78 79H24Z", red) + wave;
-  var envelope = rect(11, 26, 78, 51, 7, paper2) + path("M14 30L50 57 86 30M14 72L39 49M86 72L61 49") + dot(50, 54, 9, red);
-  function building(roof, wall = paper2) {
-    return rect(20, 40, 60, 44, 2, wall) + path("M10 45L49 13 90 45Z", roof) + rect(43, 56, 15, 28, 2, wood) + rect(26, 54, 10, 11, 2, blue) + rect(64, 54, 10, 11, 2, blue);
-  }
-  var tower = path("M34 79L41 27H59L67 79Z", paper2) + path("M39 40H61L63 52H37Z", red) + rect(35, 16, 30, 14, 3, gold2) + path("M28 16L50 4 72 16Z", red) + rect(44, 64, 12, 16, 3, ink2) + wave;
-  function tree(x, y) {
-    return group(x, y, 0.86, rect(43, 50, 14, 35, 4, wood) + dot(33, 44, 18, green) + dot(67, 44, 18, green) + dot(50, 27, 22, "#a7db75") + dot(42, 27, 5, red) + dot(65, 46, 5, red));
-  }
-  function bloom(x, y, r) {
-    return group(x, y, r / 16, path("M0 3V37L15 23L0 28 -13 22") + dot(-9, 0, 7, paper2) + dot(9, 0, 7, paper2) + dot(0, -9, 7, paper2) + dot(0, 9, 7, paper2) + dot(0, 0, 6, gold2));
-  }
-  function pet(type) {
-    const eyes = dot(38, 52, 3, ink2, ink2, 1) + dot(62, 52, 3, ink2, ink2, 1);
-    const smile = path("M45 63Q50 68 55 63");
-    if (type === "fox") return path("M18 48L14 11 40 29Q50 25 60 29L86 11 82 48Q94 65 50 84Q6 65 18 48Z", "#f89745") + path("M19 55Q38 52 50 67Q62 52 81 55Q76 69 50 82Q24 69 19 55Z", paper2, paper2) + eyes + dot(50, 65, 4, ink2);
-    if (type === "panda") return dot(23, 26, 15, ink2) + dot(77, 26, 15, ink2) + dot(50, 51, 34, "#fff9e2") + dot(35, 49, 10, ink2) + dot(65, 49, 10, ink2) + dot(37, 46, 3, paper2, paper2) + dot(63, 46, 3, paper2, paper2) + smile;
-    if (type === "crane") return path("M68 69Q22 91 11 55Q33 65 48 61L44 30Q44 10 65 17L69 33 58 38Z", paper2) + dot(54, 18, 8, red) + dot(59, 29, 2, ink2) + path("M68 29L93 36 68 38Z", gold2) + path("M51 76L47 92M62 74L70 88M15 58L41 65 32 76Z", ink2);
-    if (type === "qilin") return path("M29 34L20 7 36 20 39 9 45 32M71 34L80 7 64 20 61 9 55 32", gold2) + dot(50, 53, 33, "#61caa2") + rect(30, 59, 40, 22, 11, paper2) + eyes + smile + star(50, 32, 10);
-    if (type === "dolphin") return path("M12 58Q2 22 55 26Q68 30 82 56L90 67 73 66Q65 87 38 78Q18 73 12 58Z", blue) + path("M21 65Q51 54 76 65Q56 90 25 70Z", paper2, paper2) + path("M37 25Q38 10 57 9L52 25M22 61L7 74Q20 80 35 68", blue) + dot(60, 46, 4, ink2) + path("M67 61Q74 65 79 61");
-    if (type === "parrot") return path("M28 64L18 91 47 77", blue) + dot(50, 48, 33, red) + dot(63, 45, 17, paper2) + dot(64, 44, 4, ink2) + path("M77 45Q98 48 84 65L72 60Z", gold2) + path("M40 48Q12 43 11 78Q43 82 40 48Z", green);
-    if (type === "owl") return path("M18 47L16 13 32 24Q50 17 68 24L84 13 82 49Q84 83 50 85Q16 82 18 47Z", wood) + dot(34, 45, 16, paper2) + dot(66, 45, 16, paper2) + dot(36, 44, 6, ink2) + dot(64, 44, 6, ink2) + path("M43 57L57 57 50 67Z", gold2) + path("M39 70L50 76 61 70", paper2);
-    if (type === "star") return star(50, 49, 40) + eyes + smile;
-    return dot(50, 50, 31, blue) + path("M24 42Q4 26 6 48L22 60M76 42Q96 26 94 48L78 60", paper2) + path("M32 40H68M40 40V61M60 40V61Q60 68 67 61", "none", ink2, 5) + star(64, 15, 11);
-  }
-  var marks = {
-    ship: sail,
-    mail: envelope,
-    beacon: tower,
-    light: tower,
-    wheel: dot(50, 52, 37, red) + path("M50 52V15A37 37 0 0 1 87 52ZM50 52V89A37 37 0 0 1 13 52Z", blue) + dot(50, 52, 8, gold2) + path("M39 5H61L50 24Z", gold2),
-    crate: rect(12, 28, 76, 58, 6, wood) + path("M12 29L26 15H90L88 29Z", "#f8cd86") + rect(43, 29, 14, 26, 2, gold2) + path("M23 66H44M23 75H39", "none", paper2, 4),
-    tree: tree(7, 10),
-    garden: bloom(27, 48, 14) + bloom(68, 47, 13) + bloom(48, 32, 20),
-    house: building(red),
-    hut: building("#26a599", "#f8d398") + dot(50, 31, 6, paper2),
-    dock: path("M20 37H78L90 77H10Z", wood) + path("M18 48H82M14 61H85M20 31V83M80 31V83") + wave,
-    chair: rect(14, 23, 72, 32, 6, wood) + rect(9, 55, 82, 12, 4, "#ffc378") + path("M22 67V82M76 67V82M17 40H83"),
-    pond: path("M8 56Q12 36 34 38T68 32Q97 34 89 58T51 77Q4 79 8 56Z", blue) + dot(60, 46, 12, green) + dot(35, 51, 9, green) + bloom(65, 33, 8),
-    bridge: rect(12, 18, 11, 62, 5, wood) + rect(77, 18, 11, 62, 5, wood) + path("M18 26Q50 56 82 26M18 63Q50 83 82 63") + Array.from({ length: 6 }, (_, i) => rect(8 + i * 14, 40 + Math.sin(i * Math.PI / 5) * 10, 14, 14, 3, "#ffa847")).join("") + wave,
-    fish: path("M65 46L91 29 85 53 92 73 65 62Z", "#e88c35") + path("M8 55Q35 9 74 53Q38 98 8 55Z", gold2) + dot(27, 50, 4, ink2) + path("M42 34Q32 54 42 72M53 52L66 48 60 59Z", red) + dot(17, 26, 6, blue) + dot(29, 13, 4, paper2),
-    blocks: rect(11, 49, 37, 36, 4, blue) + rect(50, 49, 37, 36, 4, red) + rect(31, 12, 37, 36, 4, gold2) + star(50, 30, 10, paper2),
-    scale: path("M49 13V77M22 82H78M10 31L90 20M21 30L7 60H35L21 30M78 22L64 52H92L78 22", paper2) + dot(49, 26, 7, gold2) + path("M6 60Q21 85 36 60ZM63 52Q78 77 93 52Z", red),
-    snow: path("M6 80L37 15 56 51 69 24 95 80Z", blue) + path("M24 42L37 15 51 42 36 35ZM58 47L69 24 81 47 69 40Z", paper2) + star(81, 13, 7),
-    cut: path("M13 14H84V85L13 14Z", gold2) + path("M8 29L64 85H8Z", green) + path("M12 19L77 86"),
-    ball: dot(50, 50, 37, "#f68941") + path("M21 28L80 72M26 78L73 22M15 50Q50 51 53 14M47 86Q45 50 86 52"),
-    chest: rect(11, 27, 78, 56, 9, wood) + rect(9, 39, 82, 13, 3, gold2) + rect(41, 42, 18, 22, 3, gold2) + dot(50, 52, 3, ink2) + star(68, 18, 11),
-    stamp: rect(20, 11, 60, 78, 7, "#ed7559") + rect(28, 20, 44, 60, 3, paper2) + path("M48 29V34M35 42V35H65V42M40 47H58L50 54V70H45M35 57H64", "none", "#a23523", 4),
-    tiles: rect(12, 20, 38, 62, 5, paper2) + rect(50, 20, 38, 62, 5, paper2) + path("M18 42H43M30 30V71M18 62L30 43 43 62M57 42H81M69 30V71M56 64L69 43 82 64", "none", "#126c62", 4),
-    stage: rect(10, 17, 80, 65, 5, paper2) + path("M11 19H43Q42 41 25 50Q32 59 35 81H11ZM89 19H57Q58 41 75 50Q68 59 65 81H89Z", red) + star(50, 53, 12),
-    hill: dot(68, 27, 17, red) + path("M6 81L46 15 81 81Z", green) + path("M34 81L72 36 95 81Z", "#248f86") + wave,
-    bow: path("M23 10Q91 50 23 90L44 50Z", paper2) + path("M23 10Q91 50 23 90", "none", wood, 7) + path("M17 50H91M75 39L91 50 75 61M18 41L31 50 18 59", "none", red, 5),
-    pagoda: rect(28, 27, 44, 58, 4, red) + path("M50 5L89 33H11ZM27 45L9 59H91L73 45Z", green) + rect(40, 64, 20, 21, 4, gold2),
-    brush: path("M25 60L71 9 86 22 35 71Z", wood) + path("M24 58Q9 59 10 91Q44 81 40 71Z", ink2) + path("M27 53L45 68", "none", gold2, 7) + path("M45 85H86", "none", red, 6),
-    lens: dot(39, 38, 29, "#b6e9e9", ink2, 6) + path("M61 61L85 85", "none", ink2, 14) + path("M61 61L85 85", "none", wood, 7) + star(40, 37, 14),
-    book: path("M50 29Q36 17 9 20V75Q33 70 50 83Q67 70 91 75V20Q64 17 50 29Z", paper2) + path("M50 29V83M19 37L37 41M19 49L37 53M61 41L79 37M61 53L79 49"),
-    cafe: path("M12 37H74Q77 85 42 85Q8 85 12 37Z", red) + path("M75 42Q104 49 71 68M33 27Q23 18 35 9M51 27Q40 19 51 9") + star(42, 57, 11, paper2),
-    run: path("M14 34L43 42Q50 60 82 54L94 74H27Q9 61 14 34Z", blue) + path("M22 65H90M10 21L33 28M4 36H8M45 49L34 57M57 54L46 62") + star(72, 26, 12),
-    cart: path("M6 17H20L36 71H81M25 33H93L81 62H35Z", gold2) + dot(42, 81, 7, ink2) + dot(78, 81, 7, ink2) + path("M47 38V58M65 38V58"),
-    paw: dot(20, 43, 10, wood) + dot(40, 25, 10, wood) + dot(63, 25, 10, wood) + dot(82, 45, 10, wood) + path("M23 74Q20 66 36 50Q48 36 60 48L78 67Q88 89 62 82Q48 76 37 82Q26 84 23 74Z", gold2),
-    plane: path("M35 47L9 27 20 19 55 33 77 13Q94 4 88 24L68 46 79 80 70 89 51 62 31 78 29 92 18 83 8 73 22 68Z", paper2) + path("M57 30L69 43M36 49L50 62", "none", blue, 6),
-    sprout: path("M50 77V44Q9 53 10 13Q46 9 50 44Q58 15 89 18Q85 53 50 48", green) + path("M10 84Q50 56 90 84Z", wood),
-    map: path("M9 29L35 17 63 28 90 17V74L63 85 35 74 9 85Z", paper2) + path("M35 17V74M63 28V85M18 61Q41 19 74 48") + path("M69 42L83 56M83 42L69 56", "none", red, 5),
-    bottle: path("M56 10L79 24 69 39 75 54 50 88 12 63 35 30 48 29Z", "#94e1dc") + path("M49 28L70 41M57 12L78 25", "none", wood, 5) + star(46, 58, 14),
-    cup: path("M18 27H8Q8 55 32 51M82 27H92Q92 55 68 51M50 59V82M29 84H71", "none", ink2, 5) + path("M19 15H81Q79 64 50 64Q21 64 19 15Z", gold2) + star(50, 37, 13, paper2),
-    lamp: rect(32, 13, 36, 71, 5, gold2) + dot(50, 48, 32, red) + path("M50 15Q13 49 50 81Q85 49 50 15M50 84V96", "none", gold2, 4),
-    gate: path("M10 85V36Q50 -11 90 36V85Z", green) + path("M28 85V45Q50 19 72 45V85Z", ink2) + star(50, 57, 16)
-  };
-  function illustration(name, hat = 0) {
-    if (name === "beacon") name = true ? "pagoda" : false ? "plane" : "light";
-    const topper = hat === 1 ? star(76, 21, 13) : hat === 2 ? path("M24 24L19 3 40 14 50 2 62 14 80 3 74 24Z", gold2) : hat === 3 ? path("M80 4A18 18 0 1 0 95 29Q70 33 80 4Z", gold2) + star(90, 13, 6, paper2) : "";
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${marks[name] || pet(name)}${topper}</svg>`;
+  function animateFriend(obj, yaw, t, trick, level2) {
+    const { type, wings } = obj.userData;
+    obj.rotation.set(-0.095 + Math.sin(t * 2) * 0.086, yaw + Math.sin(t * 1.7) * 0.21 + (type === "dolphin" ? 0.76 : 0), level2 >= 12 ? trick * Math.PI * 2 : Math.sin(trick * Math.PI * 4) * 0.29, "YXZ");
+    wings.forEach((wing, i) => wing.rotation.z = (i ? 1 : -1) * (0.12 + Math.sin(t * 7.5) * 0.47));
   }
 
   // islands.js
@@ -2028,138 +2220,1638 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     return tool === "erase" ? `已收起${materials[old].name}，材料全部退回。` : `${materials[tool].name}建好了！${old ? "原建筑材料已退回。" : ""}`;
   }
 
-  // companions.js
-  var T3 = globalThis.THREE;
-  var cream = 16774356;
-  var ink3 = 2108484;
-  var gold3 = 16759608;
-  var red2 = 15159353;
-  var jade2 = 2599816;
-  function companion(type, hat) {
-    const group2 = new T3.Group(), wings = [];
-    const owl = type === "owl", bird = owl || type === "parrot" || type === "crane";
-    const coat = { panda: ink3, crane: cream, qilin: jade2, owl: 9851693, parrot: 14960179, fox: 15300913, dolphin: 3779810, star: gold3, sprite: 4573409 }[type];
-    const body2 = sculpt("friend-" + type, ({ add, orb, rod, box }) => {
-      if (type === "star") {
-        const outline = new T3.Shape();
-        for (let j = 0; j < 10; j++) {
-          const a = j * Math.PI / 5, r = j % 2 ? 0.29 : 0.55;
-          const x = Math.sin(a) * r, y = Math.cos(a) * r;
-          if (!j) outline.moveTo(x, y);
-          else outline.lineTo(x, y);
+  // coast.js
+  var T4 = globalThis.THREE;
+  var tau2 = 2 * Math.PI;
+  var chinese = true;
+  var english = false;
+  var grass = [9554803, 7587475, 12701557, 9815191, 10997107, 7390885];
+  var wood = 11297850;
+  var cream2 = 16773066;
+  var blue = 2377061;
+  var red2 = 13649972;
+  var gold3 = 16760630;
+  var jade3 = 1080950;
+  var accents = [red2, jade3, 4286648, 11684986, 13592112, 3372424];
+  var clamp = (x, a, b) => Math.max(a, Math.min(x, b));
+  function beacon(variant) {
+    const color = accents[variant];
+    const g = new T4.Group();
+    g.add(sculpt("atlas-tower-" + variant, ({ box, lathe, rod, ring, orb }) => {
+      lathe(9141611, [[0, 0], [2.3, 0], [2.2, 0.25], [1.98, 0.46], [0, 0.46]], 0, 0, 0, 16);
+      if (chinese) {
+        for (let k = 0; k < 3; k++) {
+          const w = 3.4 - 0.5 * k, y = 0.44 + k * 2.04;
+          box(cream2, 0, y + 0.96, 0, w, 2, w);
+          for (const s of [-1, 1]) for (const t of [-1, 1]) {
+            rod(red2, [s * w / 2, y, t * w / 2], [s * w / 2, y + 2, t * w / 2], 0.14);
+            box(blue, s * w * 0.221, y + 1, t * w * 0.507, w * 0.227, 0.92, 0.12);
+            box(blue, t * w * 0.507, y + 1, s * w * 0.221, 0.12, 0.92, w * 0.227);
+          }
         }
-        outline.closePath();
-        const shape = new T3.ExtrudeGeometry(outline, { depth: 0.13, bevelEnabled: true, bevelSize: 0.054, bevelThickness: 0.08, bevelSegments: 3, steps: 1 });
-        add(shape.translate(0, 0, -0.065), gold3);
-        shape.dispose();
+      } else if (english) {
+        box(cream2, 0, 1.91, 0, 4.15, 3.14, 3.6);
+      } else {
+        for (let k = 0; k < 4; k++) lathe(k % 2 ? color : cream2, [[1.77 - k * 0.145, 0.46 + k * 1.51], [1.625 - k * 0.145, 0.46 + (k + 1) * 1.51]]);
+        lathe(blue, [[1.14, 6.48], [1.69, 6.6], [1.69, 6.95], [0, 6.95]]);
+        lathe(gold3, [[0.95, 6.95], [0.95, 8.45]]);
+        for (let i = 0; i < 8; i++) {
+          const x = Math.cos(i * tau2 / 8), z = Math.sin(i * tau2 / 8);
+          rod(blue, [x, 6.95, z], [x, 8.5, z], 0.074);
+          rod(blue, [x * 1.57, 6.95, z * 1.57], [x * 1.57, 7.53, z * 1.57], 0.047);
+        }
+        ring(blue, 0, 7.49, 0, 1.58, 0.047);
+        lathe(color, [[0, 8.48], [1.42, 8.48], [1.38, 8.6], [0, 9.72]]);
+        orb(gold3, 0, 9.73, 0, 0.177);
         for (const i of [-1, 1]) {
-          orb(ink3, i * 0.12, 0.036, 0.163, 0.032, 0.055, 0.034);
-          orb(red2, i * 0.19, -0.045, 0.16, 0.037, 0.02, 0.018);
+          box(wood, 0, 1.41, i * 1.68, 1.02, 1.98, 0.176, 0.081);
+          orb(blue, 0, 4.197, i * 1.397, 0.396, 0.398, 0.117);
         }
-        orb(ink3, 0, -0.066, 0.161, 0.054, 0.022, 0.018);
-        return;
       }
-      if (type === "dolphin") {
-        orb(coat, 0, 0.02, 0, 0.37, 0.345, 0.546, 0, -0.15);
-        orb(cream, 0, -0.093, 0.133, 0.323, 0.232, 0.413);
-        orb(coat, 0, 0.03, 0.487, 0.202, 0.116, 0.285);
-        orb(cream, 0, -0.022, 0.5, 0.18, 0.074, 0.276);
-        rod(coat, [0, 0.225, 0.04], [0, 0.524, -0.185], 0.134, 0.024);
-        rod(coat, [0, 0.028, -0.15], [0, -0.18, -0.655], 0.283, 0.08);
-        for (const i of [-1, 1]) {
-          orb(coat, i * 0.157, -0.166, -0.656, 0.241, 0.049, 0.13, 0, 0, i * 0.39);
-          orb(coat, i * 0.37, -0.13, -0.05, 0.212, 0.065, 0.123, -i * 0.65);
-          orb(ink3, i * 0.254, 0.099, 0.38, 0.044);
-          orb(cream, i * 0.262, 0.124, 0.405, 0.012);
+      const top = chinese ? 7.88 : english ? 5.76 : 9.72;
+      rod(wood, [0, top - 0.32, 0], [0, top + 2.04, 0], 0.057);
+      orb(gold3, 0, top + 2.06, 0, 0.126);
+    }));
+    const flag = sculpt("chapter-pennant", ({ box, rod, orb }) => {
+      box(gold3, 1, 0.525, 0, 2.044, 1.016, 0.084, 0.041);
+      for (const z of [-0.07, 0.07]) {
+        rod(blue, [0.56, 0.534, z], [0.87, 0.26, z], 0.073);
+        rod(blue, [0.87, 0.26, z], [1.47, 0.83, z], 0.073);
+      }
+      orb(gold3, 0, 1.24, 0, 0.14);
+    });
+    flag.name = "chapter-flag";
+    flag.position.y = (chinese ? 7.88 : english ? 5.76 : 9.72) + 0.751;
+    g.add(flag);
+    if (chinese) {
+      for (let k = 0; k < 3; k++) {
+        const w = 4.936 - k * 0.623, roof = eaves(w, w, k === 2 ? 1.55 : 1.1, variant % 2 ? 2517604 : 2574427);
+        roof.position.y = 2.344 + k * 2.04;
+        g.add(roof);
+      }
+    } else if (english) {
+      const house = cottage(4.15, 3.6, 3.14, color);
+      house.position.y = 0.34;
+      g.add(house);
+    }
+    return g;
+  }
+  function waypoint(type, domain) {
+    const c = [blue, jade3, gold3][type];
+    return sculpt("atlas-waypoint-" + type + "-" + domain, ({ box, orb, lathe, ring, rod }) => {
+      lathe(9987136, [[0, 0], [1.46, 0], [1.43, 0.107], [1.3, 0.18], [0, 0.18]], 0, 0, 0, 24);
+      lathe(c, [[1.316, 0.12], [1.316, 0.24], [1.23, 0.321], [0, 0.321]], 0, 0, 0, 24);
+      ring(cream2, 0, 0.313, 0, 1.17, 0.043, false, 26);
+      lathe(cream2, [[0.61, 0.32], [0.484, 0.979], [0.643, 1.09], [0, 1.09]]);
+      ring(c, 0, 0.887, 0, 0.536, 0.04);
+      if (domain === "图形与几何") {
+        orb(red2, -0.344, 1.39, 0, 0.299);
+        box(blue, 0.25, 1.39, 0, 0.538, 0.538, 0.538, 0.024);
+        lathe(gold3, [[0.313, 0], [0.012, 0.663]], 0.25, 1.66, 0, 10);
+      } else if (domain === "统计与概率") {
+        for (const [i, h] of [0.38, 0.757, 1.09].entries()) box([red2, gold3, jade3][i], (i - 1) * 0.441, 1.085 + h / 2, 0, 0.363, h, 0.51, 0.054);
+      } else if (domain === "综合与实践") {
+        ring(red2, 0, 1.68, 0, 0.56, 0.091, true);
+        for (let j = 0; j < 6; j++) {
+          const a = j * Math.PI / 3;
+          rod(cream2, [0, 1.68, 0], [Math.cos(a) * 0.54, 1.68 + Math.sin(a) * 0.54, 0], 0.039);
         }
-        return;
-      }
-      const head = type === "panda" ? cream : coat;
-      orb(coat, 0, -0.167, 0, 0.325, 0.313, 0.291);
-      orb(cream, 0, -0.19, 0.085, 0.291, 0.234, 0.225);
-      orb(head, 0, 0.124, 0, 0.42, 0.357, 0.369);
-      for (const i of [-1, 1]) {
-        if (type === "panda") {
-          orb(ink3, i * 0.304, 0.385, -0.043, 0.149, 0.152, 0.103);
-          orb(ink3, i * 0.142, 0.156, 0.319, 0.103, 0.124, 0.063, -i * 0.42);
-        } else if (type === "fox" || owl) {
-          rod(coat, [i * 0.238, 0.315, 0], [i * 0.387, 0.61, -0.06], 0.168, 0.023);
-          if (!owl) rod(16760716, [i * 0.277, 0.391, 0.09], [i * 0.364, 0.54, 0.031], 0.084, 0.014);
-          orb(cream, i * 0.197, owl ? 0.125 : 0.02, 0.275, owl ? 0.192 : 0.171, owl ? 0.198 : 0.122, 0.095, i * 0.22);
-        } else if (type === "qilin") {
-          rod(gold3, [i * 0.216, 0.306, -0.062], [i * 0.31, 0.63, -0.165], 0.081, 0.014);
-          rod(gold3, [i * 0.261, 0.48, -0.11], [i * 0.43, 0.556, -0.071], 0.048, 0.01);
-          orb(jade2, i * 0.377, 0.275, -0.019, 0.165, 0.076, 0.08, i * 0.52);
-          orb(cream, 0, 8e-3, 0.317, 0.238, 0.119, 0.122);
-        } else if (bird) {
-          orb(cream, i * 0.146, 0.144, 0.277, 0.166, 0.161, 0.096);
+        orb(blue, 0, 1.68, 0, 0.141);
+      } else if (domain === "拼音" || domain === "语音") {
+        lathe(jade3, [[0, 1.11], [0.562, 1.11], [0.58, 1.222], [0.396, 1.49], [0.32, 1.8], [0.21, 1.895], [0, 1.95]]);
+        ring(gold3, 0, 1.238, 0, 0.539, 0.05);
+        orb(gold3, 0, 1.99, 0, 0.113);
+      } else if (domain === "习作基础" || domain === "读写" || domain === "古诗文积累" || domain === "文言文阅读") {
+        rod(cream2, [-0.52, 1.22, 0], [0.52, 1.22, 0], 0.169);
+        rod(red2, [-0.605, 1.22, 0], [-0.493, 1.22, 0], 0.184);
+        rod(red2, [0.493, 1.22, 0], [0.605, 1.22, 0], 0.184);
+        rod(wood, [-0.394, 1.4, 0], [0.425, 2.139, 0], 0.054, 0.075);
+        rod(blue, [-0.394, 1.4, 0], [-0.625, 1.258, 0], 0.082, 5e-3);
+      } else if (domain === "日常表达" || domain === "句子") {
+        box(jade3, 0, 1.625, 0, 1.324, 0.833, 0.419, 0.18);
+        rod(jade3, [-0.211, 1.398, 0], [-0.584, 1.08, 0], 0.198, 0.022);
+        for (let i = -1; i < 2; i++) for (const z of [-0.21, 0.21]) orb(cream2, 0.33 * i, 1.62, z, 0.084);
+      } else if (chinese) {
+        box(red2, 0, 1.388, 0, 1.107, 0.688, 0.487, 0.057);
+        for (const s of [-1, 1]) {
+          rod(gold3, [0.47 * s, 1.096, 0], [0.47 * s, 1.786, 0], 0.092);
+          box(cream2, 0, 1.47, s * 0.253, 0.601, 0.108, 0.04);
         }
-        const eyeZ = bird || type === "panda" ? 0.382 : 0.355;
-        orb(ink3, i * 0.149, 0.153, eyeZ, owl ? 0.086 : 0.054, owl ? 0.103 : 0.07, 0.044);
-        orb(16777215, i * 0.149 - 0.013, 0.179, eyeZ + 0.037, 0.017);
-        if (type !== "panda") orb(16419957, i * 0.252, 0.062, 0.295, 0.056, 0.03, 0.04);
-        if (!bird && type !== "sprite") orb(coat, i * 0.295, -0.177, 0.093, 0.083, 0.161, 0.095, i * 0.43);
-        orb(bird ? gold3 : coat, i * 0.146, -0.426, 0.1, 0.106, 0.072, 0.119);
+      } else if (english) {
+        box(12543277, 0, 1.407, 0, 1.324, 0.684, 0.71, 0.085);
+        box(c, 0, 1.53, 0, 1.349, 0.084, 0.73);
+        box(gold3, 0, 1.433, 0.373, 0.239, 0.241, 0.051, 0.021);
+        for (const i of [-1, 1]) box(cream2, i * 0.401, 1.407, 0, 0.084, 0.704, 0.738);
+      } else {
+        for (let i = 0; i < 3; i++) box([1408667, gold3, red2][i], i === 0 ? -0.301 : i === 1 ? 0.301 : 0, i === 2 ? 1.913 : 1.358, 0, 0.56, 0.56, 0.555, 0.063);
       }
-      if (bird) {
-        rod(gold3, [0, 0.119, 0.353], [0, 0.013, type === "crane" ? 0.726 : 0.531], 0.094, 0.019);
-        if (type === "crane") orb(red2, 0, 0.441, -0.028, 0.166, 0.088, 0.151);
-        if (type === "parrot") for (const i of [-1, 0, 1]) orb(i ? 2656151 : jade2, 0.1 * i, -0.29, -0.27, 0.077, 0.295, 0.081, i * 0.25, 0.44);
-      } else if (type === "sprite") {
-        box(ink3, 0, -0.19, 0.313, 0.272, 0.052, 0.04, 0.02);
-        for (const i of [-1, 1]) box(ink3, i * 0.067, -0.253, 0.303, 0.039, 0.153, 0.035, 0.014);
-        orb(cream, 0, 0.062, 0.373, 0.043, 0.023, 0.012);
-      } else orb(ink3, 0, 0.033, type === "qilin" ? 0.431 : 0.376, 0.063, 0.042, 0.039);
-      if (type === "fox") {
-        orb(coat, 0.275, -0.117, -0.3, 0.16, 0.35, 0.161, -0.6, -0.51);
-        orb(cream, 0.451, 0.122, -0.414, 0.118, 0.146, 0.125, -0.57);
+      if (type === 2) {
+        for (const s of [-1, 1]) orb(gold3, s * 0.751, 1.98, 0, 0.082);
       }
     });
-    group2.add(body2);
-    if (bird || type === "sprite") for (const i of [-1, 1]) {
-      const wing = sculpt("wing-" + type + i, ({ orb }) => {
-        const color = type === "parrot" ? jade2 : type === "sprite" ? cream : coat;
-        orb(color, 0.143 * i, 0, 0, 0.216, 0.103, 0.148, 0.22 * i);
-        orb(type === "crane" ? ink3 : type === "parrot" ? 2316697 : color, 0.284 * i, 0.025, -0.028, 0.158, 0.071, 0.116, 0.32 * i);
-      });
-      wing.position.set(i * 0.233, -0.109, -0.045);
-      wings.push(wing);
-      group2.add(wing);
+  }
+  function traveler(rig, index, scene) {
+    const nodes = /* @__PURE__ */ new Map();
+    function copy(src) {
+      if (src.isSprite || src.isPoints || !src.visible && src !== rig.model) return;
+      const node = src.isMesh ? new T4.Mesh(src.geometry, src.material) : new T4.Group();
+      nodes.set(src, node);
+      node.position.copy(src.position);
+      node.quaternion.copy(src.quaternion);
+      node.scale.copy(src.scale);
+      node.castShadow = src.castShadow;
+      node.receiveShadow = src.receiveShadow;
+      for (const child of src.children) {
+        const part = copy(child);
+        if (part) node.add(part);
+      }
+      return node;
     }
-    if (hat) {
-      const deco = sculpt("deco" + hat, ({ orb, rod, lathe }) => {
-        if (hat === 2) {
-          lathe(gold3, [[0.01, 0], [0.166, 0], [0.19, 0.132], [0.03, 0.141], [0, 0.14]], 0, 0, 0, 10);
-          for (let j = 0; j < 5; j++) {
-            const x = Math.sin(j * 1.257) * 0.136, z = Math.cos(j * 1.257) * 0.136;
-            rod(gold3, [x, 0.093, z], [x * 1.44, 0.259, z * 1.44], 0.085, 0.015);
-            orb(gold3, x * 1.44, 0.255, z * 1.44, 0.034);
+    const model = copy(rig.model);
+    model.rotation.set(0, 0, 0);
+    model.name = "chapter-player-" + (index + 1);
+    const shadow = contact(0.97, 0.43);
+    scene.add(model, shadow);
+    const arms = rig.arms.map((m) => nodes.get(m)), legs = rig.legs.map((m) => nodes.get(m));
+    if (rig.tilt) nodes.get(rig.tilt).rotation.x = 0;
+    const torso = nodes.get(rig.torso), base = torso.position.y;
+    return { model, shadow, pos: model.position, vy: 0, yaw: 0, step: 0, near: null, animate(speed, dt) {
+      this.step += dt * speed * 1.51;
+      const stride = Math.sin(this.step) * Math.min(1, speed / 4);
+      model.rotation.y = this.yaw;
+      torso.position.y = base + Math.abs(stride) * 0.065;
+      for (let i = 0; i < 2; i++) {
+        const sign = i ? -1 : 1;
+        arms[i].rotation.x = -stride * sign * 0.65;
+        arms[i].rotation.z = -sign * (this.pos.y > 0.04 ? 0.92 : chinese ? 0.33 : 0.14);
+        if (chinese) legs[i].position.z = 0.05 + stride * sign * 0.235;
+        else legs[i].rotation.x = stride * sign * 0.719;
+      }
+      shadow.position.set(this.pos.x, 0.05, this.pos.z);
+      shadow.scale.setScalar(1 - this.pos.y * 0.125);
+    } };
+  }
+  function buildSea(scene) {
+    const material = new T4.ShaderMaterial({
+      uniforms: { clock: { value: 0 }, overview: { value: 0 } },
+      vertexShader: `varying vec3 wp;void main(){vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+      fragmentShader: `uniform float clock,overview;varying vec3 wp;
+    void main(){vec2 q=wp.xz;float d=length(cameraPosition.xz-q);
+    float w=sin(.5*q.x+.18*q.y+clock)*cos(q.y*2.25+sin(q.x*.53+clock*.8)+clock*.56);
+    float glint=smoothstep(.89,1.,w)*(1.-smoothstep(18.,102.,d));
+    vec3 sea=mix(vec3(.085,.678,.747),vec3(.057,.523,.697),smoothstep(8.,105.,d));
+    sea+=.032*w+.22*glint;
+    float tide=.5+.25*sin(q.x*.018+q.y*.027)+.25*cos(q.y*.014-.009*q.x);
+    float ripples=sin(.23*q.x+.18*q.y+clock*.4)*cos(q.y*.93+sin(q.x*.23+clock*.38));
+    vec3 bay=mix(vec3(.033,.39,.59),vec3(.097,.715,.741),tide)+.018*ripples+.135*smoothstep(.92,1.,ripples);
+    gl_FragColor=vec4(mix(mix(sea,vec3(.799,.929,.934),smoothstep(89.,218.,d)),bay,overview),1.);}`
+    });
+    const water = new T4.Mesh(new T4.PlaneGeometry(4600, 4600).rotateX(-Math.PI / 2), material);
+    water.position.y = -0.66;
+    scene.add(water);
+    return material.uniforms;
+  }
+  function drawLand(book) {
+    const group2 = new T4.Group(), markers = /* @__PURE__ */ new Map(), flags = /* @__PURE__ */ new Map(), chunks = [], details = [], privateMaterials = /* @__PURE__ */ new Set(), privateGeometry = /* @__PURE__ */ new Set();
+    const standard = (color, opts) => {
+      const mat = new T4.MeshStandardMaterial({ color, roughness: 0.94, ...opts });
+      privateMaterials.add(mat);
+      return mat;
+    };
+    const geometry = (g) => {
+      privateGeometry.add(g);
+      return g;
+    };
+    const foam = standard(12974061), sand = standard(16373142), pathMat = standard(15253379);
+    const cube = geometry(new T4.BoxGeometry()), pad = geometry(new T4.CylinderGeometry(1, 1, 1, 16));
+    const box = (parent, mat, x, y, z, w, h, d, angle = 0) => {
+      const m = new T4.Mesh(cube, mat);
+      m.scale.set(w, h, d);
+      m.position.set(x, y, z);
+      m.rotation.y = angle;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    };
+    const batches = /* @__PURE__ */ new Map();
+    function stamp(parent, prototype, x, y, z, ry, s = 1) {
+      if (!batches.has(parent)) batches.set(parent, /* @__PURE__ */ new Map());
+      const list = batches.get(parent);
+      if (!list.has(prototype.geometry)) list.set(prototype.geometry, { prototype, poses: [] });
+      prototype.position.set(x, y, z);
+      prototype.scale.setScalar(s);
+      prototype.rotation.y = ry;
+      prototype.updateMatrix();
+      list.get(prototype.geometry).poses.push(prototype.matrix.clone());
+    }
+    const base = geometry(new T4.CylinderGeometry(1, 1.09, 0.74, 56)), coast = geometry(new T4.CylinderGeometry(1, 1.039, 0.42, 56)), halo = geometry(new T4.CylinderGeometry(1, 1, 0.079, 56));
+    const leaves = geometry(new T4.CylinderGeometry(1, 1.008, 0.17, 56)), texture = turf(leaves, 1, "grass");
+    const meadows = grass.map((c) => standard(c, { map: texture }));
+    const labelGeo = geometry(new T4.RingGeometry(1.6, 1.78, 32).rotateX(-Math.PI / 2)), haloMat = standard(gold3, { emissive: 16751911, emissiveIntensity: 0.57 });
+    const guide = new T4.Mesh(labelGeo, haloMat);
+    group2.add(guide);
+    const addLand = (g, geo, mat, y, r) => {
+      const land = new T4.Mesh(geo, mat);
+      land.scale.set(r, 1, r);
+      land.position.y = y;
+      land.receiveShadow = true;
+      g.add(land);
+    };
+    const trunk = sculpt("atlas-trunk", ({ rod }) => rod(wood, [0, 0, 0], [0.03, 2.71, 0], 0.32, 0.202));
+    const palm = sculpt("atlas-palm", ({ rod }) => {
+      for (let j = 0; j < 6; j++) rod(j % 2 ? 9855285 : 11958083, [0, j * 0.723, 0], [0, (j + 1) * 0.723, 0], 0.306 - j * 0.018, 0.26 - j * 0.018);
+    });
+    const flower = sculpt("atlas-patch", ({ orb, rod }) => {
+      for (let i = 0; i < 3; i++) {
+        const x = Math.cos(i * 2.12) * 0.32, z = Math.sin(i * 2.12) * 0.35;
+        rod(3309391, [x, 0, z], [x, 0.26, z], 0.035);
+        orb([red2, gold3, cream2][i], x, 0.307, z, 0.173, 0.126, 0.154);
+      }
+    });
+    for (const c of book.chapters) {
+      const g = new T4.Group();
+      g.position.set(c.x, 0, c.z);
+      group2.add(g);
+      chunks.push(g);
+      g.name = c.name;
+      const r = c.radius;
+      addLand(g, halo, foam, -0.596, r + 2.86);
+      addLand(g, base, sand, -0.415, r + 1.38);
+      addLand(g, coast, sand, -0.22, r + 0.5);
+      addLand(g, leaves, meadows[c.variant], -0.085, r - 1.68);
+      const building2 = beacon(c.variant);
+      building2.rotation.y = Math.PI;
+      g.add(building2);
+      flags.set(c, building2.getObjectByName("chapter-flag"));
+      for (const other of c.neighbours) {
+        const a = Math.atan2(other.x - c.x, other.z - c.z);
+        const road = box(g, pathMat, Math.sin(a) * (r / 2 + 1), 1e-3, Math.cos(a) * (r / 2 + 1), 3.66, 0.012, r - 3, a);
+        road.name = "bridge approach";
+      }
+      const plaza = new T4.Mesh(pad, pathMat);
+      plaza.position.y = -0.033;
+      plaza.scale.set(4.31, 0.09, 4.31);
+      plaza.receiveShadow = true;
+      g.add(plaza);
+      for (const st of c.stations) {
+        const x = st.x - c.x, z = st.z - c.z, dist = Math.hypot(x, z), size = dist - 3.7;
+        box(g, pathMat, x * (dist + 3.7) / dist * 0.5, 2e-3, z * (dist + 3.7) / dist * 0.5, 1.97, 8e-3, size, -st.angle);
+        const marker = new T4.Group();
+        marker.position.set(x, 0, z);
+        marker.rotation.y = Math.PI - st.angle;
+        marker.name = st.id;
+        g.add(marker);
+        markers.set(st, marker);
+      }
+      for (const p of c.props) {
+        const x = p.x - c.x, z = p.z - c.z, s = p.size;
+        const kind = chinese ? ["peach", "maple", "pine", "willow", "round"][c.variant % 5] : ["round", "pine", "round", "maple", "round", "pine"][c.variant];
+        const isPalm = !chinese && (english || c.variant % 2) && p.kind % 2;
+        stamp(g, isPalm ? palm : trunk, x, 0, z, x, s);
+        stamp(g, isPalm ? palmCrown() : foliage(kind), x, (isPalm ? 4.34 : 2.835) * s, z, x + z, s);
+        stamp(g, flower, x * 0.87, 0.01, z * 0.87, z, s);
+      }
+    }
+    for (const [g, sets] of batches) for (const { prototype, poses } of sets.values()) {
+      const mesh = new T4.InstancedMesh(prototype.geometry, prototype.material, poses.length);
+      poses.forEach((m, i) => mesh.setMatrixAt(i, m));
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      g.add(mesh);
+      details.push(mesh);
+    }
+    for (const b of book.bridges) {
+      const g = new T4.Group();
+      group2.add(g);
+      g.position.set(b.x + b.dx * b.length * 0.5, 0, b.z + b.dz * b.length * 0.5);
+      g.rotation.y = Math.atan2(b.dx, b.dz);
+      chunks.push(g);
+      const count = Math.ceil(b.length / 1.07), step = b.length / count;
+      const bridge = sculpt("atlas-deck-" + count, ({ box: box2, rod, orb }) => {
+        for (let k = 0; k < count; k++) box2(k % 3 === 0 ? 12878156 : 14128987, 0, -0.095, k + 0.5 - count / 2, 4.94, 0.19, 0.976);
+        for (const s of [-1, 1]) {
+          box2(wood, s * 2.27, -0.282, 0, 0.37, 0.33, count);
+          for (let i = 0; i <= count; i += 4) {
+            const z = i - count / 2;
+            rod(wood, [2.41 * s, -0.773, z], [2.41 * s, 0.98, z], 0.143);
+            orb(cream2, 2.41 * s, 1.007, z, 0.168, 0.087, 0.161);
+            if (i + 4 <= count) {
+              rod(cream2, [s * 2.41, 0.793, z], [s * 2.41, 0.421, z + 2], 0.047);
+              rod(cream2, [s * 2.41, 0.421, z + 2], [s * 2.41, 0.793, z + 4], 0.047);
+            }
           }
-          orb(red2, 0, 0.124, 0.183, 0.05);
-        } else if (hat === 1) {
-          for (let j = 0; j < 5; j++) {
-            const a = j * 1.257;
-            rod(gold3, [0, 0, 0], [0.162 * Math.sin(a), 0.162 * Math.cos(a), 0], 0.071, 0.01);
-          }
-          orb(cream, 0, 0, 0.043, 0.044);
-        } else {
-          for (let j = 0; j < 12; j++) {
-            const a = 1.45 + j * 0.34;
-            orb(gold3, 0.108 * Math.cos(a), 0.108 * Math.sin(a), 0, 0.018 + 0.038 * Math.sin(j * Math.PI / 11));
-          }
-          orb(cream, 0.048, 0.028, 0, 0.049);
         }
       });
-      deco.position.set(hat === 2 ? 0 : 0.246, hat === 2 ? type === "star" ? 0.536 : 0.43 : 0.34, hat === 2 ? 0.024 : 0.266);
-      group2.add(deco);
+      bridge.scale.z = step;
+      g.add(bridge);
     }
-    group2.userData = { wings, type, hat };
-    return group2;
+    return { group: group2, markers, flags, chunks, details, guide, dispose() {
+      group2.traverse((m) => {
+        if (m.isInstancedMesh) m.dispose?.();
+      });
+      for (const m of privateMaterials) m.dispose();
+      for (const g of privateGeometry) g.dispose();
+    } };
   }
-  function animateFriend(obj, yaw, t, trick, level2) {
-    const { type, wings } = obj.userData;
-    obj.rotation.set(-0.095 + Math.sin(t * 2) * 0.086, yaw + Math.sin(t * 1.7) * 0.21 + (type === "dolphin" ? 0.76 : 0), level2 >= 12 ? trick * Math.PI * 2 : Math.sin(trick * Math.PI * 4) * 0.29, "YXZ");
-    wings.forEach((wing, i) => wing.rotation.z = (i ? 1 : -1) * (0.12 + Math.sin(t * 7.5) * 0.47));
+  function makeCoast(host2, data, progress) {
+    const scene = new T4.Scene(), camera = new T4.PerspectiveCamera(51, innerWidth / innerHeight, 0.12, 360);
+    const modern = !!T4.SRGBColorSpace;
+    const sky = chinese ? 11852510 : 11656949;
+    scene.background = new T4.Color(sky);
+    scene.fog = new T4.Fog(sky, 68, 173);
+    const sun = new T4.DirectionalLight(16772561, modern ? 2.34 : 0.65);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -37, right: 37, top: 37, bottom: -37, near: 1, far: 153 });
+    sun.shadow.normalBias = 0.035;
+    sun.shadow.bias = -55e-5;
+    scene.add(new T4.HemisphereLight(15201791, 13214623, modern ? 1.65 : 0.674), sun, sun.target);
+    const waterUniforms = buildSea(scene), crew = host2.actors().map((rig, i) => traveler(rig, i, scene));
+    const target = new T4.Vector3(), v = new T4.Vector3();
+    let yaw = Math.PI, pitch = 0.56, distance = 16, book, land, current, guide, time = 0, trickTime = 0;
+    let overview = false;
+    function survey(on) {
+      overview = on;
+      waterUniforms.overview.value = on ? 1 : 0;
+      camera.far = on ? 4500 : 360;
+      camera.updateProjectionMatrix();
+      scene.fog.near = on ? 1600 : 68;
+      scene.fog.far = on ? 2100 : 173;
+      sun.castShadow = !on;
+    }
+    function load(b) {
+      if (b === book) return;
+      if (land) {
+        scene.remove(land.group);
+        land.dispose();
+      }
+      book = b;
+      land = drawLand(book);
+      scene.add(land.group);
+    }
+    function refresh(st) {
+      guide = st;
+      for (const [c, flag] of land.flags) flag.visible = progress.passed(c);
+      land.guide.position.set(st.x, 0.064, st.z);
+      for (const [s, m] of land.markers) {
+        const style2 = progress.done(s) ? 2 : s === st ? 1 : 0;
+        if (m.userData.style === style2) continue;
+        m.userData.style = style2;
+        m.clear();
+        m.add(waypoint(style2, s.domain));
+      }
+    }
+    function landAt(st) {
+      load(st.ch.book);
+      current = st.ch;
+      yaw = Math.PI - st.angle;
+      pitch = 0.48;
+      distance = 18.2;
+      for (const [i, p] of crew.entries()) {
+        const x = st.x + 4.3 * Math.sin(st.angle), z = st.z - 4.3 * Math.cos(st.angle), offset = crew.length > 1 ? i ? 1.28 : -1.28 : 0;
+        p.pos.set(x + offset * Math.cos(yaw), 0, z - offset * Math.sin(yaw));
+        p.vy = 0;
+        p.yaw = yaw + Math.PI;
+        p.near = st;
+      }
+      refresh(st);
+      target.copy(crew[0].pos);
+      if (crew[1]) target.lerp(crew[1].pos, 0.5);
+      target.y = 1.42;
+      view(1);
+    }
+    function jump(i) {
+      const p = crew[i];
+      if (p && p.pos.y < 1e-3) p.vy = 7.37;
+    }
+    function recall() {
+      if (!crew[1]) return;
+      const p = crew[0].pos;
+      for (let k = 0; k < 16; k++) {
+        const a = yaw + tau2 * k / 16, x = p.x + Math.cos(a) * 2.42, z = p.z - Math.sin(a) * 2.42;
+        if (passable(book, x, z)) {
+          crew[1].pos.set(x, 0, z);
+          crew[1].vy = 0;
+          return;
+        }
+      }
+    }
+    function travel(i, ax, ay, run, dt) {
+      const p = crew[i], mate = crew[1 - i], mag = Math.min(1, Math.hypot(ax, ay));
+      const speed = mag * (run ? 12.4 : 7.8), angle = yaw + Math.atan2(ax, -ay), x = p.pos.x, z = p.pos.z;
+      const nextX = x + Math.sin(angle) * speed * dt, nextZ = z + Math.cos(angle) * speed * dt;
+      const valid = (xx, zz) => {
+        if (mate) {
+          const gap = Math.hypot(xx - mate.pos.x, zz - mate.pos.z);
+          if (gap < 1.02 || gap > 18) return false;
+        }
+        return passable(book, xx, zz);
+      };
+      if (mag > 0.03) {
+        if (valid(nextX, nextZ)) {
+          p.pos.x = nextX;
+          p.pos.z = nextZ;
+        } else if (Math.abs(nextX - x) > 1e-3 && valid(nextX, z)) p.pos.x = nextX;
+        else if (valid(x, nextZ)) p.pos.z = nextZ;
+        p.yaw += Math.atan2(Math.sin(angle - p.yaw), Math.cos(angle - p.yaw)) * Math.min(1, dt * 16);
+      }
+      p.vy -= 21 * dt;
+      p.pos.y = Math.max(0, p.pos.y + p.vy * dt);
+      if (!p.pos.y) p.vy = 0;
+      p.animate(speed, dt);
+      let d = 5.1;
+      p.near = null;
+      for (const s of book.stations) {
+        const range = Math.hypot(p.pos.x - s.x, p.pos.z - s.z);
+        if (range < d) {
+          d = range;
+          p.near = s;
+        }
+      }
+      const id = data.pets[i], type = site2.pets[id];
+      if (p.pet && (p.pet.userData.type !== type || p.pet.userData.hat !== data.hat)) {
+        scene.remove(p.pet);
+        p.pet = null;
+      }
+      if (type) {
+        if (!p.pet) {
+          p.pet = companion(type, data.hat);
+          scene.add(p.pet);
+        }
+        const off = (i ? 1 : -1) * (innerWidth < 600 ? 1.05 : 1.4);
+        p.pet.position.set(p.pos.x + Math.cos(yaw) * off, 1.56 + p.pos.y + Math.sin(time * 3 + i) * 0.14 + Math.sin(trickTime * Math.PI) * (data.xp >= 6 ? 1.4 : 0.22), p.pos.z - Math.sin(yaw) * off);
+        animateFriend(p.pet, yaw, time + i, trickTime, data.xp);
+      }
+    }
+    function view(dt) {
+      const p = crew[0].pos, q = crew[1]?.pos || p;
+      target.x += ((p.x + q.x) * 0.5 - target.x) * Math.min(1, dt * 9);
+      target.z += ((p.z + q.z) * 0.5 - target.z) * Math.min(1, dt * 9);
+      const aspect = innerWidth / innerHeight;
+      if (camera.aspect !== aspect) {
+        camera.aspect = aspect;
+        camera.updateProjectionMatrix();
+      }
+      const dist = Math.max(distance, (Math.hypot(p.x - q.x, p.z - q.z) * 0.5 + 2.35) / Math.sin(Math.min(0.36, Math.atan(aspect * 0.41))));
+      if (overview) {
+        const middleX = (book.columns - 1) * 42.5, middleZ = -(book.rows - 1) * 42.5;
+        const span = Math.max((book.columns * 85 + 25) / aspect, book.rows * 85 + 46), height = span * 1.19;
+        const center = middleZ - span * (innerWidth < 600 ? 0.085 : 0.058);
+        camera.position.set(middleX, height, center + height * 0.43);
+        camera.lookAt(middleX, 0, center);
+      } else {
+        camera.position.set(target.x + Math.sin(yaw) * Math.cos(pitch) * dist, target.y + Math.sin(pitch) * dist, target.z + Math.cos(yaw) * Math.cos(pitch) * dist);
+        camera.lookAt(target);
+      }
+      camera.updateMatrixWorld();
+      sun.target.position.copy(target);
+      sun.position.copy(target).add(v.set(-26, 51, -21));
+      for (const g of land.chunks) g.visible = overview || Math.hypot(target.x - g.position.x, target.z - g.position.z) < 178;
+      for (const mesh of land.details) {
+        const p2 = mesh.parent.position;
+        mesh.visible = overview || Math.hypot(p2.x - target.x, p2.z - target.z) < 116;
+      }
+      land.guide.scale.setScalar(1.04 + 0.06 * Math.sin(time * 3.5));
+    }
+    function render(dt) {
+      time += dt;
+      trickTime = Math.max(0, trickTime - dt * 0.8);
+      waterUniforms.clock.value = time;
+      view(dt);
+      current = islandAt(book, crew[0].pos.x, crew[0].pos.z) || current;
+      host2.renderer().render(scene, camera);
+      return current;
+    }
+    function project(p, height) {
+      v.set(p.x, p.y + height, p.z).project(camera);
+      return { x: (v.x * 0.5 + 0.5) * innerWidth, y: (0.5 - v.y * 0.5) * innerHeight, visible: Math.abs(v.z) < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1 };
+    }
+    return {
+      scene,
+      camera,
+      crew,
+      landAt,
+      survey,
+      refresh,
+      jump,
+      recall,
+      travel,
+      render,
+      project,
+      trick() {
+        trickTime = 1;
+      },
+      get yaw() {
+        return yaw;
+      },
+      get guide() {
+        return guide;
+      },
+      look(dx, dy) {
+        yaw -= dx * 6e-3;
+        pitch = clamp(pitch + dy * 4e-3, 0.26, 1.21);
+      },
+      zoom(k) {
+        distance = clamp(distance * k, 8, 34);
+      },
+      ground: (x, z) => passable(book, x, z) ? 0 : null,
+      passable: (x, z) => passable(book, x, z),
+      dispose() {
+        land?.dispose();
+        for (const a of crew) a.shadow.material.dispose();
+        const sea = scene.children.find((o) => o.material?.uniforms === waterUniforms);
+        if (sea) {
+          sea.geometry.dispose();
+          sea.material.dispose();
+        }
+        sun.shadow.dispose?.();
+        scene.clear();
+      }
+    };
+  }
+
+  // art.js
+  var ink3 = "#173d52";
+  var gold4 = "#ffca54";
+  var paper2 = "#fff6dc";
+  var red3 = "#ef6849";
+  var green = "#68cc97";
+  var blue2 = "#6bbaef";
+  var wood2 = "#ba7247";
+  var path = (d, f = "none", s = ink3, w = 3) => `<path d="${d}" stroke="${s}" stroke-width="${w}" fill="${f}"/>`;
+  var dot = (x, y, r, f, s = ink3, w = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+  var rect = (x, y, w, h, r, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${ink3}" stroke-width="3"/>`;
+  var group = (x, y, s, body2) => `<g transform="translate(${x} ${y}) scale(${s})">${body2}</g>`;
+  var star = (x, y, r, f = gold4) => group(x, y, r / 22, path("M0 -22L7 -8 22 -6 11 5 14 21 0 14 -14 21 -11 5 -22 -6 -7 -8Z", f));
+  var wave = path("M5 78q10 -9 22 0t22 0t22 0t22 0", "#50bdcc", ink3, 3);
+  var sail = path("M49 17V64M44 25L13 58H44ZM55 31L84 58H55Z", paper2) + path("M49 17L70 22 49 27Z", red3) + path("M10 64H90L78 79H24Z", red3) + wave;
+  var envelope = rect(11, 26, 78, 51, 7, paper2) + path("M14 30L50 57 86 30M14 72L39 49M86 72L61 49") + dot(50, 54, 9, red3);
+  function building(roof, wall = paper2) {
+    return rect(20, 40, 60, 44, 2, wall) + path("M10 45L49 13 90 45Z", roof) + rect(43, 56, 15, 28, 2, wood2) + rect(26, 54, 10, 11, 2, blue2) + rect(64, 54, 10, 11, 2, blue2);
+  }
+  var tower = path("M34 79L41 27H59L67 79Z", paper2) + path("M39 40H61L63 52H37Z", red3) + rect(35, 16, 30, 14, 3, gold4) + path("M28 16L50 4 72 16Z", red3) + rect(44, 64, 12, 16, 3, ink3) + wave;
+  function tree(x, y) {
+    return group(x, y, 0.86, rect(43, 50, 14, 35, 4, wood2) + dot(33, 44, 18, green) + dot(67, 44, 18, green) + dot(50, 27, 22, "#a7db75") + dot(42, 27, 5, red3) + dot(65, 46, 5, red3));
+  }
+  function bloom(x, y, r) {
+    return group(x, y, r / 16, path("M0 3V37L15 23L0 28 -13 22") + dot(-9, 0, 7, paper2) + dot(9, 0, 7, paper2) + dot(0, -9, 7, paper2) + dot(0, 9, 7, paper2) + dot(0, 0, 6, gold4));
+  }
+  function pet(type) {
+    const eyes = dot(38, 52, 3, ink3, ink3, 1) + dot(62, 52, 3, ink3, ink3, 1);
+    const smile = path("M45 63Q50 68 55 63");
+    if (type === "fox") return path("M18 48L14 11 40 29Q50 25 60 29L86 11 82 48Q94 65 50 84Q6 65 18 48Z", "#f89745") + path("M19 55Q38 52 50 67Q62 52 81 55Q76 69 50 82Q24 69 19 55Z", paper2, paper2) + eyes + dot(50, 65, 4, ink3);
+    if (type === "panda") return dot(23, 26, 15, ink3) + dot(77, 26, 15, ink3) + dot(50, 51, 34, "#fff9e2") + dot(35, 49, 10, ink3) + dot(65, 49, 10, ink3) + dot(37, 46, 3, paper2, paper2) + dot(63, 46, 3, paper2, paper2) + smile;
+    if (type === "crane") return path("M68 69Q22 91 11 55Q33 65 48 61L44 30Q44 10 65 17L69 33 58 38Z", paper2) + dot(54, 18, 8, red3) + dot(59, 29, 2, ink3) + path("M68 29L93 36 68 38Z", gold4) + path("M51 76L47 92M62 74L70 88M15 58L41 65 32 76Z", ink3);
+    if (type === "qilin") return path("M29 34L20 7 36 20 39 9 45 32M71 34L80 7 64 20 61 9 55 32", gold4) + dot(50, 53, 33, "#61caa2") + rect(30, 59, 40, 22, 11, paper2) + eyes + smile + star(50, 32, 10);
+    if (type === "dolphin") return path("M12 58Q2 22 55 26Q68 30 82 56L90 67 73 66Q65 87 38 78Q18 73 12 58Z", blue2) + path("M21 65Q51 54 76 65Q56 90 25 70Z", paper2, paper2) + path("M37 25Q38 10 57 9L52 25M22 61L7 74Q20 80 35 68", blue2) + dot(60, 46, 4, ink3) + path("M67 61Q74 65 79 61");
+    if (type === "parrot") return path("M28 64L18 91 47 77", blue2) + dot(50, 48, 33, red3) + dot(63, 45, 17, paper2) + dot(64, 44, 4, ink3) + path("M77 45Q98 48 84 65L72 60Z", gold4) + path("M40 48Q12 43 11 78Q43 82 40 48Z", green);
+    if (type === "owl") return path("M18 47L16 13 32 24Q50 17 68 24L84 13 82 49Q84 83 50 85Q16 82 18 47Z", wood2) + dot(34, 45, 16, paper2) + dot(66, 45, 16, paper2) + dot(36, 44, 6, ink3) + dot(64, 44, 6, ink3) + path("M43 57L57 57 50 67Z", gold4) + path("M39 70L50 76 61 70", paper2);
+    if (type === "star") return star(50, 49, 40) + eyes + smile;
+    return dot(50, 50, 31, blue2) + path("M24 42Q4 26 6 48L22 60M76 42Q96 26 94 48L78 60", paper2) + path("M32 40H68M40 40V61M60 40V61Q60 68 67 61", "none", ink3, 5) + star(64, 15, 11);
+  }
+  var marks = {
+    ship: sail,
+    mail: envelope,
+    beacon: tower,
+    light: tower,
+    wheel: dot(50, 52, 37, red3) + path("M50 52V15A37 37 0 0 1 87 52ZM50 52V89A37 37 0 0 1 13 52Z", blue2) + dot(50, 52, 8, gold4) + path("M39 5H61L50 24Z", gold4),
+    crate: rect(12, 28, 76, 58, 6, wood2) + path("M12 29L26 15H90L88 29Z", "#f8cd86") + rect(43, 29, 14, 26, 2, gold4) + path("M23 66H44M23 75H39", "none", paper2, 4),
+    tree: tree(7, 10),
+    garden: bloom(27, 48, 14) + bloom(68, 47, 13) + bloom(48, 32, 20),
+    house: building(red3),
+    hut: building("#26a599", "#f8d398") + dot(50, 31, 6, paper2),
+    dock: path("M20 37H78L90 77H10Z", wood2) + path("M18 48H82M14 61H85M20 31V83M80 31V83") + wave,
+    chair: rect(14, 23, 72, 32, 6, wood2) + rect(9, 55, 82, 12, 4, "#ffc378") + path("M22 67V82M76 67V82M17 40H83"),
+    pond: path("M8 56Q12 36 34 38T68 32Q97 34 89 58T51 77Q4 79 8 56Z", blue2) + dot(60, 46, 12, green) + dot(35, 51, 9, green) + bloom(65, 33, 8),
+    bridge: rect(12, 18, 11, 62, 5, wood2) + rect(77, 18, 11, 62, 5, wood2) + path("M18 26Q50 56 82 26M18 63Q50 83 82 63") + Array.from({ length: 6 }, (_, i) => rect(8 + i * 14, 40 + Math.sin(i * Math.PI / 5) * 10, 14, 14, 3, "#ffa847")).join("") + wave,
+    fish: path("M65 46L91 29 85 53 92 73 65 62Z", "#e88c35") + path("M8 55Q35 9 74 53Q38 98 8 55Z", gold4) + dot(27, 50, 4, ink3) + path("M42 34Q32 54 42 72M53 52L66 48 60 59Z", red3) + dot(17, 26, 6, blue2) + dot(29, 13, 4, paper2),
+    blocks: rect(11, 49, 37, 36, 4, blue2) + rect(50, 49, 37, 36, 4, red3) + rect(31, 12, 37, 36, 4, gold4) + star(50, 30, 10, paper2),
+    scale: path("M49 13V77M22 82H78M10 31L90 20M21 30L7 60H35L21 30M78 22L64 52H92L78 22", paper2) + dot(49, 26, 7, gold4) + path("M6 60Q21 85 36 60ZM63 52Q78 77 93 52Z", red3),
+    snow: path("M6 80L37 15 56 51 69 24 95 80Z", blue2) + path("M24 42L37 15 51 42 36 35ZM58 47L69 24 81 47 69 40Z", paper2) + star(81, 13, 7),
+    cut: path("M13 14H84V85L13 14Z", gold4) + path("M8 29L64 85H8Z", green) + path("M12 19L77 86"),
+    ball: dot(50, 50, 37, "#f68941") + path("M21 28L80 72M26 78L73 22M15 50Q50 51 53 14M47 86Q45 50 86 52"),
+    chest: rect(11, 27, 78, 56, 9, wood2) + rect(9, 39, 82, 13, 3, gold4) + rect(41, 42, 18, 22, 3, gold4) + dot(50, 52, 3, ink3) + star(68, 18, 11),
+    stamp: rect(20, 11, 60, 78, 7, "#ed7559") + rect(28, 20, 44, 60, 3, paper2) + path("M48 29V34M35 42V35H65V42M40 47H58L50 54V70H45M35 57H64", "none", "#a23523", 4),
+    tiles: rect(12, 20, 38, 62, 5, paper2) + rect(50, 20, 38, 62, 5, paper2) + path("M18 42H43M30 30V71M18 62L30 43 43 62M57 42H81M69 30V71M56 64L69 43 82 64", "none", "#126c62", 4),
+    stage: rect(10, 17, 80, 65, 5, paper2) + path("M11 19H43Q42 41 25 50Q32 59 35 81H11ZM89 19H57Q58 41 75 50Q68 59 65 81H89Z", red3) + star(50, 53, 12),
+    hill: dot(68, 27, 17, red3) + path("M6 81L46 15 81 81Z", green) + path("M34 81L72 36 95 81Z", "#248f86") + wave,
+    bow: path("M23 10Q91 50 23 90L44 50Z", paper2) + path("M23 10Q91 50 23 90", "none", wood2, 7) + path("M17 50H91M75 39L91 50 75 61M18 41L31 50 18 59", "none", red3, 5),
+    pagoda: rect(28, 27, 44, 58, 4, red3) + path("M50 5L89 33H11ZM27 45L9 59H91L73 45Z", green) + rect(40, 64, 20, 21, 4, gold4),
+    brush: path("M25 60L71 9 86 22 35 71Z", wood2) + path("M24 58Q9 59 10 91Q44 81 40 71Z", ink3) + path("M27 53L45 68", "none", gold4, 7) + path("M45 85H86", "none", red3, 6),
+    lens: dot(39, 38, 29, "#b6e9e9", ink3, 6) + path("M61 61L85 85", "none", ink3, 14) + path("M61 61L85 85", "none", wood2, 7) + star(40, 37, 14),
+    book: path("M50 29Q36 17 9 20V75Q33 70 50 83Q67 70 91 75V20Q64 17 50 29Z", paper2) + path("M50 29V83M19 37L37 41M19 49L37 53M61 41L79 37M61 53L79 49"),
+    cafe: path("M12 37H74Q77 85 42 85Q8 85 12 37Z", red3) + path("M75 42Q104 49 71 68M33 27Q23 18 35 9M51 27Q40 19 51 9") + star(42, 57, 11, paper2),
+    run: path("M14 34L43 42Q50 60 82 54L94 74H27Q9 61 14 34Z", blue2) + path("M22 65H90M10 21L33 28M4 36H8M45 49L34 57M57 54L46 62") + star(72, 26, 12),
+    cart: path("M6 17H20L36 71H81M25 33H93L81 62H35Z", gold4) + dot(42, 81, 7, ink3) + dot(78, 81, 7, ink3) + path("M47 38V58M65 38V58"),
+    paw: dot(20, 43, 10, wood2) + dot(40, 25, 10, wood2) + dot(63, 25, 10, wood2) + dot(82, 45, 10, wood2) + path("M23 74Q20 66 36 50Q48 36 60 48L78 67Q88 89 62 82Q48 76 37 82Q26 84 23 74Z", gold4),
+    plane: path("M35 47L9 27 20 19 55 33 77 13Q94 4 88 24L68 46 79 80 70 89 51 62 31 78 29 92 18 83 8 73 22 68Z", paper2) + path("M57 30L69 43M36 49L50 62", "none", blue2, 6),
+    sprout: path("M50 77V44Q9 53 10 13Q46 9 50 44Q58 15 89 18Q85 53 50 48", green) + path("M10 84Q50 56 90 84Z", wood2),
+    map: path("M9 29L35 17 63 28 90 17V74L63 85 35 74 9 85Z", paper2) + path("M35 17V74M63 28V85M18 61Q41 19 74 48") + path("M69 42L83 56M83 42L69 56", "none", red3, 5),
+    bottle: path("M56 10L79 24 69 39 75 54 50 88 12 63 35 30 48 29Z", "#94e1dc") + path("M49 28L70 41M57 12L78 25", "none", wood2, 5) + star(46, 58, 14),
+    cup: path("M18 27H8Q8 55 32 51M82 27H92Q92 55 68 51M50 59V82M29 84H71", "none", ink3, 5) + path("M19 15H81Q79 64 50 64Q21 64 19 15Z", gold4) + star(50, 37, 13, paper2),
+    lamp: rect(32, 13, 36, 71, 5, gold4) + dot(50, 48, 32, red3) + path("M50 15Q13 49 50 81Q85 49 50 15M50 84V96", "none", gold4, 4),
+    gate: path("M10 85V36Q50 -11 90 36V85Z", green) + path("M28 85V45Q50 19 72 45V85Z", ink3) + star(50, 57, 16)
+  };
+  function illustration(name, hat = 0) {
+    if (name === "beacon") name = true ? "pagoda" : false ? "plane" : "light";
+    const topper = hat === 1 ? star(76, 21, 13) : hat === 2 ? path("M24 24L19 3 40 14 50 2 62 14 80 3 74 24Z", gold4) : hat === 3 ? path("M80 4A18 18 0 1 0 95 29Q70 33 80 4Z", gold4) + star(90, 13, 6, paper2) : "";
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${marks[name] || pet(name)}${topper}</svg>`;
+  }
+
+  // atlas.js
+  var math2 = false;
+  var cn2 = true;
+  var en = false;
+  var $2 = (s) => document.querySelector(s);
+  var by2 = (id) => document.getElementById(id);
+  var esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var style = document.createElement("style");
+  style.textContent = atlas_default;
+  document.head.append(style);
+  var classic = math2 ? "经典 13 岛" : cn2 ? "经典文曲岛" : "经典 9 岛";
+  var places = math2 ? "数学机关" : cn2 ? "学堂" : "学习站";
+  var artwork = math2 ? "light" : cn2 ? "pagoda" : "ship";
+  var cmd = (key, label, cls = "", disabled = false) => `<button type="button" data-at="${esc(key)}" class="${cls}"${disabled ? " disabled" : ""}>${label}</button>`;
+  var syllabus;
+  var questions;
+  function getBooks() {
+    const bank = math2 ? window.MI?.curriculum : cn2 ? window.GD?.curriculum : window.CURRIC;
+    if (!window.textbookTopics || !bank?.length) return null;
+    if (!syllabus) {
+      syllabus = organize(window.textbookTopics, bank);
+      questions = new Map(bank.filter((q) => q.topicId).map((q) => [q.id, q]));
+    }
+    return syllabus;
+  }
+  function options(books, current) {
+    return books.map((b) => `<option value="${b.index}" ${b === current ? "selected" : ""}>${esc(b.name)} · ${b.chapters.length} 关${b.legacy ? "（含旧版 " + b.legacy + "）" : ""}</option>`).join("");
+  }
+  window.prepareAtlas = function(saved) {
+    if (!getBooks()) {
+      if (document.readyState !== "complete") window.addEventListener("load", () => window.prepareAtlas(saved), { once: true });
+      return;
+    }
+    if (by2("at-choice")) return;
+    const { books, chapters, byId } = syllabus;
+    const el2 = document.createElement("div");
+    el2.id = "at-choice";
+    const state = saved.islandClub?.atlas, book = byId.get(state?.last)?.ch.book || books[0];
+    el2.innerHTML = `<div class="at-modes"><button type="button" id="at-choose">教材探险</button><button type="button" id="at-old">${classic}</button></div>
+    <label>${illustration(artwork)}<select id="at-start-book" aria-label="选择教材地图">${options(books, book)}</select></label>
+    <div class="at-amount">${books.length} 册地图 · ${chapters.length} 个章节关卡 · ${byId.size.toLocaleString("en-US")} 个知识点</div>`;
+    $2(math2 ? ".title-actions" : cn2 ? ".start-row" : ".nameRow").before(el2);
+    function choose(on) {
+      document.body.classList.toggle("at-title", on);
+      by2("at-choose").setAttribute("aria-pressed", String(on));
+      by2("at-old").setAttribute("aria-pressed", String(!on));
+      el2.querySelector("label").hidden = !on;
+      el2.querySelector(".at-amount").hidden = !on;
+    }
+    by2("at-choose").onclick = () => choose(true);
+    by2("at-old").onclick = () => choose(false);
+    choose(state?.mode !== "classic");
+  };
+  function shuffle(a) {
+    const out = a.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+  function createAtlas(host2, data) {
+    if (!getBooks()) return null;
+    const { books, chapters, byId } = syllabus, progress = journey(data, syllabus);
+    const { p, done, count, lit, passed, first } = progress, tablet = window.islandTablet;
+    const launcher = document.createElement("button");
+    launcher.id = "at-launch";
+    launcher.type = "button";
+    launcher.className = math2 ? "small-btn" : cn2 ? "abtn" : "tbtn";
+    launcher.innerHTML = cn2 ? '<span class="i">岛</span>教材岛' : "教材群岛";
+    launcher.title = "进入教材地图 · J";
+    by2("ip-open").after(launcher);
+    const hud = document.createElement("div");
+    hud.id = "at-hud";
+    hud.hidden = true;
+    document.body.append(hud);
+    hud.innerHTML = `<div class="at-status"><button data-at="map" id="at-progress"></button>
+    <div class="at-nav">${cmd("map", illustration("map") + "<span>大地图</span>", "at-gold")}${cmd("view", "鸟瞰")}${cmd("club", cn2 ? "游艺坊" : "游乐港")}${cmd("classic", "经典地图")}</div></div>
+    <div id="at-tags"></div><div id="at-over-info"></div><button data-at="map" id="at-mini" aria-label="打开本册地图"></button>
+    <div id="at-pop" role="status" hidden></div><div id="at-target"></div>`;
+    const panel = document.createElement("dialog");
+    panel.id = "at-panel";
+    panel.setAttribute("aria-label", "教材群岛");
+    document.body.append(panel);
+    let enabled2 = false, coast, book, chapter, focus2, reading, round, screen2 = "", hold = 0, lastStick = 0, toastTimer;
+    let panelBook, mapChapter, search = "", saved = true, lockTime = 0, labelNodes = [], tagNodes = [], actors = [], padAxes = [], scenario = 0, drag = null;
+    function trick() {
+      if (!actors.some((_, i) => data.pets[i] != null)) return note2("先去伙伴页选择跟随伙伴");
+      coast.trick();
+      host2.sound?.("step");
+    }
+    const keys = /* @__PURE__ */ new Set(), canvas = host2.tablet.canvas;
+    let surveying = false, overPins = [], overviewWidth = 0, overviewHeight = 0;
+    const ready = () => enabled2 && !surveying && !panel.open && !window.islandPlay?.active && !tablet.active;
+    function survey(on) {
+      if (surveying === on) return;
+      surveying = on;
+      reset2();
+      coast.survey(on);
+      hud.classList.toggle("at-over", on);
+      hud.querySelector("[data-at=view]").textContent = on ? "回到地面" : "鸟瞰";
+      by2("at-pop").hidden = true;
+      for (const el2 of overPins) el2.remove();
+      overPins = [];
+      if (!on) {
+        labels();
+        return;
+      }
+      for (const el2 of [...tagNodes, ...labelNodes]) el2.hidden = true;
+      by2("at-over-info").innerHTML = `<strong>${esc(book.name)} · ${book.chapters.length} 座章节岛</strong>点岛屿查看知识点 · 金色为所在岛，✓ 为已通关`;
+      hud.style.setProperty("--cols", String(book.columns));
+      overPins = book.chapters.map((c) => {
+        const b = document.createElement("button");
+        b.className = "at-island" + (c === chapter ? " at-current" : "");
+        b.dataset.at = "pick:" + c.index;
+        b.title = c.name;
+        b.setAttribute("aria-label", c.name);
+        b.innerHTML = `<strong>${passed(c) ? "✓ " : ""}${esc(c.badge)}</strong><small>${lit(c)}/${c.stations.length} 站</small><b>${passed(c) ? "✓" : c.index + 1}</b>`;
+        by2("at-tags").append(b);
+        return b;
+      });
+      panelBook = book;
+      overviewFrame(0);
+    }
+    function overviewFrame(dt) {
+      if (dt && overviewWidth === innerWidth && overviewHeight === innerHeight) return;
+      overviewWidth = innerWidth;
+      overviewHeight = innerHeight;
+      coast.render(dt);
+      for (const [i, c] of book.chapters.entries()) {
+        const pt = coast.project({ x: c.x, y: 0, z: c.z }, 0.32);
+        overPins[i].style.transform = `translate(${Math.round(pt.x)}px,${Math.round(pt.y)}px) translate(-50%,-50%)`;
+      }
+    }
+    const duo2 = () => host2.duo();
+    const persist = () => {
+      saved = host2.persist() !== false;
+    };
+    function reset2() {
+      drag = null;
+      keys.clear();
+      padAxes = [];
+      tablet.reset();
+      lastStick = 0;
+      hold = 0;
+      lockTime = performance.now() + 175;
+    }
+    function note2(text) {
+      const el2 = by2("at-pop");
+      el2.textContent = text;
+      el2.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el2.hidden = true, 2200);
+    }
+    function close2() {
+      host2.stop?.();
+      if (panel.open) panel.close();
+      screen2 = "";
+      round = null;
+      reading = null;
+      reset2();
+      if (enabled2) canvas.focus({ preventScroll: true });
+    }
+    function resume(b) {
+      const s = byId.get(p.last);
+      return s?.ch.book === b ? s : b.stations.find((st) => !done(st)) || b.stations[0];
+    }
+    function launch(st) {
+      if (!enabled2) {
+        if (!host2.ready() || tablet.active || window.islandPlay?.active) return;
+        host2.pause(true);
+        host2.stop?.();
+        host2.tablet.reset();
+        enabled2 = true;
+        coast = makeCoast(host2, data, progress);
+        actors = coast.crew;
+        document.body.classList.add("at-active");
+        hud.hidden = false;
+        tagNodes = actors.map((_, i) => {
+          const tag2 = document.createElement("b");
+          tag2.className = "at-person at-team" + i;
+          tag2.textContent = i + 1 + "P";
+          by2("at-tags").append(tag2);
+          return tag2;
+        });
+      }
+      survey(false);
+      close2();
+      book = st.ch.book;
+      chapter = st.ch;
+      focus2 = st;
+      p.mode = "atlas";
+      p.last = st.id;
+      persist();
+      coast.landAt(st);
+      coast.render(0);
+      status();
+      labels();
+      tablet.useWorld({
+        ready,
+        scene: () => coast.scene,
+        camera: coast.camera,
+        players: () => actors.map((a) => a.pos),
+        ground: coast.ground,
+        passable: coast.passable,
+        terrain: null,
+        tapObject: null,
+        look: coast.look,
+        zoom: coast.zoom,
+        jump: coast.jump,
+        interact,
+        near: (i) => !!actors[i]?.near,
+        recall,
+        reset: reset2
+      });
+      hud.classList.toggle("at-touch", tablet.touch);
+      hud.classList.toggle("at-duo", duo2());
+    }
+    function leave() {
+      if (!enabled2) return;
+      survey(false);
+      close2();
+      enabled2 = false;
+      hud.hidden = true;
+      by2("at-tags").replaceChildren();
+      labelNodes = [];
+      actors = [];
+      tagNodes = [];
+      document.body.classList.remove("at-active");
+      p.mode = "classic";
+      persist();
+      host2.pause(false);
+      tablet.useWorld(null);
+      coast.dispose();
+      coast = null;
+    }
+    function start2() {
+      if (!by2("at-choice")) window.prepareAtlas(host2.data);
+      if (!document.body.classList.contains("at-title")) {
+        p.mode = "classic";
+        persist();
+        return;
+      }
+      const b = books[Number(by2("at-start-book")?.value)] || books[0];
+      launch(resume(b));
+    }
+    function enterSaved() {
+      if (host2.ready()) launch(byId.get(p.last) || books[0].stations[0]);
+    }
+    launcher.onclick = enterSaved;
+    function recall() {
+      reset2();
+      coast.recall();
+      note2("2P 已集合");
+    }
+    function link2(parent, id, single) {
+      const st = byId.get(id);
+      if (!st) return;
+      const b = document.createElement("button");
+      b.className = "course-item";
+      b.dataset.course = "archipelago";
+      b.textContent = single ? "在 3D 地图中定位这个知识点" : `进入本章地图 · 已点亮 ${lit(st.ch)} / ${st.ch.stations.length}`;
+      b.onclick = () => {
+        host2.closeBook();
+        launch(single ? st : first(st.ch));
+      };
+      parent.appendChild(b);
+    }
+    function credit(id) {
+      const q = questions.get(id);
+      if (!q) return;
+      const result = progress.answer(q);
+      if (!result) return;
+      if (result.flag) earn(data, 3);
+      if (enabled2 && result.st.ch === chapter && done(result.st)) {
+        coast.refresh(focus2);
+        status();
+        if (!passed(chapter)) p.last = first(chapter).id;
+        else if (chapters[chapter.order + 1]) p.last = first(chapters[chapter.order + 1]).id;
+      }
+      persist();
+      return result;
+    }
+    const short = (st) => st.name.replace(/^语文园地[一二三四五六七八九十]+·/, "");
+    const mark = (st) => done(st) ? "✓" : String(st.number).padStart(2, "0");
+    const finished = (b) => b.chapters.filter(passed).length;
+    function mapGraphic(b, pick, mini = false) {
+      const dx = 92, dy = 81, w = dx * b.columns, h = dy * b.rows;
+      const coords = (c) => [(c.x / 85 + 0.5) * dx, (b.rows - 0.5 + c.z / 85) * dy];
+      const points = b.chapters.map((c) => coords(c).join(",")).join(" ");
+      return `<svg viewBox="0 0 ${w} ${h}" aria-label="${esc(b.name)}航线" role="img" class="at-chart">
+      <path d="M0 0H${w}V${h}H0Z" fill="none"/>
+      <polyline points="${points}" fill="none" stroke="#fbebbc" stroke-width="6" stroke-linejoin="round"/>
+      <polyline points="${points}" fill="none" stroke="#925730" stroke-width="2" stroke-dasharray="4 3"/>
+      ${b.chapters.map((c) => {
+        const [x, y] = coords(c), on = c === pick, win2 = passed(c);
+        return `<g transform="translate(${x} ${y})" ${mini ? "" : `data-at="pick:${c.index}"`}>
+        ${on ? '<circle r="30" fill="none" stroke="white" stroke-dasharray="4 3" stroke-width="2.8"/>' : ""}
+        <ellipse cy="4" rx="26" ry="20" fill="#236d7d"/><ellipse rx="26" ry="20" fill="#f7d294"/>
+        <ellipse cy="-3" rx="23" ry="18" fill="${win2 ? "#ffce55" : on ? "#fff4d5" : c.type === "旧版" ? "#b7cbe2" : "#91dcad"}" stroke="#206770" stroke-width="1.5"/>
+        <text y="3" text-anchor="middle" fill="#123f50" font-size="${mini ? 21 : 16}" font-weight="900">${win2 ? "✓" : c.index + 1}</text>
+        ${mini ? "" : `<text y="34" text-anchor="middle" fill="#fff" stroke="#136675" stroke-width="3" paint-order="stroke" font-size="10.5" font-weight="700">${esc(c.badge)}</text>`}</g>`;
+      }).join("")}
+      ${mini ? actors.map((_, i) => `<circle id="at-dot${i}" r="6" stroke="#fff" stroke-width="2.5" fill="${i ? "#ed6e27" : "#1462e5"}"/>`).join("") : ""}</svg>`;
+    }
+    function status() {
+      by2("at-progress").innerHTML = `${illustration(artwork)}<span><small>${esc(book.name)} · 已过 ${finished(book)}/${book.chapters.length} 关</small><strong>${esc(chapter.name)}</strong><span class="at-bar"><i style="width:${100 * lit(chapter) / chapter.stations.length}%"></i></span><small>${places} ${lit(chapter)} / ${chapter.stations.length}　·　${esc(focus2.domain)}</small></span>`;
+      by2("at-mini").innerHTML = mapGraphic(book, chapter, true);
+      for (const b of labelNodes) b.remove();
+      for (const b of hud.querySelectorAll(".at-crossing")) b.remove();
+      for (const c of chapter.neighbours) {
+        const b = document.createElement("span");
+        b.className = "at-crossing";
+        b.textContent = `${c.index > chapter.index ? "下一岛" : "上一岛"} · ${c.badge}`;
+        const fraction = (chapter.radius + 0.6) / Math.hypot(c.x - chapter.x, c.z - chapter.z);
+        b.anchor = { x: chapter.x + (c.x - chapter.x) * fraction, y: 0, z: chapter.z + (c.z - chapter.z) * fraction };
+        by2("at-tags").append(b);
+      }
+      labelNodes = chapter.stations.map((st) => {
+        const b = document.createElement("button");
+        b.className = "at-pin" + (st === focus2 ? " at-selected" : "") + (done(st) ? " at-lit" : "");
+        b.dataset.at = "topic:" + st.id;
+        b.innerHTML = `<b>${mark(st)}</b><span>${esc(short(st))}</span>`;
+        b.title = st.name;
+        by2("at-tags").append(b);
+        return b;
+      });
+      scenario = "";
+    }
+    function labels() {
+      hud.classList.toggle("at-touch", tablet.touch);
+      const hits = actors.map((a) => a.near), shared = duo2() && hits[0] && hits[0] === hits[1], key = hits.map((s) => s?.id || "-").join("/") + focus2.id + tablet.touch;
+      if (scenario !== key) {
+        scenario = key;
+        const nearby = shared ? hits.slice(0, 1) : hits;
+        by2("at-target").innerHTML = `<div class="at-actions">${nearby.map((st, i) => st ? cmd("interact:" + i, `${duo2() && !shared ? `<b class="at-team${i}">${i + 1}P</b>` : ""}<span>${done(st) ? "复习" : shared ? "一起挑战" : "挑战"} · ${esc(short(st))}</span>${tablet.touch ? "" : `<kbd>${shared ? "E / Enter" : i ? "Enter" : "E"}</kbd>`}`, "at-gold") : "").join("")}
+        ${cmd("chapter", `本章 ${chapter.stations.length} 站`)}${!hits.includes(focus2) ? cmd("locate", "定位目标") : ""}${duo2() && !tablet.touch ? cmd("recall", "集合") : ""}</div>
+        ${tablet.touch ? "" : `<small>移动 ${duo2() ? "WASD / 方向键" : "WASD 或方向键"}　跳跃 ${duo2() ? "空格 / 斜杠" : "空格"}　M 地图　G ${cn2 ? "游艺坊" : "游乐港"}</small>`}`;
+      }
+      const reserved = [], positions = actors.map((a) => coast.project(a.pos, en ? 3.12 : cn2 ? 2.17 : 2.52));
+      const statusBox = by2("at-progress").getBoundingClientRect(), miniBox = by2("at-mini").getBoundingClientRect(), actions = by2("at-target").getBoundingClientRect();
+      const blocked = (x, y, half) => y < 85 || y > actions.top - 10 || x - half < statusBox.right + 6 && y < statusBox.bottom + 54 || x + half > miniBox.left - 6 && y < miniBox.bottom + 54;
+      const overlap = duo2() && Math.abs(positions[0].y - positions[1].y) < 34 && Math.abs(positions[0].x - positions[1].x) < 44;
+      const separation = duo2() ? Math.hypot(actors[0].pos.x - actors[1].pos.x, actors[0].pos.z - actors[1].pos.z) : 0;
+      for (const [i, a] of actors.entries()) {
+        const cx = 92 * (0.5 + a.pos.x / 85), cy = 81 * (book.rows - 0.5 + a.pos.z / 85);
+        const dot2 = by2("at-dot" + i);
+        dot2.setAttribute("cx", cx + (duo2() && separation < 11 ? i ? 6 : -6 : 0));
+        dot2.setAttribute("cy", cy);
+        const pos = positions[i], tag2 = tagNodes[i];
+        const x = overlap ? (positions[0].x + positions[1].x) * 0.5 + (i ? 22 : -22) : pos.x;
+        tag2.hidden = !duo2() || !pos.visible;
+        tag2.style.transform = `translate(${Math.round(x)}px,${Math.round(pos.y) - 6}px) translate(-50%,-100%)`;
+        reserved.push([x, pos.y + 25]);
+      }
+      for (const b of hud.querySelectorAll(".at-crossing")) {
+        const p2 = coast.project(b.anchor, 2.3);
+        b.hidden = !p2.visible || p2.x < 80 || p2.x > innerWidth - 80 || blocked(p2.x, p2.y, 80) || reserved.some(([x, y]) => Math.abs(x - p2.x) < 112 && Math.abs(y - p2.y) < 80);
+        if (!b.hidden) {
+          b.style.transform = `translate(${Math.round(p2.x)}px,${Math.round(p2.y)}px) translate(-50%,-100%)`;
+          reserved.push([p2.x, p2.y]);
+        }
+      }
+      const candidates = chapter.stations.map((s, i) => ({ s, i, d: Math.hypot(s.x - actors[0].pos.x, s.z - actors[0].pos.z) })).sort((a, b) => (b.s === focus2) - (a.s === focus2) || a.d - b.d);
+      for (const { s, i, d } of candidates) {
+        const pos = coast.project({ x: s.x, y: 0, z: s.z }, 2.62), el2 = labelNodes[i];
+        const width = innerWidth < 650 ? 126 : 184;
+        const hide = d > 36 || !pos.visible || pos.x < width * 0.5 || pos.x > innerWidth - width * 0.5 || blocked(pos.x, pos.y, width * 0.5) || reserved.some(([x, y]) => Math.abs(x - pos.x) < width && Math.abs(y - pos.y) < 57);
+        el2.hidden = hide;
+        if (hide) continue;
+        el2.style.transform = `translate(${Math.round(pos.x)}px,${Math.round(pos.y)}px) translate(-50%,-100%)`;
+        reserved.push([pos.x, pos.y]);
+      }
+    }
+    function focusChapter(c) {
+      chapter = c;
+      focus2 = first(c);
+      coast.refresh(focus2);
+      p.last = focus2.id;
+      persist();
+      status();
+      note2(c.name);
+    }
+    function frame2(dt) {
+      if (!enabled2) return false;
+      if (surveying && !panel.open) {
+        overviewFrame(dt);
+        return true;
+      }
+      if (!ready()) return true;
+      for (const [i, a] of actors.entries()) {
+        const pad = padAxes[i];
+        let x = pad?.x || 0, y = -(pad?.y || 0);
+        const wasd = i === 0, arrows = i === 1 || !duo2();
+        if (wasd) {
+          x += Number(keys.has("KeyD")) - Number(keys.has("KeyA"));
+          y += Number(keys.has("KeyW")) - Number(keys.has("KeyS"));
+        }
+        if (arrows) {
+          x += Number(keys.has("ArrowRight")) - Number(keys.has("ArrowLeft"));
+          y += Number(keys.has("ArrowUp")) - Number(keys.has("ArrowDown"));
+        }
+        const touch = tablet.movement(i, a.pos, coast.yaw, x || y, dt);
+        coast.travel(i, x + (touch?.x || 0), y + (touch?.y || 0), touch?.run || pad?.run || keys.has(i ? "ShiftRight" : "ShiftLeft"), dt);
+      }
+      padAxes = [];
+      const now = coast.render(dt);
+      if (now !== chapter) focusChapter(now);
+      labels();
+      return true;
+    }
+    function interact(i) {
+      const st = actors[i]?.near;
+      if (st && ready()) topic(st.id);
+    }
+    function dialog2(kind, title, subtitle, content, back2 = "close", selected = "") {
+      reset2();
+      screen2 = kind;
+      host2.stop?.();
+      if (kind !== "quiz") round = null;
+      if (kind !== "topic") reading = null;
+      panel.className = kind === "list" ? "at-stations" : "at-" + kind;
+      panel.setAttribute("aria-label", title);
+      panel.innerHTML = `<header>${back2 !== "close" ? cmd(back2, "‹ 返回", "at-back") : ""}<div><small>${esc(subtitle)}</small><h2>${esc(title)}</h2></div>${cmd("close", "×", "at-x")}</header><main>${saved ? "" : '<p class="at-alert">暂时无法写入本地存档。</p>'}${content}</main>`;
+      if (!panel.open) panel.showModal();
+      const el2 = selected && panel.querySelector(selected) || panel.querySelector("main button:not(:disabled)") || panel.querySelector("button");
+      el2?.focus({ preventScroll: true });
+    }
+    function map(b = book, c = b === book ? chapter : resume(b).ch) {
+      panelBook = b;
+      mapChapter = c;
+      search = "";
+      const cleared = chapters.filter(passed).length;
+      const core = b.chapters.length - b.extra;
+      const other = [...new Set(b.chapters.map((u) => u.type).filter((t) => t !== "正课"))].map((t) => `${t} ${b.chapters.filter((u) => u.type === t).length}`).join(" · ");
+      dialog2(
+        "map",
+        "教材大地图",
+        `${books.length} 册 · 总进度 ${cleared} / ${chapters.length} 关`,
+        `<div class="at-filter"><label>年级<select id="at-grade">${[...new Set(books.map((v) => v.grade))].map((g) => `<option ${g === b.grade ? "selected" : ""}>${g}</option>`).join("")}</select></label>
+      <label>册次<select id="at-book">${books.filter((v) => v.grade === b.grade).map((v) => `<option value="${v.index}" ${v === b ? "selected" : ""}>${esc(v.volume)}</option>`).join("")}</select></label>
+      <input type="search" id="at-search" placeholder="搜全科章节、知识点或编号" aria-label="搜索教材群岛"></div>
+      <div class="at-layout"><section><div class="at-water">${mapGraphic(b, c)}</div>
+      <div class="at-bookline">${cmd("prev", "‹ 上一册", "", b.index === 0)}<b>${esc(b.name)} · ${finished(b)}/${b.chapters.length}</b>${cmd("next", "下一册 ›", "", b.index === books.length - 1)}</div>
+      <p><b>正课 ${core}${other ? " · " + esc(other) : ""}</b>　沿桥步行或点章节选岛。点亮全岛站点获得章旗。</p>
+      ${math2 && b.name === "六年级下册" ? "<p>本册目录保留第 3、4、6 单元。负数、百分数和鸽巢问题在六年级上册，可从上方搜索。</p>" : ""}
+      ${cmd("land:" + first(c).id, "登岛 · " + esc(c.badge), "at-gold at-wide")}</section>
+      <div id="at-units"></div></div><div id="at-results" hidden></div>
+      <div class="at-mapfoot"><p class="at-source">肖杨 · cn-math-taxonomy · CC BY-NC 4.0<br>按册次和章节划分，沿用资料库编号。</p>${cmd("classic", "返回经典地图")}</div>`
+      );
+      const list = by2("at-units");
+      list.innerHTML = b.chapters.map((u) => cmd("pick:" + u.index, `<b>${passed(u) ? "✓ " : ""}${esc(u.badge)}</b><span>${esc(u.caption)}<small>${lit(u)}/${u.stations.length} 站 · ${u.stations.reduce((n, s) => n + s.questions.length, 0)} 题</small></span><em>›</em>`, u === c ? "at-chosen" : "")).join("");
+      const chosen = list.querySelector(".at-chosen");
+      chosen.focus({ preventScroll: true });
+      list.scrollTop = Math.max(0, chosen.offsetTop - list.offsetTop - list.clientHeight / 2 + 26);
+      by2("at-grade").onchange = (e) => map(books.find((v) => v.grade === e.target.value));
+      by2("at-book").onchange = (e) => map(books[+e.target.value]);
+      by2("at-search").oninput = (e) => {
+        search = e.target.value.trim().toLowerCase();
+        const box = by2("at-results");
+        box.hidden = !search;
+        panel.querySelector(".at-layout").hidden = !!search;
+        if (!search) return;
+        const matches = [...byId.values()].filter((s) => [s.id, s.name, s.ch.book.name, s.chapter, s.section, s.domain].join(" ").toLowerCase().includes(search));
+        box.innerHTML = `<p>找到 ${matches.length} 个知识点${matches.length > 100 ? "，显示前 100 个，请输入更具体的关键词。" : ""}</p>` + matches.slice(0, 100).map((s) => cmd("land:" + s.id, `<b>${done(s) ? "✓ " : ""}${esc(s.name)}</b><small>${esc(s.ch.book.name)} · ${esc(s.chapter)} · ${s.id}</small>`)).join("");
+      };
+    }
+    function chapterList(c = chapter) {
+      mapChapter = c;
+      panelBook = c.book;
+      dialog2(
+        "list",
+        c.name,
+        `${c.book.name} · ${lit(c)} / ${c.stations.length} 站 · ${c.type}`,
+        `<div class="at-info">${illustration(artwork)}<div><b>${passed(c) ? "本章已通关" : "点亮全岛，升起章旗"}</b><p>每站都可独立挑战，离开时保留已答对的题。第一次完成本章额外获得 3 ${site2.unit}。</p></div></div>
+      <div class="at-list">${c.stations.map((st) => cmd("land:" + st.id, `<b>${mark(st)}</b><span>${esc(st.name)}<small>${esc(st.domain)} · ${count(st)}/${st.questions.length} 题${data.learned["topic:" + st.id] && !count(st) ? " · 曾练习" : ""}</small></span><em>定位 ›</em>`, st === focus2 ? "at-chosen" : "")).join("")}</div>
+      <div class="at-row">${cmd("land:" + first(c).id, "前往本章", "at-gold")}${cmd("topic:" + first(c).id, passed(c) ? "再练本章" : "继续挑战")}</div>`,
+        "mapbook",
+        ".at-row button"
+      );
+    }
+    function topic(id) {
+      const st = byId.get(id);
+      if (!st) return;
+      if (!enabled2 || st.ch !== chapter || !actors.some((a) => a.near === st)) launch(st);
+      if (!enabled2) return;
+      focus2 = st;
+      p.last = id;
+      coast.refresh(st);
+      status();
+      persist();
+      reading = st;
+      dialog2(
+        "topic",
+        st.name,
+        `${book.name} · ${chapter.name} · 第 ${st.number} 站`,
+        `<div class="at-info">${illustration(done(st) ? "cup" : "book")}<div><b>${esc(st.domain)} · ${count(st)} / ${st.questions.length} 题</b><p>${esc(st.goal)}</p></div></div>
+      <ul>${st.skills.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+      ${st.needs.length ? `<h3>先修知识</h3><div class="at-row">${st.needs.map((n) => cmd("topic:" + n, esc(byId.get(n).name))).join("")}</div>` : ""}
+      <div class="at-row">${cmd("begin", done(st) ? "再练一次" : `开始挑战 · ${st.questions.length - count(st)} 题`, "at-gold")}${cmd("chapter", "全章站点")}</div>`,
+        "chapter",
+        "[data-at=begin]"
+      );
+    }
+    function begin() {
+      const st = reading;
+      if (!st) return;
+      const todo = st.questions.filter((q) => !p.solved[q.id]);
+      round = { st, items: shuffle(todo.length ? todo : st.questions), practice: !todo.length, index: 0, locked: false, errors: 0, flag: false };
+      ask();
+    }
+    function ask() {
+      const r = round, q = r.items[r.index], st = r.st;
+      r.locked = false;
+      r.opts = shuffle(q.o.map((_, i) => i));
+      const img = q.fig ? `<img class="at-figure" alt="题目配图" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(q.fig)}">` : "";
+      dialog2(
+        "quiz",
+        st.name,
+        `${book.name} · ${chapter.badge} · 第 ${r.index + 1} / ${r.items.length} 题`,
+        `<div class="at-ask"><h3>${esc(q.q)}</h3>${img}</div><div class="at-answers">${r.opts.map((idx, i) => cmd("answer:" + i, `<b>${i + 1}</b><span>${esc(q.o[idx])}</span>`)).join("")}</div>
+      <div id="at-feedback" role="status"></div><div class="at-row">${cmd("paper", "手写板")}${host2.say ? cmd("say", "重听") : ""}${cmd("hint", "提示")}</div>`,
+        "chapter",
+        ".at-answers button"
+      );
+      if (en) speak(q);
+    }
+    function speak(q) {
+      const text = en ? (q.q + " " + q.o.join(". ")).match(/[a-zA-Z][a-zA-Z0-9 .,?!’'-]*/g)?.join(" ") : q.q;
+      if (text) host2.say?.(text);
+    }
+    function answer(i) {
+      const r = round;
+      if (!r || r.locked || !Number.isInteger(r.opts[i])) return;
+      const q = r.items[r.index], ok = r.opts[i] === q.a;
+      r.locked = true;
+      r.correct = ok;
+      lockTime = performance.now() + 220;
+      const inputs = panel.querySelectorAll(".at-answers button");
+      inputs.forEach((b, k) => {
+        b.disabled = true;
+        if (r.opts[k] === q.a) b.classList.add("at-right");
+        else if (i === k) b.classList.add("at-wrong");
+      });
+      if (ok) {
+        const outcome = credit(q.id);
+        if (outcome?.flag) r.flag = true;
+        window.islandPlay.studied("topic:" + r.st.id);
+        host2.sound?.("win");
+      } else r.errors++;
+      const feedback = by2("at-feedback");
+      feedback.innerHTML = `<div class="at-explain"><b>${ok ? "答对了！" : "再想一想 · 正确答案是 " + esc(q.o[q.a])}</b><p>${esc(q.e)}</p></div>${cmd("continue", ok ? r.index + 1 === r.items.length ? "查看成果" : "下一题 →" : "重试这道题", "at-gold")}`;
+      feedback.querySelector("button").focus({ preventScroll: true });
+      feedback.scrollIntoView({ block: "nearest" });
+    }
+    function advance() {
+      const r = round;
+      if (!r?.locked) return;
+      if (!r.correct) return ask();
+      if (++r.index < r.items.length) return ask();
+      const st = r.st, ch = st.ch;
+      round = null;
+      const cleared = passed(ch), other = chapters[ch.order + 1], next = cleared ? other && first(other) : first(ch);
+      const target = next || st;
+      focus2 = cleared ? st : target;
+      p.last = target.id;
+      persist();
+      coast.refresh(focus2);
+      status();
+      dialog2(
+        "success",
+        cleared ? "章旗已升起！" : "知识站已点亮",
+        `${ch.book.name} · ${ch.name}`,
+        `<div class="at-info">${illustration(cleared ? "cup" : "star")}<div><b>${esc(st.name)}</b><p>${count(st)} / ${st.questions.length} 题 · 本章 ${lit(ch)}/${ch.stations.length} 站${r.flag ? ` · 章旗奖励 +3 ${site2.unit}` : ""}</p></div></div>
+      ${next ? `<p>${cleared ? "下一关" : "下一站"} · ${esc(target.ch.book.name)}　${esc(target.ch.name)}</p>` : "<p>已到达最后一座岛。打开大地图可以回顾其他章节。</p>"}
+      <div class="at-row">${next ? cmd("land:" + target.id, (cleared ? "下一关" : "下一站") + " · " + esc(target.name), "at-gold") : cmd("map", "大地图", "at-gold")}${cmd("close", "继续探索")}${cmd("topic:" + st.id, "重练")}</div>`,
+        "chapter",
+        ".at-gold"
+      );
+    }
+    function action(key) {
+      if (!enabled2 || tablet.active || window.islandPlay?.active) return;
+      const [op, arg] = key.split(":");
+      if (!panel.open && hud.contains(document.activeElement)) document.activeElement.blur();
+      if (op === "view") return survey(!surveying);
+      if (surveying) survey(false);
+      if (op === "classic") leave();
+      else if (op === "map") map();
+      else if (op === "mapbook") map(panelBook, mapChapter);
+      else if (op === "chapter") chapterList();
+      else if (op === "pick") chapterList(panelBook.chapters[+arg]);
+      else if (op === "prev" || op === "next") {
+        const b = books[panelBook.index + (op === "next" ? 1 : -1)];
+        if (b) map(b);
+      } else if (op === "land") launch(byId.get(arg));
+      else if (op === "locate") launch(focus2);
+      else if (op === "topic") topic(arg);
+      else if (op === "close") close2();
+      else if (op === "begin") begin();
+      else if (op === "answer") answer(+arg);
+      else if (op === "continue") advance();
+      else if (op === "recall") recall();
+      else if (op === "interact") interact(+arg);
+      else if (op === "paper") tablet.write();
+      else if (op === "say" && round) speak(round.items[round.index]);
+      else if (op === "hint" && round && !round.locked) by2("at-feedback").textContent = round.st.goal;
+      else if (op === "club") window.islandPlay.open();
+    }
+    for (const root of [panel, hud]) root.addEventListener("click", (e) => {
+      const button = e.target.closest("[data-at]");
+      if (!button || button.disabled) return;
+      action(button.dataset.at);
+    });
+    function back() {
+      if (screen2 === "list") map(panelBook, mapChapter);
+      else if (screen2 && screen2 !== "map") chapterList();
+      else if (screen2) close2();
+      else map();
+    }
+    panel.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      back();
+    });
+    function navigate(direction) {
+      const buttons = [...panel.querySelectorAll("button:not(:disabled)")].filter((b) => b.getClientRects().length);
+      if (!buttons.length) return;
+      const navIndex = (buttons.indexOf(document.activeElement) + direction + buttons.length) % buttons.length;
+      buttons[navIndex].focus({ preventScroll: true });
+      buttons[navIndex].scrollIntoView({ block: "nearest" });
+    }
+    function handlePads(pads2, dt) {
+      if (!enabled2 || window.islandPlay?.active || tablet.active) return false;
+      padAxes = [];
+      const tap = (k) => pads2.some((x) => x.tap(k)) && !pads2.some((x) => x.wasDown(k));
+      if (surveying) {
+        if (tap(1) || tap(10) || tap(0)) survey(false);
+        else if (tap(9) || tap(5)) {
+          survey(false);
+          map();
+        }
+        return true;
+      }
+      if (!panel.open && tap(10)) {
+        survey(true);
+        return true;
+      }
+      if (tap(1)) {
+        back();
+        return true;
+      }
+      if (tap(8)) {
+        if (ready()) window.islandPlay.open();
+        return true;
+      }
+      if (tap(9)) {
+        if (screen2 === "map") close2();
+        else map();
+        return true;
+      }
+      if (panel.open) {
+        if (performance.now() < lockTime) return true;
+        if (screen2 === "map" && (tap(4) || tap(5))) {
+          action(tap(4) ? "prev" : "next");
+          return true;
+        }
+        if (tap(0) && panel.contains(document.activeElement)) {
+          document.activeElement.click();
+          return true;
+        }
+        if (tap(2) && screen2 === "map") {
+          action("land:" + first(mapChapter).id);
+          return true;
+        }
+        const stick = pads2.find((p2) => Math.max(Math.abs(p2.x), Math.abs(p2.y)) > 0.48);
+        const dir = stick ? Math.sign(Math.abs(stick.x) > Math.abs(stick.y) ? stick.x : stick.y) : 0;
+        if (dir && (dir !== lastStick || performance.now() > hold)) {
+          navigate(dir);
+          hold = performance.now() + (dir === lastStick ? 155 : 350);
+        }
+        lastStick = dir;
+        return true;
+      }
+      if (tap(4)) {
+        chapterList();
+        return true;
+      }
+      if (tap(5)) {
+        map();
+        return true;
+      }
+      if (tap(3) && duo2()) {
+        recall();
+        return true;
+      }
+      if (tap(11)) trick();
+      for (const pad of pads2) {
+        if (pad.tap(2)) {
+          interact(pad.id);
+          if (panel.open) break;
+        }
+        if (pad.tap(0)) coast.jump(pad.id);
+        if (pad.rx || pad.ry) coast.look(pad.rx * dt * 360, pad.ry * dt * 342);
+        padAxes[pad.id] = pad;
+      }
+      return true;
+    }
+    window.addEventListener("keydown", (e) => {
+      if (tablet.active || window.islandPlay?.active || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!enabled2) {
+        if (e.code === "KeyJ" && !e.repeat && host2.ready()) enterSaved();
+        return;
+      }
+      const k = e.code;
+      e.stopImmediatePropagation();
+      if (panel.open) {
+        if (k === "Escape") {
+          e.preventDefault();
+          if (!e.repeat) back();
+          return;
+        }
+        if (e.target.closest?.("select,input") || k === "Tab") return;
+        if (k.startsWith("Arrow")) {
+          e.preventDefault();
+          navigate(["ArrowLeft", "ArrowUp"].includes(k) ? -1 : 1);
+          return;
+        }
+        if (e.repeat || performance.now() < lockTime) {
+          e.preventDefault();
+          return;
+        }
+        if (round && /^Digit[1-4]$/.test(k)) answer(+k.at(-1) - 1);
+        else if (k === "KeyM") map();
+        else if (k === "KeyE") document.activeElement?.click();
+        return;
+      }
+      if (k === "Tab") return;
+      if ((k === "Enter" || k === "Space") && e.target.closest?.("#at-hud button") && e.target.matches(":focus-visible")) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      if (k === "KeyV") {
+        survey(!surveying);
+        return;
+      }
+      if (surveying) {
+        survey(false);
+        if (k === "KeyM") map();
+        return;
+      }
+      if (k === "Escape" || k === "KeyM") map();
+      else if (k === "KeyB") chapterList();
+      else if (k === "KeyG") window.islandPlay.open();
+      else if (k === "KeyZ") trick();
+      else if (k === "KeyR" && duo2()) recall();
+      else if (k === "Space") coast.jump(0);
+      else if (k === "Slash" && duo2()) coast.jump(1);
+      else if (k === "KeyE" || k === "Enter") interact(duo2() && k === "Enter" ? 1 : 0);
+      else keys.add(k);
+    }, true);
+    window.addEventListener("keyup", (e) => keys.delete(e.code), true);
+    window.addEventListener("blur", () => {
+      if (enabled2) reset2();
+    });
+    window.addEventListener("resize", () => {
+      overviewWidth = 0;
+      if (enabled2) reset2();
+    });
+    document.addEventListener("visibilitychange", () => {
+      overviewWidth = 0;
+      if (enabled2) reset2();
+    });
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!ready() || tablet.touch) return;
+      e.stopImmediatePropagation();
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+      }
+    }, true);
+    canvas.addEventListener("pointermove", (e) => {
+      if (!ready() || tablet.touch || e.pointerId !== drag?.id) return;
+      e.stopImmediatePropagation();
+      coast.look(e.clientX - drag.x, e.clientY - drag.y);
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+    }, true);
+    for (const k of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(k, (e) => {
+      if (e.pointerId === drag?.id) drag = null;
+    }, true);
+    canvas.addEventListener("wheel", (e) => {
+      if (!ready()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      coast.zoom(Math.exp(e.deltaY * 1e-3));
+    }, { capture: true, passive: false });
+    return { get active() {
+      return enabled2;
+    }, get question() {
+      return round?.items[round.index]?.q;
+    }, ready, start: start2, enter: enterSaved, leave, frame: frame2, reset: reset2, link: link2, topic, credit, handlePads, trick };
+  }
+
+  // play.css
+  var play_default = ":host{display:block;width:100%;min-width:0;text-align:left;letter-spacing:normal;touch-action:pan-y;color-scheme:light;--ink:#123449;--sea:#096d71;--mist:#e3f3ee;--paper:#fffefa;--gold:#ffca54;--muted:#496676;--p1:#155eb6;--p2:#b0451c;--line:#cbdfdf;--base:system-ui,'PingFang SC','Microsoft YaHei',sans-serif;--heading:'Fredoka','ZCOOL KuaiLe','PingFang SC',sans-serif}\n*{box-sizing:border-box}button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit;border:0;background:none;padding:0;border-radius:10px;position:relative}button:disabled{cursor:default;opacity:.52}button:focus-visible{outline:3px solid var(--sea);outline-offset:3px}button:hover:not(:disabled){filter:brightness(.96)}button:active:not(:disabled){transform:translateY(1px)}\n.ip-shell{background:var(--paper);font:15px/1.55 var(--base);color:var(--ink);border:3px solid var(--ink);border-radius:22px;overflow:hidden;isolation:isolate;user-select:none;-webkit-user-select:none}\n.ip-shell.chinese{--ink:#302e28;--sea:#17614e;--mist:#ebefe1;--line:#d8cdb7;--paper:#fffbf1;--gold:#f2c572;--heading:'Ma Shan Zheng','Kaiti SC',serif}\n.ip-shell.english{--ink:#0c3541;--sea:#086e6d;--mist:#def4ee;--paper:#fbf9f0;--gold:#ffc845}\n.ip-body{max-height:calc(94vh - 6px);max-height:calc(94dvh - 6px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scroll-padding:76px 12px 20px;scrollbar-width:thin}\nh2,h3,h4,p{margin:0}h2,h3{font:700 clamp(21px,3vw,29px)/1.32 var(--heading);overflow-wrap:anywhere}.chinese :is(h2,h3){font-weight:400}h3{font-size:21px;margin-block:12px 7px}p{color:var(--muted);line-height:1.7;margin-top:5px}small{font-size:13px;color:var(--muted)}.sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}\n.ip-flex,.ip-row,.ip-bar,.ip-heading,.ip-bank,.ip-level-dots,.ip-story,.ip-result,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ip-row{justify-content:center;gap:8px}.ip-heading{justify-content:space-between;margin-bottom:18px}.ip-bar{padding:12px 20px;gap:12px;background:var(--ink);color:white;position:sticky;top:0;z-index:8;flex-wrap:nowrap}.ip-brand{font:700 clamp(18px,3vw,24px)/1.3 var(--heading);letter-spacing:.02em}.ip-spacer{flex:1}.ip-bar>svg{width:40px;height:38px}.ip-close{width:36px;height:36px;font-size:23px;line-height:1;border:1px solid #ffffff50;flex:none}.ip-bank{gap:6px;font-size:14px;white-space:nowrap;flex-wrap:nowrap}.ip-bank svg{width:28px;height:28px}.ip-bank b{font-size:20px;color:var(--gold)}\nnav{padding:10px 21px;gap:8px;justify-content:flex-start;border-bottom:1px solid var(--line)}nav button{padding:8px 18px;font-weight:700}nav .ip-selected{background:var(--ink);color:var(--paper)}.ip-new:after{content:'';position:absolute;right:4px;top:4px;width:8px;height:8px;background:#e95c39;border:1px solid white;border-radius:50%}\nmain{padding:20px 24px 22px;background:var(--paper);min-width:0;overflow-wrap:anywhere}.ip-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}.ip-tilegame{background:white;border:1.5px solid var(--line);text-align:left;border-radius:16px;padding:14px 14px 14px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 3px var(--line);transition:border-color .16s,transform .16s}.ip-tilegame:hover:not(:disabled){border-color:var(--sea);transform:translateY(-2px)}.ip-desc{display:grid;gap:4px;min-width:0;flex:1}.ip-desc b{font-size:17px;line-height:1.25}.ip-desc small{line-height:1.5}.ip-kicker{font-size:12px;color:var(--sea);font-weight:750}.ip-cover,.ip-portrait,.ip-medal{display:grid;place-items:center;border-radius:50%;background:#def3ec;flex:none}.ip-cover{width:clamp(54px,7.3vw,80px);aspect-ratio:1}.ip-cover svg{height:auto;width:83%}.ip-tilegame:nth-child(3n+2) .ip-cover{background:#ffedcf}.ip-tilegame:nth-child(3n) .ip-cover{background:#e2f0ff}.ip-recommended{background:linear-gradient(135deg,#eafaf5,#fffefa);border-color:var(--sea)}.ip-level-dots{gap:4px;color:var(--muted);font-size:12px}.ip-level-dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.ip-level-dots i.lit{background:#f4b02c;border:1px solid #dc9217}.ip-level-dots i:last-child{margin-right:4px}.ip-progress{font:600 14px var(--base);color:var(--sea);vertical-align:middle;white-space:nowrap}.ip-btn,.ip-tile{border:1.5px solid var(--line);background:white;color:var(--ink);border-radius:11px;padding:9px 13px;font-weight:650;line-height:1.4;min-height:42px;box-shadow:0 2px var(--line);min-width:0;overflow-wrap:anywhere}.ip-btn:not(:disabled):hover,.ip-tile:hover{border-color:var(--sea)}.ip-primary,.ip-tile.on{background:var(--gold);border-color:var(--ink);box-shadow:0 3px var(--ink)}.ip-active,.ip-tile.ok{background:var(--mist);color:var(--sea);border-color:var(--sea);opacity:1!important}.ip-bar .ip-btn{background:#ffffff14;color:white;border:1px solid #ffffff57;box-shadow:none;min-height:34px;padding:5px 11px}\n.ip-play{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(242px,1fr);align-items:start;gap:20px}.ip-panel{display:grid;gap:14px;min-width:0}.ip-task{font-size:16px;line-height:1.65;font-weight:650;white-space:pre-line}.ip-roles>span{display:inline-flex;gap:5px;align-items:center;font-weight:650;font-size:13px}.ip-pill{display:inline-flex;align-items:center;justify-content:center;font:700 12px/1.45 var(--base);border-radius:6px;padding:1px 6px;vertical-align:middle;white-space:nowrap;flex:none}.ip-b1{background:var(--p1);color:white}.ip-b2{background:var(--p2);color:white}.ip-actions,.ip-builders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ip-actions:empty{display:none}.ip-actions .ip-btn{padding:9px 7px;min-height:46px}.ip-actions .wide{grid-column:1/-1}.ip-feedback,.ip-flash{background:var(--mist);padding:11px 13px;border-radius:12px;font-size:14px;line-height:1.65;color:var(--ink);white-space:pre-line}.ip-flash{margin-bottom:13px;font-weight:650}.ip-warn{background:#ffe8cb;color:#732d0b;padding:9px 16px}.ip-extras{gap:7px}.ip-extras .ip-btn{font-size:13px;flex:1;min-width:55px;padding:7px 5px;min-height:36px}.ip-board{width:100%;min-width:0;display:grid;align-items:center;position:relative;align-self:center;container-type:inline-size}.ip-board svg{max-width:100%;height:auto}.ip-scene{position:relative;width:100%;min-width:0;display:block;overflow:hidden;background:var(--mist);color:var(--ink);padding:clamp(10px,2vw,20px);border-radius:16px;text-align:center}.ip-note{font-size:14px;line-height:1.6;color:var(--muted)}.ip-complete{pointer-events:none;margin:20px auto 0;max-width:630px}.ip-result,.ip-story{padding:clamp(16px,3vw,28px);background:var(--mist);border-radius:18px;gap:20px;flex-wrap:nowrap}.ip-story>div,.ip-result>div{flex:1;min-width:0}.ip-medal{max-width:105px;background:#fff8cb;aspect-ratio:1;animation:pop .38s ease}.ip-medal svg,.ip-portrait svg{width:85%;height:auto}.ip-story>svg{max-width:24%;height:auto}.ip-results{justify-content:center;margin:20px 0 4px}\n.ip-companion{background:var(--mist);border-radius:16px;text-align:center;padding:20px 10px}.ip-companion .ip-flex{justify-content:center}.ip-portrait{margin:auto;background:var(--paper);width:108px;height:108px}.ip-village{border-radius:18px;padding:0 5% 2%;background:linear-gradient(#94dcee 0%,#f6f7d9 30%,#58c7d1 30%,#2489a8 100%);text-align:center;overflow:hidden}.ip-sky{display:flex;align-items:center;justify-content:space-between;padding-left:4%;height:clamp(55px,12cqw,90px);font-size:clamp(13px,3cqw,19px);font-weight:800}.ip-sky svg{width:14%}.ip-lot{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:14% / 17%;border:7px solid #ffde93;overflow:hidden;background:#9ed879;box-shadow:0 7px #b77c50,0 15px #9aede869}.ip-cell{display:grid;place-items:center;width:100%;min-width:0;aspect-ratio:1.35;border:1px dashed #4a995683;color:#27614395;border-radius:0;font-size:20px}.ip-cell.shore{background:#ffe2a5}.ip-cell:hover{background:#fff5b1}.ip-cell svg{height:100%;width:100%;position:absolute;inset:0;filter:drop-shadow(1px 3px 1px #14384b42)}.ip-shore{font-size:13px;color:white;padding:17px 0 3px}.ip-builders .ip-btn{font-size:14px;display:flex;align-items:center;justify-content:center;gap:4px;padding:6px}.ip-builders .ip-btn svg{width:34px;height:34px;flex:none}.ip-builders small{display:block;font-size:12px;font-weight:500}\n.ip-chart{background:#76d3dd;position:relative}.ip-archipelago{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--ink);border-radius:12px;overflow:hidden;margin-bottom:9px}.ip-sea-cell{position:relative;display:flex;align-items:center;justify-content:center;border:1px dashed #20778b77;background:#a5e2e3;aspect-ratio:1.3}.ip-sea-cell small{position:absolute;left:3px;top:0;font:700 11px/1.4 var(--base)}.ip-sea-cell svg{position:absolute;max-width:75%;height:85%;top:11%;left:13%}.ip-goal1{box-shadow:inset 0 0 0 4px var(--p1);background:#bbdaff}.ip-goal2{box-shadow:inset 0 0 0 4px var(--p2);background:#ffcc9b}.ip-boat{z-index:1;color:white;border:2px solid white;border-radius:50%;padding:4px;font-size:clamp(11px,3cqw,17px);box-shadow:0 2px var(--ink)}.ip-label-1,.ip-label-2{background:var(--paper);border-radius:12px;padding:4px 11px;font-size:14px}.ip-label-1{color:var(--p1)}.ip-label-2{color:var(--p2)}.ip-market{margin-bottom:15px}\n.ip-footnote,footer{font-size:13px;color:var(--muted);line-height:1.75}footer{border-top:1px solid var(--line);background:var(--paper);padding:12px 22px}footer span{display:inline-block}.ip-body [data-p1],.ip-body [data-p2]{outline:3px solid var(--p1)!important;outline-offset:1px}.ip-body [data-p2]{outline-color:var(--p2)!important}.ip-body [data-p1][data-p2]{outline-color:var(--p1)!important;box-shadow:inset 0 0 0 3px var(--p2)!important}.ip-body .ip-cell:is([data-p1],[data-p2]){outline-offset:-4px}\n.ip-market{padding:10px 16px;border-radius:16px;background:#173d52;gap:12px}.ip-market svg{width:65px;height:65px}.ip-market button:disabled{opacity:.76}\n.ip-diorama{display:block;width:min(100%,840px);height:auto;max-height:58vh;object-fit:contain;border-radius:18px;margin:auto;background:#82d9e4}\n.ip-board [data-act]{cursor:pointer;touch-action:manipulation}.ip-board [data-act][disabled]{cursor:default}\n@keyframes pop{from{opacity:.4;transform:scale(.66) rotate(-15deg)}to{opacity:1;transform:none}}\n@media(max-width:900px){.ip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:15px}.ip-play{gap:14px;grid-template-columns:minmax(0,1.7fr) minmax(218px,1fr)}.ip-panel{gap:10px}.ip-brand{font-size:19px}.ip-task{font-size:15px}.ip-bar{padding:10px 14px}.ip-portrait{width:76px;height:76px}.ip-tilegame{padding:12px}}\n@media(max-width:700px){.ip-play{display:flex;flex-direction:column;gap:12px}.ip-panel{width:100%}.ip-board{align-self:auto}.ip-bar{padding:9px;gap:6px}.ip-bank{font-size:12px;gap:3px}.ip-bank b{font-size:16px}.ip-bank svg,.ip-bar>svg{width:22px;height:22px}.ip-brand{font-size:16px}.ip-btn{font-size:14px}.ip-heading{margin-bottom:11px;gap:8px}.ip-heading h2{font-size:21px}.ip-heading p{font-size:14px}.ip-levels .ip-btn{min-height:34px;padding:6px 9px;font-size:13px}main{padding:12px}.ip-grid{gap:11px}.ip-extras .ip-btn{min-height:39px}.ip-tilegame{gap:10px}.ip-actions .ip-btn{min-height:42px}.ip-builders{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ip-builders .ip-btn{font-size:12px;flex-wrap:wrap}.ip-builders .ip-btn svg{width:26px;height:26px}.ip-desc b{font-size:16px}.ip-desc small{font-size:12px}nav{gap:3px;padding:9px 8px}nav button{padding:8px 3px;flex:1;font-size:14px;white-space:nowrap}nav button:first-child{flex:1.32}.ip-level-dots{font-size:11px}.ip-results{gap:7px;margin-top:12px}.ip-result{gap:10px;padding:14px}.ip-medal{max-width:58px}footer{padding:10px 12px;font-size:12px}.ip-story{gap:8px}.ip-story p,.ip-result p{font-size:14px}}\n@media(max-width:545px){.ip-grid{grid-template-columns:minmax(0,1fr)}.ip-cover{width:64px}.ip-tilegame{padding:10px}.ip-companion{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:9px;text-align:left;padding:12px}.ip-companion .ip-flex{justify-content:flex-start}.ip-companion h3{margin:0}.ip-portrait{grid-row:span 2;width:68px;height:68px}.ip-companion .ip-btn{padding:7px 9px}.ip-sea-cell small{font-size:9px}.ip-boat{padding:3px}.ip-label-1,.ip-label-2{font-size:12px}}\n@media(max-width:380px){.ip-bar>svg,.ip-bank svg{display:none}.ip-brand{font-size:14px}.ip-bar .ip-btn{font-size:12px;padding-inline:7px}.ip-actions .ip-btn{font-size:13px}.ip-scene{padding:9px}.ip-pill{font-size:11px;padding:1px 4px}}\n.tablet :is(nav button,.ip-btn,.ip-close,.ip-extras .ip-btn,.ip-levels .ip-btn){min-height:44px;min-width:44px;touch-action:manipulation}\n.tablet .ip-actions .ip-btn{min-height:53px}.tablet .ip-roles{gap:12px}.tablet .ip-pill{font-size:14px;min-height:23px}\n@media(orientation:portrait) and (min-width:701px){.tablet .ip-play{display:flex;flex-direction:column}.tablet .ip-board,.tablet .ip-panel{width:100%;max-width:650px;align-self:center}.tablet .ip-actions,.tablet .ip-builders{grid-template-columns:repeat(3,minmax(0,1fr))}.tablet .ip-play{gap:14px}.tablet .ip-panel{gap:12px}.tablet .ip-flex.ip-roles{justify-content:center}.tablet .ip-board .ip-scene>svg{max-height:39vh}}\n@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n";
+
+  // home.js
+  function preview(host2, lot, angle, canvas, site3) {
+    const T5 = window.THREE, renderer = host2.renderer();
+    const scene = new T5.Scene(), camera = new T5.OrthographicCamera(-8, 8, 5.79, -5.79, 0.1, 90);
+    scene.background = new T5.Color(8575460);
+    camera.position.set(Math.sin(angle) * 14, 12, Math.cos(angle) * 14);
+    camera.lookAt(0, 0, 0);
+    const modern = !!T5.SRGBColorSpace;
+    const sun = new T5.DirectionalLight(16773590, modern ? 1.69 : 0.57);
+    sun.position.set(5, 12, 7);
+    scene.add(sun, new T5.HemisphereLight(16054783, 11771040, modern ? 1.72 : 0.61));
+    const materials2 = /* @__PURE__ */ new Map();
+    const shapes = { box: new T5.BoxGeometry(), ball: new T5.SphereGeometry(0.5, 12, 10), cylinder: new T5.CylinderGeometry(0.5, 0.5, 1, 12), roof: new T5.ConeGeometry(0.72, 1, 4), spire: new T5.ConeGeometry(0.5, 1, 8) };
+    const cream3 = 16772031, wood3 = 9592892, blue3 = 2255244, teal = 1472873, red4 = 14902596, gold5 = 16762190, leaf = 4426582;
+    function put(type, col, x, y, z, w, h, d, parent = scene) {
+      if (!materials2.has(col)) materials2.set(col, new T5.MeshLambertMaterial({ color: col }));
+      const mesh = new T5.Mesh(shapes[type], materials2.get(col));
+      mesh.position.set(x, y, z);
+      mesh.scale.set(w, h, d);
+      parent.add(mesh);
+      return mesh;
+    }
+    const terrace = (color, w, h, d, r, y, z) => {
+      const m = put("box", color, 0, y, z, 1, 1, 1);
+      m.geometry = rounded(w, h, d, r);
+    };
+    put("ball", 11266780, 0, -0.654, 0, 14.51, 0.3, 12.1);
+    terrace(5422781, 11.72, 0.6, 9.52, 0.281, -0.754, 0);
+    terrace(16108420, 11.12, 0.65, 8.91, 0.31, -0.396, 0);
+    terrace(8963940, 10.34, 0.38, 6.29, 0.179, -0.18, -0.86);
+    for (let i = 0; i < 38; i++) {
+      const s = i % 2 ? 1 : -1, along = Math.sin(i * 2.38), shallow = i % 3 === 0;
+      const x = shallow ? along * 5.16 : s * (5.38 + 0.04 * Math.sin(i)), z = shallow ? s * 4.27 : along * 4.08;
+      put("ball", shallow ? 15249001 : 16112799, x, -0.084, z, 0.238, 0.176, 0.255);
+      if (i % 4 === 0) put("ball", 7645786, x * 0.92, 0.048, z * 0.92 - 0.236, 0.272, 0.248, 0.252);
+    }
+    for (let i = 0; i < 24; i++) {
+      const a = i * Math.PI / 12;
+      put("box", i % 3 ? 14286838 : 5816015, Math.cos(a) * 7.6, -0.26, Math.sin(a) * 6, 0.48, 0.035, 0.08).rotation.y = 0.3;
+    }
+    for (let n = 0; n < 20; n++) {
+      const x = (n % 5 - 2) * 2, z = (Math.floor(n / 5) - 1.5) * 2;
+      const g = new T5.Group();
+      g.position.set(x, n >= 15 ? -0.055 : 0, z);
+      scene.add(g);
+      const box = (col, x2, y, z2, w, h, d) => put("box", col, x2, y, z2, w, h, d, g);
+      const orb = (col, x2, y, z2, size) => put("ball", col, x2, y, z2, size, size, size, g);
+      const stick = (col, x2, y, z2, w, h) => put("cylinder", col, x2, y, z2, w, h, w, g);
+      const roof = (col, y, w, h) => {
+        if (site3 === "chinese") {
+          const roof2 = eaves(w * 3, w * 3, h * 3, col);
+          roof2.scale.setScalar(1 / 3);
+          roof2.position.y = y - h / 2;
+          g.add(roof2);
+        } else put("roof", col, 0, y, 0, w, h, w, g).rotation.y = Math.PI / 4;
+      };
+      const kind = lot[n];
+      if (!kind) {
+        if (n >= 15) {
+          orb(16769696, 0.31, 0, 0.23, 0.181);
+          orb(16772049, 0.14, 0.016, 0.148, 0.113);
+        } else if (n % 3 === 0) {
+          const flower = wildflowers(n % 2 ? 16756051 : 16772591);
+          flower.position.set(0.38, 0.288, 0.42);
+          g.add(flower);
+        } else for (let j = 0; j < 3; j++) put("ball", j % 2 ? 11458406 : 6465620, 0.49 - j * 0.074, 0.081, 0.47, 0.076, 0.242, 0.098, g).rotation.z = (j - 1) * 0.64;
+        continue;
+      }
+      put("ball", n >= 15 ? 14265957 : 6330707, -0.143, 0.021, -0.137, 1.84, 0.055, 1.62, g);
+      switch (kind) {
+        case "house":
+        case "hut": {
+          if (kind === "hut") g.scale.setScalar(0.72);
+          box(cream3, 0, 0.6, 0, 1.44, 1.2, 1.32);
+          roof(kind === "hut" ? teal : site3 === "chinese" ? 2641761 : red4, 1.65, 1.77, 0.96);
+          box(wood3, 0, 0.43, 0.68, 0.4, 0.8, 0.1);
+          orb(gold5, 0.12, 0.42, 0.76, 0.07);
+          box(wood3, 0, 0.125, 0, 1.51, 0.17, 1.37);
+          box(cream3, 0, 0.091, 0.762, 0.62, 0.16, 0.31);
+          box(teal, 0, 0.936, 0.735, 0.63, 0.107, 0.295);
+          for (const s of [-1, 1]) {
+            box(blue3, s * 0.475, 0.65, 0.675, 0.26, 0.36, 0.06);
+            box(blue3, s * 0.73, 0.61, 0, 0.05, 0.43, 0.5);
+            box(cream3, s * 0.475, 0.65, 0.712, 0.034, 0.358, 0.021);
+            box(wood3, s * 0.475, 0.452, 0.704, 0.349, 0.048, 0.126);
+            box(cream3, s * 0.759, 0.61, 0, 0.025, 0.43, 0.046);
+            box(cream3, s * 0.76, 0.61, 0, 0.025, 0.049, 0.49);
+            box(site3 === "chinese" ? red4 : wood3, s * 0.694, 0.621, 0.65, 0.081, 1.149, 0.075);
+          }
+          if (kind === "hut") orb(gold5, 0, 1.35, 0.72, 0.19);
+          else box(wood3, 0.42, 1.78, -0.37, 0.28, 0.65, 0.28);
+          break;
+        }
+        case "tree":
+          stick(wood3, 0, 0.65, 0, 0.25, 1.3);
+          orb(leaf, 0, 1.35, 0, 1.43);
+          orb(8833351, 0.2, 1.82, 0.16, 0.99);
+          for (let j = 0; j < 7; j++) orb(red4, 0.64 * Math.sin(j * 2.4), 1.2 + j * 0.08, 0.64 * Math.cos(j * 2.4), 0.23);
+          break;
+        case "garden":
+          box(wood3, 0, 0.14, 0, 1.57, 0.22, 1.35);
+          for (let j = 0; j < 6; j++) {
+            const a = (j % 3 - 1) * 0.47, b = Math.floor(j / 3) * 0.6 - 0.3, h = 0.6 + 0.14 * (j % 2);
+            stick(teal, a, h / 2, b, 0.055, h);
+            const bloom2 = wildflowers([red4, 16748175, cream3][j % 3]);
+            bloom2.position.set(a, h, b);
+            bloom2.scale.setScalar(1.3);
+            g.add(bloom2);
+          }
+          break;
+        case "chair":
+          for (const i of [-1, 1]) {
+            box(wood3, i * 0.6, 0.29, 0, 0.12, 0.56, 0.64);
+            box(wood3, i * 0.6, 0.56, -0.3, 0.1, 0.9, 0.1);
+          }
+          box(12088130, 0, 0.55, 0, 1.65, 0.14, 0.7);
+          box(14916442, 0, 0.95, -0.3, 1.65, 0.3, 0.13);
+          break;
+        case "pond":
+          put("ball", blue3, 0, 0.08, 0, 1.72, 0.22, 1.45, g);
+          put("ball", 4441295, 0.05, 0.15, 0, 1.5, 0.14, 1.2, g);
+          for (let j = 0; j < 8; j++) orb(9346195, 0.81 * Math.sin(j * 0.785), 0.13, 0.65 * Math.cos(j * 0.785), 0.27);
+          orb(16748926, 0.3, 0.22, 0.1, 0.22);
+          break;
+        case "dock":
+          for (let j = 0; j < 6; j++) box(j % 2 ? wood3 : 13469264, 0, 0.17, j * 0.37 - 0.85, 1.36, 0.16, 0.33);
+          for (const i of [-1, 1]) for (const j of [-1, 1]) stick(wood3, i * 0.62, 0.26, j * 0.91, 0.18, 1.12);
+          break;
+        case "lamp":
+          stick(wood3, 0, 0.9, 0, 0.11, 1.8);
+          orb(16751684, 0, 1.6, 0, 0.8);
+          stick(gold5, 0, 1.6, 0, 0.81, 0.1);
+          roof(red4, 2.04, 0.85, 0.4);
+          break;
+        case "cup":
+          box(wood3, 0, 0.18, 0, 1, 0.36, 0.85);
+          stick(gold5, 0, 0.59, 0, 0.19, 0.52);
+          orb(gold5, 0, 1, 0, 0.94);
+          for (const i of [-1, 1]) orb(gold5, i * 0.48, 1.13, 0, 0.35);
+          break;
+        case "beacon":
+          if (site3 === "chinese") {
+            for (let j = 0; j < 3; j++) {
+              const w = 1.5 - j * 0.26;
+              box(red4, 0, 0.5 + j * 0.8, 0, w, 0.9, w);
+              box(cream3, 0, 0.53 + j * 0.8, w / 2, 0.45, 0.43, 0.04);
+              roof(teal, 1 + j * 0.8, w + 0.44, 0.7);
+            }
+            orb(gold5, 0, 3, 0, 0.35);
+          } else if (site3 === "english") {
+            box(cream3, 0, 0.5, 0, 1.8, 1, 1.4);
+            box(blue3, 0, 0.59, 0.72, 1.55, 0.45, 0.04);
+            stick(cream3, 0, 1.57, 0, 0.42, 1.15);
+            stick(blue3, 0, 2.02, 0, 1.28, 0.52);
+            stick(gold5, 0, 2.34, 0, 1.42, 0.14);
+            stick(red4, 0, 2.59, 0, 0.08, 0.55);
+            orb(red4, 0, 2.94, 0, 0.19);
+          } else {
+            for (let j = 0; j < 4; j++) stick(j % 2 ? red4 : cream3, 0, 0.28 + j * 0.55, 0, 1.24 - 0.13 * j, 0.56);
+            stick(blue3, 0, 2.24, 0, 1.22, 0.16);
+            stick(gold5, 0, 2.62, 0, 0.76, 0.62);
+            roof(red4, 3.12, 1.01, 0.48);
+          }
+          break;
+      }
+    }
+    const target = new T5.WebGLRenderTarget(canvas.width, canvas.height);
+    const prev = renderer.getRenderTarget(), px = new Uint8Array(canvas.width * canvas.height * 4);
+    try {
+      renderer.setRenderTarget(target);
+      renderer.render(scene, camera);
+      renderer.readRenderTargetPixels(target, 0, 0, canvas.width, canvas.height, px);
+      const ctx = canvas.getContext("2d"), image = ctx.createImageData(canvas.width, canvas.height);
+      for (let y = 0; y < canvas.height; y++) {
+        const start2 = (canvas.height - 1 - y) * canvas.width * 4;
+        image.data.set(px.subarray(start2, start2 + canvas.width * 4), y * canvas.width * 4);
+      }
+      if (modern) {
+        const lut = Array.from({ length: 256 }, (_, i) => Math.round(255 * (i <= 0.8 ? i / 255 * 12.92 : 1.055 * (i / 255) ** (1 / 2.4) - 0.055)));
+        for (let j = 0; j < image.data.length; j++) if (j % 4 !== 3) image.data[j] = lut[image.data[j]];
+      }
+      ctx.putImageData(image, 0, 0);
+    } finally {
+      renderer.setRenderTarget(prev);
+      target.dispose();
+      for (const g of Object.values(shapes)) g.dispose();
+      for (const m of materials2.values()) m.dispose();
+    }
   }
 
   // expeditions.js
@@ -2233,7 +3925,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     return { id: "sea" + k, name: ["瓶中的坐标", "小岛救援", "修复栈道", "双生石门", "星光洞窟"][k], area: "奇遇海图", create: (_, duo2) => voyage(k, duo2) };
   }
   function expeditionWorld(host2, state, notify) {
-    const T4 = window.THREE, buddies = [], textures = /* @__PURE__ */ new Map();
+    const T5 = window.THREE, buddies = [], textures = /* @__PURE__ */ new Map();
     let post, radar, visit = "", current = null, lastTime = 0, duration = 0, nearby = false, lastStep = null, travel = 0, trickTime = 0;
     function trick() {
       if (!host2.players().some((_, i) => state.pets[i] != null)) return host2.toast("打开伙伴页，选一位伙伴跟随你。");
@@ -2241,7 +3933,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
       host2.sound?.("step");
     }
     function sprite(size) {
-      const obj = new T4.Sprite(new T4.SpriteMaterial({ transparent: true, depthWrite: false }));
+      const obj = new T5.Sprite(new T5.SpriteMaterial({ transparent: true, depthWrite: false }));
       obj.scale.set(size, size, 1);
       obj.visible = false;
       host2.scene().add(obj);
@@ -2252,10 +3944,10 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
       if (obj.name === id) return;
       obj.name = id;
       if (!textures.has(id)) {
-        const img = new Image(), texture = new T4.Texture(img);
-        if (T4.SRGBColorSpace) texture.colorSpace = T4.SRGBColorSpace;
-        else texture.encoding = T4.sRGBEncoding;
-        texture.minFilter = T4.LinearFilter;
+        const img = new Image(), texture = new T5.Texture(img);
+        if (T5.SRGBColorSpace) texture.colorSpace = T5.SRGBColorSpace;
+        else texture.encoding = T5.sRGBEncoding;
+        texture.minFilter = T5.LinearFilter;
         texture.generateMipmaps = false;
         img.onload = () => {
           texture.needsUpdate = true;
@@ -2391,6 +4083,8 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     if (!games?.length || !launcher) return null;
     const all = new Map(games.map((g) => [g.id, g]));
     const data = progressOf(host2.data);
+    const atlas = window.chapterAtlas = createAtlas(host2, data);
+    const canOpen = () => atlas?.active ? atlas.ready() : host2.ready();
     const panel = document.createElement("dialog");
     panel.id = "ip-dialog";
     panel.setAttribute("aria-label", site2.title);
@@ -2400,8 +4094,8 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     document.body.append(panel);
     const root = shell.attachShadow({ mode: "open" });
     root.innerHTML = `<style>${play_default}</style><div class="ip-shell ${"chinese"}"><div class="ip-body"></div></div>`;
-    const $2 = (s) => root.querySelector(s), $$ = (s) => Array.from(root.querySelectorAll(s));
-    const body2 = $2(".ip-body");
+    const $3 = (s) => root.querySelector(s), $$ = (s) => Array.from(root.querySelectorAll(s));
+    const body2 = $3(".ip-body");
     let tab = 0, round = null, banner = "", duel = false, invitation = null;
     const tools = ["house", "garden"];
     let architect = 1, viewHome = false, azimuth = 0.56;
@@ -2434,8 +4128,9 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
       if (post) host2.toast(near ? `发现「${events[post.id][0]}」· 按 G 接取` : "附近漂来一个瓶子，靠近后按 G 接取奇遇");
     });
     function open2(target) {
-      if (panel.open || window.islandTablet.active || !host2.ready()) return;
-      host2.pause(true);
+      if (panel.open || window.islandTablet.active || !canOpen()) return;
+      if (atlas?.active) atlas.reset();
+      else host2.pause(true);
       stop();
       world.hide();
       tab = 0;
@@ -2444,7 +4139,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
       banner = "";
       architect = 1;
       viewHome = false;
-      $2(".ip-shell").classList.toggle("tablet", window.islandTablet.enabled);
+      $3(".ip-shell").classList.toggle("tablet", window.islandTablet.enabled);
       panel.showModal();
       locker();
       if (target && all.has(target)) start2(target, firstLevel(target));
@@ -2457,7 +4152,8 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
       round = null;
       banner = "";
       panel.close();
-      host2.pause(false);
+      if (atlas?.active) atlas.reset();
+      else host2.pause(false);
       locker();
       document.activeElement?.blur();
     }
@@ -2520,12 +4216,12 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     function home() {
       if (viewHome) return `<div class="ip-heading"><h2>我的家园 · 立体沙盘</h2><div class="ip-flex">${command("rotate:-1", "↶ 向左", "ip-btn")}${command("rotate:1", "向右 ↷", "ip-btn")}${command("edit", "继续建造", "ip-btn ip-primary")}</div></div>
       <canvas class="ip-diorama" aria-label="根据已建造的地块绘制的三维家园" width="840" height="608"></canvas>`;
-      const places = Array.from({ length: 20 }, (_, i) => {
+      const places2 = Array.from({ length: 20 }, (_, i) => {
         const item = data.lot[i];
         return command("cell:" + i, `<span class="sr">第 ${Math.floor(i / 5) + 1} 行第 ${i % 5 + 1} 格，${item ? materials[item].name : "空地"}</span>${item ? illustration(item) : '<span aria-hidden="true">＋</span>'}`, "ip-cell" + (i >= 15 ? " shore" : ""));
       }).join("");
       return `<div class="ip-heading"><div><h2>海边的家</h2><p>选好建材，再点空地建造。替换或收起都会全额退回材料。码头放在海边。</p></div>${command("preview", "查看 3D 家园", "ip-btn ip-primary")}</div>
-    <div class="ip-play"><div class="ip-board"><div class="ip-village"><div class="ip-sky"><span>${site2.title} · ${Object.keys(data.lot).length} / 20</span>${illustration("ship")}</div><div class="ip-lot">${places}</div><div class="ip-shore">﹏　﹏　海 岸　﹏　﹏</div></div></div>
+    <div class="ip-play"><div class="ip-board"><div class="ip-village"><div class="ip-sky"><span>${site2.title} · ${Object.keys(data.lot).length} / 20</span>${illustration("ship")}</div><div class="ip-lot">${places2}</div><div class="ip-shore">﹏　﹏　海 岸　﹏　﹏</div></div></div>
       <div class="ip-panel"><div class="ip-flex">${Array.from({ length: teamCount() }, (_, i) => command("architect:" + i, `${tag(i + 1)} ${materials[tools[i]]?.name || "收起"}`, "ip-btn" + (architect === i + 1 ? " ip-active" : ""))).join("")}</div>
       <div class="ip-builders">${objects.map(([id, name, cost]) => command("tool:" + id, `${illustration(id)}<span>${name}<small>${cost ? cost + " " + site2.unit : "纪念品"}</small></span>`, tools[architect - 1] === id ? "ip-btn ip-active" : "ip-btn")).join("")}
       ${command("tool:erase", "收起建筑", tools[architect - 1] === "erase" ? "ip-btn ip-active" : "ip-btn")}</div></div></div>
@@ -2557,7 +4253,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
         const row = document.createElement("div");
         row.className = "ip-flex ip-market";
         row.innerHTML = illustration(site2.pets[0], 3) + command("errand", "接受委托", "ip-btn ip-primary") + command("buy", `直接兑换 · 2 ${site2.unit}`, "ip-btn", data.wood < 2);
-        $2(".ip-flash").after(row);
+        $3(".ip-flash").after(row);
         highlight("errand");
         return;
       }
@@ -2570,11 +4266,11 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
       tab = 4;
       start2(site2.route[i][0], i + 1, { boss: i });
     }
-    function start2(id, n, options = {}) {
+    function start2(id, n, options2 = {}) {
       stop();
       const g = typeof id === "string" ? all.get(id) : id;
       const contest = tab === 0 && duel && duo2();
-      round = { g, n, options, contest, state: g.create(n, duo2() && !contest), moves: 0, hints: 0, done: false };
+      round = { g, n, options: options2, contest, state: g.create(n, duo2() && !contest), moves: 0, hints: 0, done: false };
       banner = "";
       locker();
       render();
@@ -2684,7 +4380,8 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
         if (action === "study" && r.done && topicFor(r)) {
           const id = topicFor(r);
           leave();
-          host2.study(id);
+          if (atlas?.active) atlas.topic(id);
+          else host2.study(id);
           return;
         }
         if (r.done) return;
@@ -2717,7 +4414,8 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
       }
       if (action === "trick") {
         leave();
-        world.trick();
+        if (atlas?.active) atlas.trick();
+        else world.trick();
         return;
       }
       if (action === "game") return start2(k, firstLevel(k));
@@ -2762,8 +4460,8 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
       const content = round ? board() : [hub, pets, home, eventPanel, finale][tab]();
       body2.innerHTML = bar() + `<main>${!round && banner ? `<div class="ip-flash" role="status">${escape(banner)}</div>` : ""}${content}</main>
     <footer>${duo2() ? `${tag(1)} A/D 选 · E 确认　${tag(2)} ←/→ 选 · Enter 确认` : "← → 选择 · Enter 确认"}　${round && !round.done ? "H 提示 · U 撤回 · T 重听 · " : ""}Esc 返回　<span>手柄：方向键选 · A 确认 · B 返回${round && !round.done ? " · X 重听/提示 · Y 撤回" : ""}</span></footer>`;
-      if (window.islandTablet.enabled) $2("footer").innerHTML = (duo2() ? `${tag(1)} 蓝队　${tag(2)} 橙队　` : "") + "轻点场景或操作键，向上滑动查看更多。点右上角 × 回到岛上。";
-      const canvas = $2(".ip-diorama");
+      if (window.islandTablet.enabled) $3("footer").innerHTML = (duo2() ? `${tag(1)} 蓝队　${tag(2)} 橙队　` : "") + "轻点场景或操作键，向上滑动查看更多。点右上角 × 回到岛上。";
+      const canvas = $3(".ip-diorama");
       if (canvas) {
         try {
           preview(host2, data.lot, azimuth, canvas, "chinese");
@@ -2810,11 +4508,11 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
       if (round && !round.done) return nodes.find((b) => b.dataset.act !== void 0);
       return nodes.find((b) => /^(game|next|event|boss|pet|cell|errand|rotate):?/.test(b.dataset.cmd)) || nodes[0];
     }
-    function highlight(cmd) {
+    function highlight(cmd2) {
       for (const attr of ["data-p1", "data-p2"]) for (const b of $$(`[${attr}]`)) b.removeAttribute(attr);
       for (let i = 0; i < teamCount(); i++) {
         if (round?.contest && !round.done && i !== (round.options.first ? 1 : 0)) continue;
-        const items = playable(i + 1), focus2 = items.find((b) => cmd ? b.dataset.cmd === cmd : idOf(b) === cursors[i]) || choose(items);
+        const items = playable(i + 1), focus2 = items.find((b) => cmd2 ? b.dataset.cmd === cmd2 : idOf(b) === cursors[i]) || choose(items);
         cursors[i] = focus2 ? idOf(focus2) : null;
         if (focus2) focus2.setAttribute("data-p" + (i + 1), "");
       }
@@ -2893,7 +4591,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     function handlePads(pads2, dt) {
       const shared = (i) => pads2.some((p) => p.tap(i)) && !pads2.some((p) => p.wasDown(i));
       if (!panel.open) {
-        if (!host2.ready()) return false;
+        if (atlas?.active || !host2.ready()) return false;
         if (shared(11)) world.trick();
         if (!shared(8)) return false;
         open2();

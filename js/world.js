@@ -1495,6 +1495,8 @@
       data:S, persist:Save.now, duo:W.isDuo, scene:()=>scene, yaw:()=>cam.yaw, renderer:()=>renderer,
       ready:()=>!paused && !UI.open && U.$('#title').hidden,
       zone:()=>players[0].zone || 'center', players:()=>players.map(p=>p.pos),
+      actors:()=>players.map(({model})=>{const p=model.userData.parts;return {model,torso:p.body,arms:p.arms,legs:p.feet}}),
+      closeBook:()=>UI.close(),
       tablet:{
         canvas:renderer.domElement,camera,terrain:W.terrain,
         ground:(x,z)=>S.wear.cloud||isLand(x,z,.35)?walkSurface(x,z):null,
@@ -1534,7 +1536,7 @@
       requestAnimationFrame(loop);
       const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
       pads?.poll(dt);
-      if (window.islandTablet.frame(dt) || window.islandPlay?.active) return;
+      if (window.islandTablet.frame(dt) || window.islandPlay?.active || window.chapterAtlas?.frame(dt)) return;
       for (const P of players) {
         if (paused) break;
         updatePlayer(P, dt);

@@ -82,7 +82,10 @@
           score++; combo++; S.stats.correct++; Sfx.ok(); if (combo >= 3) Sfx.streak(combo);
           Reward.give(6 + Math.min(combo, 6), 1, true);
           if (q.learn) Reward.learn(q.learn[0], q.learn[1], 2);
-          if (q.topic) window.islandPlay?.studied('topic:' + q.topic);
+          if (q.topic) {
+            window.chapterAtlas?.credit(q.key);
+            window.islandPlay?.studied('topic:' + q.topic);
+          }
         } else { combo = 0; b.classList.add('no'); Sfx.no(); }
         i++;
         const ex = $('.expl-wrap', m.body);
@@ -1041,6 +1044,9 @@
       <canvas id="bigmap" width="600" height="600" style="width:min(460px,100%);aspect-ratio:1;border-radius:12px;border:2px solid var(--gold)"></canvas>
       <div class="row" style="justify-content:center">${World.zones.map(z => `<button class="btn small ${S.visited[z.id] ? '' : 'ghost'}" data-tp="${z.id}">${esc(z.name)}</button>`).join('')}${extra.map(([id, n]) => `<button class="btn small" data-tp="${id}">${esc(n)}</button>`).join('')}</div>
       <p class="muted" style="font-size:13px">黄点是字灵，棕色小方块是打开过的宝箱。还没去过的山顶和小岛，要自己走过去才能解锁传送。</p></div>`;
+    const atlasLink=U.h('<button class="btn" type="button">教材群岛 · 按册探险</button>');
+    atlasLink.onclick=()=>{UI.close();window.chapterAtlas?.enter()};
+    $('.row',m.body).append(atlasLink);
     World.drawMap($('#bigmap'), true);
     $$('[data-tp]', m.body).forEach(b => b.onclick = () => { UI.close(); World.teleport(b.dataset.tp); });
   };

@@ -64,6 +64,7 @@ window.createTextbook = function (host) {
     add(card, 'small', [t.domain, groups[t.k], id].filter(Boolean).join(' · '));
     add(card, 'p', t.goal);
     button(card, `开始专项 · ${rows.length} 题`, '本知识点全部练习', () => practice(rows, t.name, again), 'start');
+    window.chapterAtlas?.link(body,id,true);
     if (extra) extra({id, t, body, again, add, button});
     if (t.needs.length) {
       add(body, 'h4', '先修知识 · 点开可先练基础');
@@ -89,6 +90,7 @@ window.createTextbook = function (host) {
     if (depth === 3) {
       const pool = subset.flatMap(id => byTopic.get(id));
       button(body, `本章混合练习 · ${Math.min(10, pool.length)} 题`, '从本章各知识点选题', () => practice(pool, path[2], reopen), 'start');
+      window.chapterAtlas?.link(body,subset[0],false);
       list(body, subset, reopen);
       return;
     }
@@ -103,6 +105,8 @@ window.createTextbook = function (host) {
       bins.get(label).push(id);
     }
     const order = label => {
+      if (label.startsWith('预备单元')) return -100 + Number(label.match(/\d+/)?.[0]||0);
+      if (label.startsWith('旧版课时')) return 200;
       const unit = label.match(/^第([0-9]+)单元/);
       if (unit) return +unit[1];
       if (/^(综合与实践|复习|旧版课时|数学建模|数学探究)/.test(label)) return 100;
