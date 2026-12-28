@@ -481,7 +481,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
         controls();
         redraw();
       };
-      function point(e) {
+      function point2(e) {
         const r = canvas.getBoundingClientRect();
         return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height, pressure: e.pointerType === "pen" && e.pressure > 0 ? e.pressure : 0.48 };
       }
@@ -497,18 +497,18 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
           canvas.setPointerCapture(e.pointerId);
         } catch {
         }
-        stroke = { tool: e.button === 5 ? "eraser" : tool, color, pen: e.pointerType === "pen", id: e.pointerId, pts: [point(e)] };
+        stroke = { tool: e.button === 5 ? "eraser" : tool, color, pen: e.pointerType === "pen", id: e.pointerId, pts: [point2(e)] };
         paint(stroke);
       };
       const extend = (e) => {
         if (!stroke || e.pointerId !== stroke.id) return;
         const list = e.getCoalescedEvents?.() || [];
         if (tool === "pen" || stroke.tool === "eraser") {
-          const pts = list.length ? list.map(point) : [point(e)], from = stroke.pts.length;
+          const pts = list.length ? list.map(point2) : [point2(e)], from = stroke.pts.length;
           stroke.pts.push(...pts);
           paint(stroke, from);
         } else {
-          stroke.pts[1] = point(e);
+          stroke.pts[1] = point2(e);
           redraw();
         }
       };
@@ -1115,7 +1115,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
 body.at-active :is(#hud,#hud-top,#actions,#minimap-wrap,#hint-keys,#prompts,.prompts,#joy,#btn-jump,#zone-banner,#toasts,#toast,.player-tag){display:none!important}
 body.at-title #title :is(.road,.ladder,.tzones){display:none}
 .tb-english.at-title #title .tFoot{font-size:0}
-.tb-english.at-title #title .tFoot:before{content:'按册选择地图，沿桥探索各单元。每站答题进度自动保存。';font-size:13px;line-height:1.5;display:block}
+.tb-english.at-title #title .tFoot:before{content:'点世界地图去任意关卡，穿过传送门前往下一片海域。';font-size:13px;line-height:1.5;display:block}
 .tb-english.at-title #newBtn{margin-top:9px}
 .tb-math.at-title.touch #controls-help span:nth-child(2){font-size:0}
 .tb-math.at-title.touch #controls-help span:nth-child(2):after{content:'双人共用一块屏幕，左侧控制 1P，右侧控制 2P';font-size:13px}
@@ -1132,12 +1132,15 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
 #at-choice .at-modes{display:flex;align-items:center;gap:2px}
 #at-choice .at-modes button{font-size:15px;color:#e0f3fc;box-shadow:none;border:0;background:none;font-weight:700;padding:8px 12px}
 #at-choice .at-modes button[aria-pressed=true]{background:var(--gold);color:var(--navy)}
-#at-choice label{display:flex;align-items:center;gap:5px;max-width:100%}
-#at-choice svg{width:39px;height:39px}
-#at-choice select{font-size:16px;padding:7px 11px;max-width:100%;box-shadow:none;border:none;appearance:auto}
+#at-choice #at-start-map{border:1px solid #ffffff4a;box-shadow:none;color:white;gap:10px;max-width:100%;background:#ffffff12;justify-content:flex-start;text-align:left;padding:5px 12px}
+#at-choice #at-start-map:hover{background:#ffffff26}
+#at-choice #at-start-map span{display:block;min-width:0}
+#at-choice #at-start-map small{display:block;color:#c4efea;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(226px,56vw)}
+#at-choice #at-start-map b{color:#ffda7f;margin-left:auto;font-size:20px}
+#at-choice svg{width:38px;height:38px;flex:none}
 #at-choice .at-amount{width:100%;color:#c8efe8;text-align:center;font-size:14px;padding:0 3px 3px}
 .tb-english #at-choice{margin:12px auto 18px;width:100%}
-.tb-english #at-choice label{flex:1;min-width:220px}.tb-english #at-choice select{flex:1}
+.tb-english #at-choice #at-start-map{flex:1;min-width:min(100%,220px)}
 .tb-chinese #at-choice{margin-block:0;max-width:min(548px,100%)}
 #at-launch{min-height:42px;white-space:nowrap;cursor:pointer;pointer-events:auto}
 .tb-chinese #at-launch{color:#fff5ce;background:#235e58}
@@ -1200,9 +1203,30 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
 #at-hud .at-actions button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #at-hud.at-touch #at-target{bottom:calc(95px + env(safe-area-inset-bottom,0px));width:calc(100vw - 565px)}
 #at-hud.at-touch .at-actions button{max-width:100%}
+#at-hud.at-touch .at-actions{max-width:100%;min-width:0}
+#at-hud.at-touch .at-actions button span{min-width:0}
+#at-hud .at-actions .at-warp{background:#e1fff6;color:#075663;border-color:#14605a}
+@media(max-width:995px) and (min-width:751px){#at-hud.at-duo.at-touch #at-target{width:calc(100vw - 590px);min-width:185px}}
+@media(max-width:750px){#at-hud.at-touch .at-actions .at-warp span{max-width:65vw;white-space:normal}}
+@media(max-height:570px){#at-hud.at-touch .at-actions .at-warp span{max-width:100%}}
 #at-pop{position:absolute;left:50%;transform:translateX(-50%);bottom:31%;font-size:16px;text-align:center;max-width:90vw;z-index:4}
 #at-panel{padding:0;margin:auto;position:fixed;inset:0;width:min(764px,95vw);max-width:96vw;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;color-scheme:light;border:2px solid var(--navy);border-radius:23px;background:var(--paper);box-shadow:0 18px 75px #041f4054;touch-action:pan-y}
-#at-panel.at-map{width:min(1040px,96vw)}
+#at-hud .at-nav .at-gates-link{color:white;background:#136979;border-color:#f8eac0;box-shadow:0 3px #17334d,0 0 0 2px #2f8792}
+#at-hud .at-gate-label{position:absolute;left:0;top:0;max-width:min(240px,51vw);color:white;background:#103e50f5;border:2px solid #9cf4ea;font-size:14px;min-height:39px;padding:6px 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#at-hud .at-gate-label.at-reverse{background:#483977;border-color:#eae3ff}
+#at-hud.at-over .at-gate-label{display:none}
+#at-hud.at-arrived:after{content:'';position:absolute;inset:0;pointer-events:none;animation:at-transit .65s ease-out forwards}
+@keyframes at-transit{from{box-shadow:inset 0 0 160px 70px #61f6dc;opacity:.92}to{box-shadow:inset 0 0 0 0 #54fffe;opacity:0}}
+@media(prefers-reduced-motion:reduce){#at-hud.at-arrived:after{animation:none}}
+#at-panel.at-gates{width:min(590px,95vw)}
+#at-panel .at-gate-card{margin:11px 0;display:flex;align-items:center;gap:15px;background:var(--mint);border-radius:18px;padding:18px}
+#at-panel .at-gate-card svg{flex:none;width:73px;height:73px}
+#at-panel .at-gate-card h3,#at-panel .at-gate-card p{margin:0}
+#at-panel .at-gate-card small{color:var(--sea)}
+#at-panel .at-gate-card .at-row{margin-top:10px;justify-content:flex-start}
+@media(max-width:510px){#at-panel .at-gate-card{padding:12px;gap:8px}#at-panel .at-gate-card svg{width:39px;height:42px}#at-panel .at-gate-card .at-row button{font-size:13px;padding:6px 9px}}
+@media(min-width:751px) and (max-width:1040px){#at-hud .at-nav button{font-size:13px;padding-inline:8px}#at-hud .at-nav{gap:5px}#at-hud .at-nav svg{display:none}#at-hud #at-progress{max-width:40vw}}
+@media(max-width:750px),(max-height:570px){#at-hud .at-nav [data-at=classic]{grid-column:1/-1;min-height:33px}#at-hud #at-mini{top:calc(var(--top) + 139px)}}
 #at-panel::backdrop{background:#092842a3;backdrop-filter:blur(3px)}
 #at-panel header{display:flex;gap:15px;align-items:center;background:var(--navy);color:#fff;padding:13px 19px;flex:none}
 #at-panel header>div{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -1216,31 +1240,15 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
 #at-panel button:focus{outline:3px solid #2777c6;outline-offset:2px}
 #at-panel main{overflow:auto;padding:19px 22px 24px;touch-action:pan-y;overscroll-behavior:contain;min-width:0}
 #at-panel p,#at-panel li{font-size:15px;color:var(--muted);line-height:1.68;font-weight:500;margin-block:9px}
-#at-panel .at-filter{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:17px}
-#at-panel .at-filter label{display:flex;gap:7px;align-items:center}
-#at-panel :is(select,input){font-size:16px;user-select:text;-webkit-user-select:text}
-#at-search{flex:1;width:100%;cursor:text!important}
-#at-panel .at-layout{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:20px}
-#at-panel .at-water{display:grid;place-items:center;max-width:100%;border-radius:21px;background:radial-gradient(ellipse at 24% 1%,#68ccd0,transparent 75%),repeating-radial-gradient(ellipse at 70% 70%,transparent 0 24px,#78e4e416 25px 26px),#157e99;padding:12px;overflow:hidden}
-#at-panel .at-chart{width:100%;height:auto;max-height:clamp(205px,40vh,390px);overflow:visible}
-#at-panel .at-chart g{cursor:pointer}
-#at-panel .at-bookline{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px;gap:5px;font-size:14px;text-align:center}
-#at-panel .at-bookline button{font-size:14px;padding:6px 11px;flex:none}
-#at-panel .at-wide{width:100%}
-#at-panel :is(.at-list,#at-units,#at-results){display:grid;gap:9px;align-content:start;padding:5px;min-width:0}
-#at-panel :is(#at-units,#at-results){max-height:min(55vh,520px);position:relative;overflow:auto;overscroll-behavior:contain;grid-auto-rows:max-content}
-#at-panel #at-units button{min-height:63px}
-#at-panel :is(.at-list,#at-units) button>span{min-width:0}
-#at-panel :is(.at-list,#at-units,#at-results) button{justify-content:start;text-align:left;width:100%;background:white;padding:12px;gap:12px;overflow-wrap:anywhere}
-#at-panel :is(#at-units,.at-list) button b{font-size:13px;min-width:36px;text-align:center;padding:6px 7px;background:var(--mint);border-radius:8px;color:var(--sea);flex:none}
-#at-panel :is(#at-units,.at-list) button.at-chosen{background:var(--mint);border:2px solid var(--sea)}
-#at-panel :is(#at-units,.at-list) button.at-chosen b{color:white;background:var(--sea)}
-#at-panel :is(#at-units,.at-list) em{margin-left:auto;flex:none;color:var(--sea);font-style:normal}
+#at-panel .at-list{display:grid;gap:9px;align-content:start;padding:5px;min-width:0}
+#at-panel .at-list button>span{min-width:0}
+#at-panel .at-list button{justify-content:start;text-align:left;width:100%;background:white;padding:12px;gap:12px;overflow-wrap:anywhere}
+#at-panel .at-list button b{font-size:13px;min-width:36px;text-align:center;padding:6px 7px;background:var(--mint);border-radius:8px;color:var(--sea);flex:none}
+#at-panel .at-list button.at-chosen{background:var(--mint);border:2px solid var(--sea)}
+#at-panel .at-list button.at-chosen b{color:white;background:var(--sea)}
+#at-panel .at-list em{margin-left:auto;flex:none;color:var(--sea);font-style:normal}
 #at-panel button small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
-#at-panel #at-results button{display:block}
-#at-panel .at-source{font-size:12px;margin:0}
-#at-panel .at-mapfoot{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;margin-top:12px}
-#at-panel .at-mapfoot button{font-size:13px}
+#at-panel .at-source{font-size:12px;margin:12px 0 0;text-align:center}
 #at-panel .at-info,#at-panel .at-explain{display:flex;align-items:center;gap:16px;padding:16px;background:var(--mint);border-radius:16px;overflow-wrap:anywhere}
 #at-panel .at-info b{font-size:18px}
 #at-panel .at-info p{margin:4px 0 0}
@@ -1264,15 +1272,12 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
  .tb-enabled.tb-chinese #hud-top{max-width:calc(50vw - 186px)}
 }
 @media(max-width:750px){
- #at-panel .at-layout{grid-template-columns:1fr;gap:12px}#at-panel .at-chart{max-height:205px}
- #at-panel .at-filter input{flex-basis:100%}#at-panel #at-units{max-height:none}
  #at-panel header{padding:10px;gap:9px}#at-panel main{padding:12px 13px 19px}
  #at-panel .at-info{gap:10px;padding:12px}#at-panel .at-info svg{width:49px;height:49px}
  #at-panel .at-info b{font-size:16px}#at-panel .at-answers button{padding:8px 9px;font-size:16px}
- #at-panel header .at-back{padding:6px 10px}#at-panel .at-bookline{font-size:13px}
- #at-panel .at-filter label{font-size:13px}#at-panel .at-filter select{padding:5px 6px}
+ #at-panel header .at-back{padding:6px 10px}
  #at-choice{padding:7px;gap:5px;margin:7px auto}#at-choice .at-amount{font-size:12px}
- #at-choice svg{width:32px;height:32px}#at-choice select{min-height:39px;font-size:15px}
+ #at-choice svg{width:32px;height:32px}#at-choice #at-start-map{min-height:42px;font-size:15px}
  #at-hud{--l:10px;--r:10px;--top:max(9px,env(safe-area-inset-top))}
  #at-hud .at-nav{gap:5px;max-width:45%}#at-hud .at-nav button{font-size:13px;padding:6px 9px;min-height:42px}
  #at-hud #at-progress{padding:8px;max-width:54vw}#at-hud #at-progress svg,#at-hud .at-nav svg{display:none}
@@ -1352,7 +1357,31 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       book.extra = book.chapters.filter((ch) => ch.type !== "正课").length;
       layout(book);
     }
+    for (const [i, book] of books.entries()) {
+      book.gates = [];
+      if (i > 0) placeGate(book, -1, books[i - 1].chapters.at(-1));
+      if (i + 1 < books.length) placeGate(book, 1, books[i + 1].chapters[0]);
+    }
     return { books, chapters, byId };
+  }
+  function placeGate(book, dir, destination) {
+    const ch = dir < 0 ? book.chapters[0] : book.chapters.at(-1);
+    const r = ch.radius - 3.6;
+    let best;
+    for (let k = 0; k < 96; k++) {
+      const a = k * Math.PI / 48, dx = Math.sin(a), dz = -Math.cos(a), x = ch.x + r * dx, z = ch.z + r * dz;
+      if (ch.neighbours.some((n) => Math.hypot(ch.x - n.x, ch.z - n.z) * 0.8 < (n.x - ch.x) * dx + (n.z - ch.z) * dz)) continue;
+      const clearance = Math.min(...ch.stations.map((s) => Math.min(Math.hypot(s.x - x, s.z - z), Math.hypot(s.x + 4.3 * Math.sin(s.angle) - x, s.z - 4.3 * Math.cos(s.angle) - z))));
+      const score = Math.min(9, clearance) - Math.hypot(a > Math.PI ? a - 2 * Math.PI : a) * 0.9;
+      if (!best || score > best.score) best = { ch, dir, destination, x, z, dx, dz, angle: a, score };
+    }
+    const gate = best;
+    ch.props = ch.props.filter((o) => Math.hypot(o.x - gate.x, o.z - gate.z) > 5.6);
+    book.gates.push(gate);
+  }
+  function gateLanding(gate, player, duo2) {
+    const side = duo2 ? player ? -1.22 : 1.22 : 0;
+    return { x: gate.x + gate.dz * side - gate.dx * 2.96, z: gate.z - gate.dx * side - gate.dz * 2.96 };
   }
   function link(a, b) {
     const len = Math.hypot(b.x - a.x, b.z - a.z), dx = (b.x - a.x) / len, dz = (b.z - a.z) / len;
@@ -1689,10 +1718,10 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
   var oak = 10049586;
   var navy = 2180699;
   var jade = 3176816;
-  function sheet(add, col, n, m, point, both = false) {
+  function sheet(add, col, n, m, point2, both = false) {
     const pos = [], indices = [];
     for (let v = 0; v <= m; v++) for (let u = 0; u <= n; u++) {
-      pos.push(...point(u / n, v / m));
+      pos.push(...point2(u / n, v / m));
       if (v < m && u < n) {
         const a = u + v * (n + 1), b = a + n + 1;
         indices.push(a, b, a + 1, a + 1, b, b + 1);
@@ -2411,6 +2440,56 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     scene.add(water);
     return material.uniforms;
   }
+  function portal(gate) {
+    const group2 = new T4.Group(), next = gate.dir > 0;
+    group2.name = next ? "gate-forward" : "gate-back";
+    group2.position.set(gate.x, 0.012, gate.z);
+    group2.rotation.y = -gate.angle;
+    const tint = next ? 3733212 : 13875711, frame2 = next ? 1208195 : 5851289;
+    const stone = sculpt("gate-" + gate.dir, ({ lathe, ring, orb, box, rod }) => {
+      lathe(blue, [[0, 0], [2.63, 0], [2.49, 0.22], [2.38, 0.32], [0, 0.32]], 0, 0, 0, 36);
+      ring(gold3, 0, 0.26, 0, 2.42, 0.07, false, 36);
+      ring(tint, 0, 0.34, 0, 1.93, 0.047, false, 36);
+      ring(frame2, 0, 2.78, 0, 2.39, 0.329, true, 48);
+      ring(cream2, 0, 2.78, 0, 2.152, 0.103, true, 48);
+      for (const s of [-1, 1]) {
+        box(blue, 2.08 * s, 0.6, 0, 0.959, 0.92, 1.24, 0.107);
+        box(gold3, 2.08 * s, 1.05, 0, 1.023, 0.15, 1.292, 0.06);
+        for (const t of [-1, 1]) {
+          ring(gold3, 0, 2.78, t * 0.224, 2.527, 0.048, true, 48);
+          for (let j = 0; j < 6; j++) {
+            const a = (j + 0.5) * Math.PI / 7;
+            orb(tint, 2.366 * s * Math.sin(a), 2.78 + 2.366 * Math.cos(a), t * 0.316, 0.102);
+          }
+          rod(cream2, [s * 0.26, 5.21, t * 0.315], [0, 5.66, t * 0.315], 0.092, 0.06);
+        }
+      }
+      box(gold3, 0, 5.304, 0, 0.56, 0.56, 0.54, 0.04, 0.785);
+    });
+    group2.add(stone);
+    const disc = new T4.Mesh(new T4.CircleGeometry(2.12, 48), new T4.ShaderMaterial({
+      uniforms: { t: { value: 0 }, hue: { value: new T4.Vector3(...next ? [0.05, 0.88, 0.91] : [0.65, 0.45, 1]) } },
+      transparent: true,
+      depthWrite: false,
+      side: T4.DoubleSide,
+      vertexShader: "varying vec2 p;void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+      fragmentShader: `varying vec2 p;uniform float t;uniform vec3 hue;
+    void main(){float r=length(p),a=atan(p.y,p.x);float wave=sin(23.*r-2.*a+t*2.2+sin(3.*a+t)*.86);
+    float light=.15+.19*wave+.58*smoothstep(.74,1.,r);vec3 col=mix(hue*.36,hue,.78+.18*wave);col=mix(col,vec3(.95,1.,.99),clamp(light,0.,1.));
+    gl_FragColor=vec4(col,.59+.32*r);}`
+    }));
+    disc.position.y = 2.78;
+    group2.add(disc);
+    const spark = sculpt("gate-spark-" + gate.dir, ({ orb }) => {
+      for (let i = 0; i < 13; i++) {
+        const a = tau2 * i / 13;
+        orb(i % 2 ? cream2 : tint, Math.sin(a) * 1.868, Math.cos(a) * 1.868, 0.114 * (i % 3 - 1), i % 3 === 0 ? 0.079 : 0.045);
+      }
+    });
+    spark.position.y = 2.78;
+    group2.add(spark);
+    return { group: group2, disc, spark };
+  }
   function drawLand(book) {
     const group2 = new T4.Group(), markers = /* @__PURE__ */ new Map(), flags = /* @__PURE__ */ new Map(), chunks = [], details = [], privateMaterials = /* @__PURE__ */ new Set(), privateGeometry = /* @__PURE__ */ new Set();
     const standard = (color, opts) => {
@@ -2546,7 +2625,17 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       bridge.scale.z = step;
       g.add(bridge);
     }
-    return { group: group2, markers, flags, chunks, details, guide, dispose() {
+    const portals = book.gates.map((g) => {
+      const model = portal(g);
+      group2.add(model.group);
+      chunks.push(model.group);
+      privateMaterials.add(model.disc.material);
+      privateGeometry.add(model.disc.geometry);
+      const d = Math.hypot(g.x - g.ch.x, g.z - g.ch.z);
+      box(group2, pathMat, g.ch.x + g.dx * d * 0.5, 2e-3, g.ch.z + g.dz * d * 0.5, 2.85, 7e-3, d, -g.angle);
+      return model;
+    });
+    return { group: group2, markers, flags, chunks, details, guide, portals, dispose() {
       group2.traverse((m) => {
         if (m.isInstancedMesh) m.dispose?.();
       });
@@ -2614,11 +2703,30 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         p.vy = 0;
         p.yaw = yaw + Math.PI;
         p.near = st;
+        p.gate = null;
+        p.animate(0, 0);
       }
       refresh(st);
       target.copy(crew[0].pos);
       if (crew[1]) target.lerp(crew[1].pos, 0.5);
       target.y = 1.42;
+      view(1);
+    }
+    function approach(gate) {
+      current = gate.ch;
+      yaw = -gate.angle;
+      pitch = 0.32;
+      distance = 13;
+      crew.forEach((p, i) => {
+        const spot = gateLanding(gate, i, crew.length > 1);
+        p.pos.set(spot.x, 0, spot.z);
+        p.vy = 0;
+        p.yaw = yaw + Math.PI;
+        p.gate = gate;
+        p.near = null;
+        p.animate(0, 0);
+      });
+      target.set(gate.x - gate.dx * 2.96, 1.42, gate.z - gate.dz * 2.96);
       view(1);
     }
     function jump(i) {
@@ -2660,6 +2768,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       p.pos.y = Math.max(0, p.pos.y + p.vy * dt);
       if (!p.pos.y) p.vy = 0;
       p.animate(speed, dt);
+      const gate = book.gates.find((g) => Math.hypot(p.pos.x - g.x, p.pos.z - g.z) < 4.4);
       let d = 5.1;
       p.near = null;
       for (const s of book.stations) {
@@ -2669,6 +2778,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
           p.near = s;
         }
       }
+      p.gate = gate && (!p.near || Math.hypot(p.pos.x - gate.x, p.pos.z - gate.z) < d) ? gate : null;
       const id = data.pets[i], type = site2.pets[id];
       if (p.pet && (p.pet.userData.type !== type || p.pet.userData.hat !== data.hat)) {
         scene.remove(p.pet);
@@ -2719,6 +2829,10 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       trickTime = Math.max(0, trickTime - dt * 0.8);
       waterUniforms.clock.value = time;
       view(dt);
+      for (const { group: group2, disc, spark } of land.portals) if (group2.visible) {
+        disc.material.uniforms.t.value = time;
+        spark.rotation.z = time * 0.51;
+      }
       current = islandAt(book, crew[0].pos.x, crew[0].pos.z) || current;
       host2.renderer().render(scene, camera);
       return current;
@@ -2732,6 +2846,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       camera,
       crew,
       landAt,
+      approach,
       survey,
       refresh,
       jump,
@@ -2770,6 +2885,9 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       }
     };
   }
+
+  // world-map.css
+  var world_map_default = "#at-world{--deep:#10394b;--leaf:#077867;--sun:#ffcb55;--page:#fffdf4;--edge:#b1c8c5;--pale:#c8ecec;--muted:#3b6576;position:fixed;inset:0;display:flex;flex-direction:column;box-sizing:border-box;margin:auto;padding:0;color:var(--deep);background:var(--page);border:3px solid var(--deep);width:min(1460px,96vw);height:94vh;height:94dvh;max-height:96vh;max-height:96dvh;max-width:98vw;border-radius:24px;overflow:hidden;box-shadow:0 24px 80px #07263363;letter-spacing:0;font:650 15px/1.4 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft Yahei',sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;color-scheme:light;text-align:left}\n#at-world[hidden],#at-world:not([open]),#at-world [hidden]{display:none!important}\n#at-world::backdrop{background:#061c30be;backdrop-filter:blur(5px)}\n.tb-chinese #at-world{--deep:#233e39;--leaf:#a43c29;--page:#fff6e6;--pale:#f3dcaa;--sun:#ffd37b;--muted:#695639}\n.tb-english #at-world{--deep:#0d3442;--leaf:#17695f;--sun:#ffcd54}\n#at-world *{box-sizing:border-box;letter-spacing:normal;text-shadow:none}\n#at-world :is(button,input){border:1.5px solid var(--edge);padding:8px 15px;min-height:44px;min-width:44px;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;line-height:1.35;color:var(--deep);background:var(--page);border-radius:13px;cursor:pointer;touch-action:manipulation;white-space:nowrap;-webkit-tap-highlight-color:transparent;box-shadow:0 2px var(--edge)}\n#at-world button:disabled{opacity:.45;cursor:default}\n#at-world button:not(:disabled):hover{background:#ffedbb}\n#at-world button:focus-visible,#at-world input:focus-visible{outline:3px solid #fb9f1f;outline-offset:2px}\n#at-world :is(header,footer){display:flex;flex:none;gap:15px;align-items:center;padding:13px 22px;position:relative;z-index:3;margin:0}\n#at-world header{background:var(--deep);color:white;box-shadow:0 4px 14px #062d4938}\n#at-world header svg{width:48px;height:48px}\n#at-world header>div{flex:1}\n#at-world header h2{font:700 26px/1.24 'Fredoka','ZCOOL KuaiLe','PingFang SC',sans-serif;color:white;margin:0;text-align:left}\n.tb-chinese #at-world header h2{font:400 28px/1.18 'Ma Shan Zheng','Kaiti SC',serif}\n#at-world header small{color:var(--pale);font-size:13px;font-weight:600}\n#at-world #at-search{width:min(38%,370px);background:#ffffff13;border-color:#ffffff70;box-shadow:none;font-size:16px;color:white;cursor:text;-webkit-user-select:text;user-select:text;appearance:auto}\n#at-world #at-search::placeholder{color:#ecfffcba}\n#at-world header button{color:white;background:transparent;border-color:#ffffff61;box-shadow:none;font-size:24px;padding:0;line-height:1}\n#at-world header button:hover{background:#ffffff29}\n#at-world .wm-stage{position:relative;flex:1;min-height:0;background-color:#107f9c;isolation:isolate;background-image:radial-gradient(ellipse at 18% 91%,#0ba4ad,transparent 60%),radial-gradient(ellipse at 83% 9%,#39bccc,transparent 54%),linear-gradient(140deg,#0d6789,#06718c)}\n#at-world .wm-window{position:absolute;inset:0 0 61px;overflow:hidden;touch-action:none;cursor:grab;outline:0;background-image:radial-gradient(#eafcfe33 .9px,transparent 1px);background-size:23px 23px}\n#at-world .wm-window:active{cursor:grabbing}\n#at-world .wm-paper{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform;touch-action:none}\n#at-world .wm-paper>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}\n#at-world .wm-shelf{fill:#98ffdf22;stroke:#bcfff73b;stroke-width:2}\n#at-world .wm-paper .wm-isle{transition:none}\n#at-world .wm-paper .wm-isle i:after{content:'';position:absolute;bottom:-11px;left:4px;right:4px;border-bottom:2px solid #b9f7ed88;border-radius:60%}\n#at-world .wm-cross{stroke:#ffe080;stroke-width:5;stroke-dasharray:3 9;stroke-linecap:round;fill:none}\n#at-world .wm-bridge{stroke:#fcdfab;stroke-width:5;stroke-linejoin:round;fill:none}\n#at-world .wm-paper button{position:absolute;transform:translate(-50%,-50%);font-size:18px;touch-action:none;cursor:pointer;outline-offset:0}\n#at-world .wm-region{height:39px;min-height:39px;gap:12px;border-radius:24px;padding:3px 5px 3px 17px;background:#10394bec;color:white;box-shadow:0 4px 0 #024a5b75;border:2px solid #d3fffa7d;line-height:1}\n#at-world .wm-region strong{font-size:20px}\n#at-world .wm-region small{background:#e0fbff1f;padding:5px 10px;border-radius:18px;color:#dbfff9;line-height:1;font:700 16px/1.1 'Fredoka',sans-serif}\n#at-world .wm-region.wm-home,#at-world .wm-region:hover{background:#fbd165;border-color:#fff3bf;color:#11374a}\n#at-world .wm-region:is(.wm-home,:hover) small{background:#123b4b;color:white}\n#at-world .wm-isle{width:47px;min-width:0;height:45px;min-height:0;background:none!important;padding:0;border:0;box-shadow:none;overflow:visible;border-radius:50%;--grass:#97d678;--bank:#418961}\n#at-world .wm-tone1{--grass:#78debb;--bank:#289c7d}#at-world .wm-tone2{--grass:#ffbe8a;--bank:#d28c52}#at-world .wm-tone3{--grass:#cfbbff;--bank:#8d77b6}#at-world .wm-tone4{--grass:#ffe79e;--bank:#de9844}#at-world .wm-tone5{--grass:#88dbed;--bank:#358ba8}\n#at-world .wm-isle i{width:39px;height:33px;line-height:28px;font-size:18px;font-weight:850;color:#122f42;display:block;position:relative;font-style:normal;border-radius:48% 46% 44% 51%;background:var(--grass);border:2px solid var(--bank);box-shadow:0 3px var(--bank),0 3px 0 4px #ffdf9e,0 7px 0 3px #065c7294,0 4px 0 6px #d0fff847;pointer-events:none}\n#at-world .wm-isle:nth-child(3n) i{border-radius:50% 39% 51% 43%}\n#at-world .wm-isle.wm-done i{color:#fff;background:#0a7661;border-color:#07594b}\n#at-world .wm-isle.wm-here i:before{content:'';position:absolute;top:-11px;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:#ef4d39;border:3px solid #fff;box-shadow:0 2px 3px #04354f88}\n#at-world .wm-isle.wm-chosen i,#at-world .wm-isle:hover i,#at-world .wm-isle:focus-visible i{outline:3px solid white;outline-offset:6px;background:#ffcd4f;color:#14384a;border-color:#dc8023}\n#at-world .wm-isle span{display:none;pointer-events:none}\n#at-world .wm-far .wm-region{font-size:23px;min-height:42px}\n#at-world .wm-far .wm-region strong{font-size:23px}\n#at-world .wm-close .wm-isle i{font-size:14px;line-height:22px;height:26px;width:34px}\n#at-world .wm-close .wm-isle span{display:block;position:absolute;bottom:-3px;font:700 10px/1.25 sans-serif;color:white;background:#10394be8;border-radius:7px;padding:1px 4px}\n#at-world .wm-tools,#at-world .wm-legend{position:absolute;z-index:2;display:flex;gap:6px;align-items:center;border-radius:15px;pointer-events:auto;box-shadow:0 3px 14px #07324a29}\n#at-world .wm-tools{right:12px;bottom:6px;background:#11364ae8;padding:5px}\n#at-world .wm-tools button{padding:6px 11px;border:none;border-radius:11px;min-height:42px;min-width:42px;font-size:14px;background:#ffffff15;box-shadow:none;color:white}\n#at-world .wm-tools button:hover{background:#ffffff3d}\n#at-world .wm-tools button:nth-last-child(-n+2){font-size:22px;background:#fff6da;color:#18374c}\n#at-world .wm-legend{bottom:14px;left:15px;pointer-events:none;gap:6px;background:#07364bdd;padding:8px 15px;color:white;font-size:13px}\n#at-world .wm-legend i{width:12px;height:12px;border-radius:50%;background:#ef4d39;border:2px solid white}\n#at-world .wm-legend b{color:#8df7d2;font-size:17px}#at-world .wm-legend span{margin-left:9px;color:#d2f4ff}\n#at-world footer{background:var(--page);box-shadow:0 -4px 12px #084b6321;justify-content:space-between}\n#at-world .wm-where{min-width:0;flex:1}\n#at-world .wm-where small{font-size:13px;color:var(--muted)}\n#at-world .wm-where strong{font-size:19px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}\n#at-world .wm-actions{display:flex;align-items:center;gap:7px}\n#at-world :is([data-world=left],[data-world=right]){padding:0;font-size:26px}\n#at-world button.wm-go{background:var(--sun);border-color:var(--deep);box-shadow:0 3px var(--deep);height:46px;padding-inline:23px;font-weight:800}\n#at-world #at-results{position:absolute;inset:0;background:var(--page);z-index:4;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:15px 20px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));grid-auto-rows:max-content;gap:10px;align-content:start}\n#at-world #at-results button>*{overflow-wrap:anywhere;max-width:100%}\n#at-world .wm-search-note{display:flex;align-items:center;justify-content:space-between;gap:10px}\n#at-world #at-results .wm-search-note button{flex:none;min-height:38px;padding:7px 14px;white-space:nowrap}\n#at-world.wm-searching .wm-actions{display:none}\n#at-world.wm-searching footer{padding-block:10px;color:var(--muted);font-size:13px}\n#at-world #at-results>div{grid-column:1/-1;color:var(--muted);font-size:14px}\n#at-world #at-results button{white-space:normal;align-items:start;text-align:left;min-width:0;flex-direction:column;overflow-wrap:anywhere;gap:4px;padding:13px}\n#at-world #at-results small{color:var(--muted);font-weight:550}\n@media(max-width:860px){#at-world :is(header,footer){gap:9px;padding:12px 13px}#at-world .wm-legend span{display:none}#at-world header svg{width:36px;height:36px}#at-world header h2{font-size:22px}#at-world .wm-where strong{font-size:17px}#at-world .wm-actions button{padding:6px 10px}}\n@media(max-width:660px){#at-world{border-radius:18px}#at-world header{flex-wrap:wrap;padding:10px 13px}#at-world header small{font-size:12px}#at-world #at-search{order:3;flex-basis:100%;min-height:40px;padding-block:6px}#at-world .wm-legend{display:none}#at-world .wm-tools{right:8px;bottom:8px}#at-world .wm-tools button{min-height:40px;min-width:41px;padding:5px 9px}#at-world footer{flex-direction:column;align-items:stretch}#at-world .wm-where{flex:auto}#at-world .wm-actions{justify-content:center}#at-world .wm-go{flex:1}#at-world .wm-actions button{min-width:40px;padding-inline:9px}#at-world .wm-where strong{font-size:16px}}\n@media(max-height:510px){#at-world :is(header,footer){flex-direction:row;flex-wrap:nowrap;padding:6px 10px}#at-world header svg,#at-world .wm-legend,#at-world header small{display:none}#at-world #at-search{order:0;flex-basis:40%}#at-world .wm-tools{padding:3px;gap:2px}#at-world .wm-tools button{min-height:34px;min-width:36px}#at-world .wm-where strong{font-size:14px;-webkit-line-clamp:1}#at-world .wm-where small{font-size:11px}}\n";
 
   // art.js
   var ink3 = "#173d52";
@@ -2859,20 +2977,360 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${marks[name] || pet(name)}${topper}</svg>`;
   }
 
+  // world-map.js
+  var css2 = document.createElement("style");
+  css2.textContent = world_map_default;
+  document.head.append(css2);
+  var esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var clamp2 = (v, min, max) => Math.max(min, Math.min(max, v));
+  var point = (x, y) => ({ x, y });
+  var boxW = 308;
+  var boxH = 228;
+  function coordinates(books, aspect) {
+    const cols = Math.max(3, Math.min(7, Math.round(Math.sqrt(books.length * aspect * boxH / boxW)))), rows = Math.ceil(books.length / cols), dots = [], regions = [];
+    for (const b of books) {
+      const row = Math.floor(b.index / cols), col = row % 2 ? cols - 1 - b.index % cols : b.index % cols;
+      const x = boxW * (col + 0.5) + 20, y = boxH * (row + 0.5) + 16;
+      const n = b.chapters.length, w = n > 12 ? 5 : n > 6 ? 4 : 3, h = Math.ceil(n / w);
+      const dx = Math.min(74, 220 / (w - 1)), dy = Math.min(54, 138 / Math.max(1, h - 1));
+      const region = { x, y, book: b, dots: [] };
+      regions.push(region);
+      for (const ch of b.chapters) {
+        const i = ch.index, r = Math.floor(i / w), k = r % 2 ? w - 1 - i % w : i % w;
+        const px = x + (k - (w - 1) / 2) * dx + Math.sin(ch.order * 1.9) * 3;
+        const py = y + 21 + (r - (h - 1) / 2) * dy + Math.cos(ch.order * 1.7) * 3;
+        const dot2 = { ch, x: px, y: py };
+        dots.push(dot2);
+        region.dots.push(dot2);
+      }
+    }
+    return { dots, regions, width: cols * boxW + 40, height: rows * boxH + 32, cols };
+  }
+  function seaChart(geo, progress, here, selected) {
+    const waters = [], lines = [], zones = [], nodes = [];
+    for (const { x, y, book: b, dots } of geo.regions) {
+      const n = progress.progress(b), key = `region:${b.index}`;
+      const points = dots.map((o) => `${o.x},${o.y}`).join(" ");
+      const prev = geo.regions[b.index - 1];
+      if (prev) {
+        const a2 = prev.x === x ? 0 : Math.sign(x - prev.x), dy = a2 ? 0 : 1;
+        lines.push(`<path class="wm-cross" d="M${prev.x + 119 * a2} ${prev.y + 89 * dy}l${a2 * 70} ${dy * 60}"/>`);
+      }
+      const a = x - 144, t = y - 72;
+      waters.push(`<path d="M${a + 5} ${t + 19}q25 -36 100 -31t115 -2q60 -6 67 49t-6 100q-12 50 -79 48t-141 0q-68 3 -64 -60t8 -104Z"/>`);
+      lines.push(`<polyline class="wm-bridge" points="${points}"/>`);
+      zones.push(`<button type="button" class="wm-region${b === here.book ? " wm-home" : ""}" data-world="${key}" style="left:${x}px;top:${y - 85}px" aria-label="${esc(b.name)}，已过 ${n} / ${dots.length} 关"><strong>${esc(b.name)}</strong><small>${n}/${dots.length}</small></button>`);
+      for (const { ch, x: px, y: py } of dots) {
+        const done = progress.passed(ch), name = `${b.name} · ${ch.name}`, short = ch.type === "正课" ? ch.badge : ch.type + ch.badge.replace(/\D/g, "");
+        nodes.push(`<button type="button" class="wm-isle wm-tone${ch.variant}${ch === here ? " wm-here" : ""}${done ? " wm-done" : ""}${ch === selected ? " wm-chosen" : ""}" data-world="island:${ch.order}" style="left:${px}px;top:${py}px" aria-label="${esc(name)}${done ? "，已过关" : ""}" title="${esc(name)}"><i>${done ? "✓" : ch.index + 1}</i><span>${esc(short)}</span></button>`);
+      }
+    }
+    return `<svg aria-hidden="true" viewBox="0 0 ${geo.width} ${geo.height}"><g class="wm-shelf">${waters.join("")}</g>${lines.join("")}</svg>${zones.join("")}${nodes.join("")}`;
+  }
+  function worldMap({ syllabus: syllabus2, progress, here, selected, onTravel, onList, onClose }) {
+    const { books, chapters, byId } = syllabus2;
+    let geo;
+    const dialog2 = document.createElement("dialog");
+    dialog2.id = "at-world";
+    dialog2.setAttribute("aria-label", "世界地图");
+    let pick = selected || here, scale = 1, fit = 1, tx = 0, ty = 0, closed = false, first = true;
+    let moved = false, active = /* @__PURE__ */ new Map(), navAt = 0, previous = 0, nextRepeat = 0;
+    const sub = false ? "数岛奇航" : true ? "文曲岛奇遇" : "Word Isles";
+    dialog2.innerHTML = `<header>${illustration("map")}<div><h2>世界地图</h2><small>${sub} · ${books.length} 册 · 已过 ${chapters.filter(progress.passed).length} / ${chapters.length} 关</small></div>
+    <input id="at-search" type="search" placeholder="搜索年级、章节、知识点" aria-label="搜索全科关卡" autocomplete="off">
+    <button type="button" data-world="close" aria-label="关闭世界地图">×</button></header>
+    <div class="wm-stage"><div class="wm-window" tabindex="0" aria-label="拖动地图，滚轮或双指缩放，方向键切换关卡">
+      <div class="wm-paper"></div></div>
+      <div class="wm-tools"><button data-world="all">全图</button><button data-world="home">当前位置</button><button data-world="minus" aria-label="缩小">−</button><button data-world="plus" aria-label="放大">＋</button></div>
+      <div class="wm-legend"><i></i> 当前位置　<b>✓</b> 已通关　<span>拖动地图 · 双指或滚轮缩放</span></div>
+      <div id="at-results" hidden></div></div>
+    <footer><div class="wm-where" aria-live="polite"></div><div class="wm-actions"><button data-world="left" aria-label="上一关">‹</button><button data-world="right" aria-label="下一关">›</button>${onList ? '<button data-world="list">知识点</button>' : ""}<button class="wm-go" data-world="go">${onList ? "传送到这里" : "从这里出发"}</button></div></footer>`;
+    document.body.append(dialog2);
+    const q = (s) => dialog2.querySelector(s), view = q(".wm-window"), paper3 = q(".wm-paper"), results = q("#at-results"), input = q("#at-search");
+    const lookup = (k) => q(`[data-world="${k}"]`);
+    const button = (c) => lookup("island:" + c.order);
+    function end() {
+      if (closed) return;
+      closed = true;
+      ro.disconnect();
+      active.clear();
+      dialog2.close();
+      dialog2.remove();
+      onClose();
+    }
+    function go(st = progress.first(pick)) {
+      end();
+      onTravel(st);
+    }
+    function info() {
+      const b = pick.book;
+      q(".wm-where").innerHTML = `<small>${esc(b.name)}　·　第 ${pick.order + 1} / ${chapters.length} 关　·　${progress.lit(pick)}/${pick.stations.length} 站</small><strong>${esc(pick.name)}${pick.name === pick.badge ? " · " + esc(pick.caption) : ""}</strong>`;
+      lookup("left").disabled = pick.order === 0;
+      lookup("right").disabled = pick.order === chapters.length - 1;
+      q(".wm-go").textContent = onList ? "传送到这里" : "从这里出发";
+      q(".wm-go").title = progress.first(pick).name;
+    }
+    function draw() {
+      const clampAxis = (p, w, limit) => w <= limit ? (limit - w) / 2 : clamp2(p, limit - w - 22, 22);
+      tx = clampAxis(tx, geo.width * scale, view.clientWidth);
+      ty = clampAxis(ty, geo.height * scale, view.clientHeight);
+      paper3.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${scale})`;
+      paper3.classList.toggle("wm-far", scale < 0.69);
+      paper3.classList.toggle("wm-close", scale >= 1.24);
+      lookup("minus").disabled = scale <= fit + 1e-3;
+      lookup("plus").disabled = scale >= 2.6;
+    }
+    function center(where, z) {
+      scale = clamp2(z, fit, 2.6);
+      tx = view.clientWidth * 0.5 - where.x * scale;
+      ty = view.clientHeight * 0.5 - where.y * scale;
+      draw();
+    }
+    function zoom(k, x = view.clientWidth * 0.5, y = view.clientHeight * 0.5) {
+      const next = clamp2(scale * k, fit, 2.6);
+      tx = x - (x - tx) * next / scale;
+      ty = y - (y - ty) * next / scale;
+      scale = next;
+      draw();
+    }
+    function resize2() {
+      if (!view.clientWidth || !view.clientHeight) return;
+      const layout2 = coordinates(books, view.clientWidth / view.clientHeight);
+      if (!geo || geo.cols !== layout2.cols) {
+        geo = layout2;
+        active.clear();
+        paper3.style.width = geo.width + "px";
+        paper3.style.height = geo.height + "px";
+        paper3.innerHTML = seaChart(geo, progress, here, pick);
+      }
+      const old = fit;
+      fit = Math.min(view.clientWidth / geo.width, view.clientHeight / geo.height);
+      if (first || scale <= old + 1e-3) {
+        const showAll = view.clientWidth >= 720 && view.clientHeight >= 410;
+        center(geo.dots[pick.order], first && !showAll ? Math.max(fit, 0.95) : fit);
+      } else center(geo.dots[pick.order], Math.max(scale, fit));
+      first = false;
+    }
+    function choose(ch, how) {
+      if (!ch) return;
+      button(pick).classList.remove("wm-chosen");
+      pick = ch;
+      button(ch).classList.add("wm-chosen");
+      info();
+      if (how === "book") center(geo.regions[ch.book.index], Math.min(1.8, view.clientWidth / 324, view.clientHeight / 245));
+      if (how === "focus" || scale < 0.8 && how === "tap") center(geo.dots[ch.order], Math.max(scale, 1.1));
+      if (how === "tap" && onList) {
+        end();
+        onList(ch);
+      }
+    }
+    function shift(dir, byBook = false) {
+      if (byBook) {
+        const b = books[pick.book.index + dir];
+        if (b) choose(b.chapters.find((c) => !progress.passed(c)) || b.chapters[0], "book");
+      } else choose(chapters[pick.order + dir], "focus");
+    }
+    function execute(key) {
+      const [op, v] = key.split(":");
+      if (op === "close") return end();
+      if (op === "clear") return back();
+      if (op === "go") return go();
+      if (op === "list" && onList) {
+        end();
+        return onList(pick);
+      }
+      if (op === "hit") return go(byId.get(v));
+      if (!results.hidden) clearSearch();
+      if (op === "result") {
+        choose(chapters[+v], "focus");
+        if (onList) {
+          end();
+          onList(pick);
+        }
+        return;
+      }
+      if (op === "island") choose(chapters[+v], "tap");
+      if (op === "region") {
+        const b = books[+v];
+        choose(b.chapters.find((c) => !progress.passed(c)) || b.chapters[0], "book");
+      }
+      if (op === "left" || op === "right") shift(op === "left" ? -1 : 1);
+      if (op === "home") choose(here, "focus");
+      if (op === "all") center(geo.dots[pick.order], fit);
+      if (op === "plus" || op === "minus") zoom(op === "plus" ? 1.45 : 1 / 1.45);
+    }
+    function clearSearch() {
+      results.hidden = true;
+      input.value = "";
+      dialog2.classList.remove("wm-searching");
+      info();
+    }
+    function back() {
+      if (!results.hidden) {
+        clearSearch();
+        view.focus({ preventScroll: true });
+      } else end();
+    }
+    function find() {
+      const text = input.value.trim().toLowerCase();
+      navAt = 0;
+      if (!text) return clearSearch();
+      results.hidden = false;
+      dialog2.classList.add("wm-searching");
+      const contains = (s) => s.toLowerCase().includes(text);
+      const matches = chapters.filter((c) => contains(c.book.name + " " + c.name + " " + c.caption));
+      const hits = [...byId.values()].filter((s) => contains([s.id, s.name, s.section, s.domain, s.goal].join(" ")));
+      const note2 = `${matches.length} 个章节 · ${hits.length} 个知识点`;
+      q(".wm-where").textContent = matches.length + hits.length ? "点章节查看位置，点知识点直接前往。" : "没有匹配的内容，试试其他年级、课名或知识点编号。";
+      results.innerHTML = `<div class="wm-search-note"><span>${note2} ${matches.length > 50 || hits.length > 80 ? " · 请细化关键词以查看更多" : ""}</span><button data-world="clear">返回地图</button></div>` + matches.slice(0, 50).map((c) => `<button data-world="result:${c.order}"><strong>${esc(c.book.name)} · ${esc(c.name)}</strong><small>${progress.lit(c)} / ${c.stations.length} 站</small></button>`).join("") + hits.slice(0, 80).map((st) => `<button data-world="hit:${esc(st.id)}"><strong>${progress.done(st) ? "✓ " : ""}${esc(st.name)}</strong><small>${esc(st.ch.book.name)} · ${esc(st.chapter)} · ${esc(st.id)}</small></button>`).join("");
+      results.scrollTop = 0;
+    }
+    input.oninput = find;
+    dialog2.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-world]");
+      if (b && !b.disabled && !(moved && view.contains(b) && e.detail)) execute(b.dataset.world);
+    });
+    const span = () => {
+      const [a, b] = active.values();
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(12, Math.hypot(a.x - b.x, a.y - b.y)) };
+    };
+    const local = (e) => {
+      const r = view.getBoundingClientRect();
+      return point(e.clientX - r.left, e.clientY - r.top);
+    };
+    view.addEventListener("pointerdown", (e) => {
+      if (e.button > 0 || active.size >= 2) return;
+      if (!active.size) moved = false;
+      const p = local(e);
+      active.set(e.pointerId, { ...p, start: p });
+      if (active.size === 2) moved = true;
+      try {
+        e.target.setPointerCapture(e.pointerId);
+      } catch {
+      }
+    });
+    view.addEventListener("pointermove", (e) => {
+      const a = active.get(e.pointerId);
+      if (!a) return;
+      const p = local(e), old = active.size === 2 ? span() : null;
+      if (!moved && Math.hypot(p.x - a.start.x, p.y - a.start.y) < 6) return;
+      moved = true;
+      active.set(e.pointerId, { ...p, start: a.start });
+      if (old) {
+        const next = span();
+        tx += next.x - old.x;
+        ty += next.y - old.y;
+        zoom(next.d / old.d, next.x, next.y);
+      } else {
+        tx += p.x - a.x;
+        ty += p.y - a.y;
+        draw();
+      }
+    });
+    for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) view.addEventListener(ev, (e) => active.delete(e.pointerId));
+    view.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const p = local(e);
+      zoom(Math.exp(-clamp2(e.deltaY, -180, 180) * 35e-4), p.x, p.y);
+    }, { passive: false });
+    dialog2.oncancel = (e) => {
+      e.preventDefault();
+      back();
+    };
+    function move(dir) {
+      if (results.hidden) {
+        shift(dir);
+        return;
+      }
+      const list = results.querySelectorAll("button:not([data-world=clear])");
+      if (!list.length) return;
+      navAt = clamp2(navAt + dir, 0, list.length - 1);
+      list[navAt].focus({ preventScroll: true });
+      list[navAt].scrollIntoView({ block: "nearest" });
+    }
+    function press(e) {
+      const k = e.key;
+      e.stopImmediatePropagation();
+      if (e.isComposing) return;
+      if (k === "Escape") {
+        e.preventDefault();
+        if (!e.repeat) back();
+        return;
+      }
+      if (e.target === input && k !== "Enter" && k !== "ArrowDown") return;
+      if (k === "Tab") return;
+      if (k === "Enter" || k === " ") {
+        e.preventDefault();
+        if (e.repeat) return;
+        if (e.target.matches?.("button[data-world]")) e.target.click();
+        else if (!results.hidden) results.querySelectorAll("button:not([data-world=clear])")[navAt]?.click();
+        else go();
+        return;
+      }
+      if (k.startsWith("Arrow")) {
+        e.preventDefault();
+        if (!results.hidden || k === "ArrowLeft" || k === "ArrowRight") move(["ArrowLeft", "ArrowUp"].includes(k) ? -1 : 1);
+        else shift(k === "ArrowUp" ? -1 : 1, true);
+        view.focus({ preventScroll: true });
+      } else if (k === "+" || k === "=") zoom(1.45);
+      else if (k === "-") zoom(1 / 1.45);
+      else if (k === "0") execute("all");
+      else if (k === "m" || k === "M") end();
+    }
+    function handlePads(pads2, dt) {
+      const tap = (i) => pads2.some((p) => p.tap(i)) && !pads2.some((p) => p.wasDown(i));
+      if (tap(1) || tap(9)) back();
+      else if (tap(0)) {
+        if (!results.hidden) results.querySelectorAll("button:not([data-world=clear])")[navAt]?.click();
+        else go();
+      } else if (tap(2) && onList && results.hidden) execute("list");
+      else if (tap(3)) execute("home");
+      else if (tap(4) || tap(5)) {
+        if (!results.hidden) clearSearch();
+        shift(tap(4) ? -1 : 1, true);
+      } else {
+        const pad = pads2.find((p) => Math.max(Math.abs(p.x), Math.abs(p.y)) > 0.45), dir = pad ? Math.sign(Math.abs(pad.x) > Math.abs(pad.y) ? pad.x : pad.y) : 0;
+        const now = performance.now();
+        if (dir && (previous !== dir || now > nextRepeat)) {
+          move(dir);
+          nextRepeat = now + (dir === previous ? 165 : 365);
+        }
+        previous = dir;
+        const ry = pads2.find((p) => Math.abs(p.ry) > 0.25)?.ry;
+        if (ry) zoom(Math.exp(-ry * dt * 1.9));
+      }
+      return true;
+    }
+    paper3.addEventListener("focusin", (e) => {
+      if (active.size || !e.target.matches("button:focus-visible")) return;
+      const [op, v] = e.target.dataset.world.split(":");
+      view.scrollTop = view.scrollLeft = 0;
+      if (op === "island") choose(chapters[+v], "focus");
+      else if (op === "region") center(geo.regions[+v], scale);
+    });
+    const ro = new ResizeObserver(resize2);
+    dialog2.showModal();
+    view.focus({ preventScroll: true });
+    info();
+    resize2();
+    ro.observe(view);
+    return { press, handlePads, close: end };
+  }
+
   // atlas.js
   var math2 = false;
   var cn2 = true;
   var en = false;
   var $2 = (s) => document.querySelector(s);
   var by2 = (id) => document.getElementById(id);
-  var esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var esc2 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var style = document.createElement("style");
   style.textContent = atlas_default;
   document.head.append(style);
   var classic = math2 ? "经典 13 岛" : cn2 ? "经典文曲岛" : "经典 9 岛";
   var places = math2 ? "数学机关" : cn2 ? "学堂" : "学习站";
   var artwork = math2 ? "light" : cn2 ? "pagoda" : "ship";
-  var cmd = (key, label, cls = "", disabled = false) => `<button type="button" data-at="${esc(key)}" class="${cls}"${disabled ? " disabled" : ""}>${label}</button>`;
+  var cmd = (key, label, cls = "", disabled = false) => `<button type="button" data-at="${esc2(key)}" class="${cls}"${disabled ? " disabled" : ""}>${label}</button>`;
   var syllabus;
   var questions;
   function getBooks() {
@@ -2884,9 +3342,19 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     }
     return syllabus;
   }
-  function options(books, current) {
-    return books.map((b) => `<option value="${b.index}" ${b === current ? "selected" : ""}>${esc(b.name)} · ${b.chapters.length} 关${b.legacy ? "（含旧版 " + b.legacy + "）" : ""}</option>`).join("");
+  var departure;
+  var chart;
+  function openChart(opts) {
+    if (chart) return;
+    chart = worldMap({ ...opts, syllabus, onClose: () => {
+      chart = null;
+      opts.onClose?.();
+    } });
   }
+  window.worldMapPads = (pads2, dt) => chart?.handlePads(pads2, dt);
+  window.addEventListener("keydown", (e) => {
+    if (chart) chart.press(e);
+  }, true);
   window.prepareAtlas = function(saved) {
     if (!getBooks()) {
       if (document.readyState !== "complete") window.addEventListener("load", () => window.prepareAtlas(saved), { once: true });
@@ -2896,18 +3364,25 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     const { books, chapters, byId } = syllabus;
     const el2 = document.createElement("div");
     el2.id = "at-choice";
-    const state = saved.islandClub?.atlas, book = byId.get(state?.last)?.ch.book || books[0];
+    const state = saved.islandClub?.atlas, progress = journey({ atlas: state }, syllabus);
+    departure = byId.get(state?.last) || progress.first(chapters[0]);
     el2.innerHTML = `<div class="at-modes"><button type="button" id="at-choose">教材探险</button><button type="button" id="at-old">${classic}</button></div>
-    <label>${illustration(artwork)}<select id="at-start-book" aria-label="选择教材地图">${options(books, book)}</select></label>
-    <div class="at-amount">${books.length} 册地图 · ${chapters.length} 个章节关卡 · ${byId.size.toLocaleString("en-US")} 个知识点</div>`;
+    <button type="button" id="at-start-map">${illustration("map")}<span>世界地图<small></small></span><b>→</b></button>
+    <div class="at-amount">${books.length} 片海域 · ${chapters.length} 座章节岛 · ${byId.size.toLocaleString("en-US")} 个知识点</div>`;
     $2(math2 ? ".title-actions" : cn2 ? ".start-row" : ".nameRow").before(el2);
     function choose(on) {
       document.body.classList.toggle("at-title", on);
       by2("at-choose").setAttribute("aria-pressed", String(on));
       by2("at-old").setAttribute("aria-pressed", String(!on));
-      el2.querySelector("label").hidden = !on;
+      by2("at-start-map").hidden = !on;
       el2.querySelector(".at-amount").hidden = !on;
+      el2.querySelector("#at-start-map small").textContent = departure.ch.book.name + " · " + departure.ch.badge;
+      by2("at-start-map").title = departure.ch.name + " · " + departure.name;
     }
+    by2("at-start-map").onclick = () => openChart({ progress, here: departure.ch, selected: departure.ch, onTravel(st) {
+      departure = st;
+      choose(true);
+    } });
     by2("at-choose").onclick = () => choose(true);
     by2("at-old").onclick = () => choose(false);
     choose(state?.mode !== "classic");
@@ -2936,15 +3411,15 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     hud.hidden = true;
     document.body.append(hud);
     hud.innerHTML = `<div class="at-status"><button data-at="map" id="at-progress"></button>
-    <div class="at-nav">${cmd("map", illustration("map") + "<span>大地图</span>", "at-gold")}${cmd("view", "鸟瞰")}${cmd("club", cn2 ? "游艺坊" : "游乐港")}${cmd("classic", "经典地图")}</div></div>
-    <div id="at-tags"></div><div id="at-over-info"></div><button data-at="map" id="at-mini" aria-label="打开本册地图"></button>
+    <div class="at-nav">${cmd("map", illustration("map") + "<span>世界地图</span>", "at-gold")}${cmd("gates", "传送门", "at-gates-link")}${cmd("view", "鸟瞰")}${cmd("club", cn2 ? "游艺坊" : "游乐港")}${cmd("classic", "经典地图")}</div></div>
+    <div id="at-tags"></div><div id="at-over-info"></div><button data-at="map" id="at-mini" aria-label="打开世界地图"></button>
     <div id="at-pop" role="status" hidden></div><div id="at-target"></div>`;
     const panel = document.createElement("dialog");
     panel.id = "at-panel";
     panel.setAttribute("aria-label", "教材群岛");
     document.body.append(panel);
     let enabled2 = false, coast, book, chapter, focus2, reading, round, screen2 = "", hold = 0, lastStick = 0, toastTimer;
-    let panelBook, mapChapter, search = "", saved = true, lockTime = 0, labelNodes = [], tagNodes = [], actors = [], padAxes = [], scenario = 0, drag = null;
+    let panelBook, mapChapter, saved = true, lockTime = 0, labelNodes = [], tagNodes = [], actors = [], padAxes = [], scenario = "", drag = null;
     function trick() {
       if (!actors.some((_, i) => data.pets[i] != null)) return note2("先去伙伴页选择跟随伙伴");
       coast.trick();
@@ -2952,7 +3427,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     }
     const keys = /* @__PURE__ */ new Set(), canvas = host2.tablet.canvas;
     let surveying = false, overPins = [], overviewWidth = 0, overviewHeight = 0;
-    const ready = () => enabled2 && !surveying && !panel.open && !window.islandPlay?.active && !tablet.active;
+    const ready = () => enabled2 && !chart && !surveying && !panel.open && !window.islandPlay?.active && !tablet.active;
     function survey(on) {
       if (surveying === on) return;
       surveying = on;
@@ -2968,7 +3443,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         return;
       }
       for (const el2 of [...tagNodes, ...labelNodes]) el2.hidden = true;
-      by2("at-over-info").innerHTML = `<strong>${esc(book.name)} · ${book.chapters.length} 座章节岛</strong>点岛屿查看知识点 · 金色为所在岛，✓ 为已通关`;
+      by2("at-over-info").innerHTML = `<strong>${esc2(book.name)} · ${book.chapters.length} 座章节岛</strong>点岛屿查看知识点 · 金色为所在岛，✓ 为已通关`;
       hud.style.setProperty("--cols", String(book.columns));
       overPins = book.chapters.map((c) => {
         const b = document.createElement("button");
@@ -2976,7 +3451,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         b.dataset.at = "pick:" + c.index;
         b.title = c.name;
         b.setAttribute("aria-label", c.name);
-        b.innerHTML = `<strong>${passed(c) ? "✓ " : ""}${esc(c.badge)}</strong><small>${lit(c)}/${c.stations.length} 站</small><b>${passed(c) ? "✓" : c.index + 1}</b>`;
+        b.innerHTML = `<strong>${passed(c) ? "✓ " : ""}${esc2(c.badge)}</strong><small>${lit(c)}/${c.stations.length} 站</small><b>${passed(c) ? "✓" : c.index + 1}</b>`;
         by2("at-tags").append(b);
         return b;
       });
@@ -3022,10 +3497,6 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       reset2();
       if (enabled2) canvas.focus({ preventScroll: true });
     }
-    function resume(b) {
-      const s = byId.get(p.last);
-      return s?.ch.book === b ? s : b.stations.find((st) => !done(st)) || b.stations[0];
-    }
     function launch(st) {
       if (!enabled2) {
         if (!host2.ready() || tablet.active || window.islandPlay?.active) return;
@@ -3070,7 +3541,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         zoom: coast.zoom,
         jump: coast.jump,
         interact,
-        near: (i) => !!actors[i]?.near,
+        near: (i) => !!(actors[i]?.near || actors[i]?.gate),
         recall,
         reset: reset2
       });
@@ -3102,8 +3573,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         persist();
         return;
       }
-      const b = books[Number(by2("at-start-book")?.value)] || books[0];
-      launch(resume(b));
+      launch(departure || byId.get(p.last) || first(chapters[0]));
     }
     function enterSaved() {
       if (host2.ready()) launch(byId.get(p.last) || books[0].stations[0]);
@@ -3149,7 +3619,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       const dx = 92, dy = 81, w = dx * b.columns, h = dy * b.rows;
       const coords = (c) => [(c.x / 85 + 0.5) * dx, (b.rows - 0.5 + c.z / 85) * dy];
       const points = b.chapters.map((c) => coords(c).join(",")).join(" ");
-      return `<svg viewBox="0 0 ${w} ${h}" aria-label="${esc(b.name)}航线" role="img" class="at-chart">
+      return `<svg viewBox="0 0 ${w} ${h}" aria-label="${esc2(b.name)}航线" role="img" class="at-chart">
       <path d="M0 0H${w}V${h}H0Z" fill="none"/>
       <polyline points="${points}" fill="none" stroke="#fbebbc" stroke-width="6" stroke-linejoin="round"/>
       <polyline points="${points}" fill="none" stroke="#925730" stroke-width="2" stroke-dasharray="4 3"/>
@@ -3160,15 +3630,23 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         <ellipse cy="4" rx="26" ry="20" fill="#236d7d"/><ellipse rx="26" ry="20" fill="#f7d294"/>
         <ellipse cy="-3" rx="23" ry="18" fill="${win2 ? "#ffce55" : on ? "#fff4d5" : c.type === "旧版" ? "#b7cbe2" : "#91dcad"}" stroke="#206770" stroke-width="1.5"/>
         <text y="3" text-anchor="middle" fill="#123f50" font-size="${mini ? 21 : 16}" font-weight="900">${win2 ? "✓" : c.index + 1}</text>
-        ${mini ? "" : `<text y="34" text-anchor="middle" fill="#fff" stroke="#136675" stroke-width="3" paint-order="stroke" font-size="10.5" font-weight="700">${esc(c.badge)}</text>`}</g>`;
+        ${mini ? "" : `<text y="34" text-anchor="middle" fill="#fff" stroke="#136675" stroke-width="3" paint-order="stroke" font-size="10.5" font-weight="700">${esc2(c.badge)}</text>`}</g>`;
       }).join("")}
       ${mini ? actors.map((_, i) => `<circle id="at-dot${i}" r="6" stroke="#fff" stroke-width="2.5" fill="${i ? "#ed6e27" : "#1462e5"}"/>`).join("") : ""}</svg>`;
     }
     function status() {
-      by2("at-progress").innerHTML = `${illustration(artwork)}<span><small>${esc(book.name)} · 已过 ${finished(book)}/${book.chapters.length} 关</small><strong>${esc(chapter.name)}</strong><span class="at-bar"><i style="width:${100 * lit(chapter) / chapter.stations.length}%"></i></span><small>${places} ${lit(chapter)} / ${chapter.stations.length}　·　${esc(focus2.domain)}</small></span>`;
+      by2("at-progress").innerHTML = `${illustration(artwork)}<span><small>${esc2(book.name)} · 已过 ${finished(book)}/${book.chapters.length} 关</small><strong>${esc2(chapter.name)}</strong><span class="at-bar"><i style="width:${100 * lit(chapter) / chapter.stations.length}%"></i></span><small>${places} ${lit(chapter)} / ${chapter.stations.length}　·　${esc2(focus2.domain)}</small></span>`;
       by2("at-mini").innerHTML = mapGraphic(book, chapter, true);
       for (const b of labelNodes) b.remove();
-      for (const b of hud.querySelectorAll(".at-crossing")) b.remove();
+      for (const b of hud.querySelectorAll(".at-crossing,.at-gate-label")) b.remove();
+      for (const g of book.gates.filter((g2) => g2.ch === chapter)) {
+        const b = document.createElement("button");
+        b.className = "at-gate-label" + (g.dir < 0 ? " at-reverse" : "");
+        b.dataset.at = "gates:" + g.dir;
+        b.textContent = "传送门 · " + g.destination.book.name;
+        b.anchor = g;
+        by2("at-tags").append(b);
+      }
       for (const c of chapter.neighbours) {
         const b = document.createElement("span");
         b.className = "at-crossing";
@@ -3181,7 +3659,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         const b = document.createElement("button");
         b.className = "at-pin" + (st === focus2 ? " at-selected" : "") + (done(st) ? " at-lit" : "");
         b.dataset.at = "topic:" + st.id;
-        b.innerHTML = `<b>${mark(st)}</b><span>${esc(short(st))}</span>`;
+        b.innerHTML = `<b>${mark(st)}</b><span>${esc2(short(st))}</span>`;
         b.title = st.name;
         by2("at-tags").append(b);
         return b;
@@ -3190,12 +3668,13 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     }
     function labels() {
       hud.classList.toggle("at-touch", tablet.touch);
-      const hits = actors.map((a) => a.near), shared = duo2() && hits[0] && hits[0] === hits[1], key = hits.map((s) => s?.id || "-").join("/") + focus2.id + tablet.touch;
+      const hits = actors.map((a) => a.gate || a.near), shared = duo2() && hits[0] && hits[0] === hits[1], key = hits.map((s) => s?.id || s?.dir || "-").join("/") + focus2.id + tablet.touch;
       if (scenario !== key) {
         scenario = key;
         const nearby = shared ? hits.slice(0, 1) : hits;
-        by2("at-target").innerHTML = `<div class="at-actions">${nearby.map((st, i) => st ? cmd("interact:" + i, `${duo2() && !shared ? `<b class="at-team${i}">${i + 1}P</b>` : ""}<span>${done(st) ? "复习" : shared ? "一起挑战" : "挑战"} · ${esc(short(st))}</span>${tablet.touch ? "" : `<kbd>${shared ? "E / Enter" : i ? "Enter" : "E"}</kbd>`}`, "at-gold") : "").join("")}
-        ${cmd("chapter", `本章 ${chapter.stations.length} 站`)}${!hits.includes(focus2) ? cmd("locate", "定位目标") : ""}${duo2() && !tablet.touch ? cmd("recall", "集合") : ""}</div>
+        const label = (st) => st.destination ? "穿过传送门 · " + esc2(st.destination.book.name) : `${done(st) ? "复习" : shared ? "一起挑战" : "挑战"} · ${esc2(short(st))}`;
+        by2("at-target").innerHTML = `<div class="at-actions">${nearby.map((st, i) => st ? cmd("interact:" + i, `${duo2() && !shared ? `<b class="at-team${i}">${i + 1}P</b>` : ""}<span>${label(st)}</span>${tablet.touch ? "" : `<kbd>${shared ? "E / Enter" : i ? "Enter" : "E"}</kbd>`}`, st.destination ? "at-warp" : "at-gold") : "").join("")}
+        ${cmd("chapter", `本章 ${chapter.stations.length} 站`)}${!hits.includes(focus2) && !actors.some((a) => a.gate) ? cmd("locate", "定位目标") : ""}${duo2() && !tablet.touch ? cmd("recall", "集合") : ""}</div>
         ${tablet.touch ? "" : `<small>移动 ${duo2() ? "WASD / 方向键" : "WASD 或方向键"}　跳跃 ${duo2() ? "空格 / 斜杠" : "空格"}　M 地图　G ${cn2 ? "游艺坊" : "游乐港"}</small>`}`;
       }
       const reserved = [], positions = actors.map((a) => coast.project(a.pos, en ? 3.12 : cn2 ? 2.17 : 2.52));
@@ -3214,8 +3693,8 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         tag2.style.transform = `translate(${Math.round(x)}px,${Math.round(pos.y) - 6}px) translate(-50%,-100%)`;
         reserved.push([x, pos.y + 25]);
       }
-      for (const b of hud.querySelectorAll(".at-crossing")) {
-        const p2 = coast.project(b.anchor, 2.3);
+      for (const b of hud.querySelectorAll(".at-crossing,.at-gate-label")) {
+        const p2 = coast.project({ ...b.anchor, y: 0 }, b.anchor.destination ? 6.1 : 2.3);
         b.hidden = !p2.visible || p2.x < 80 || p2.x > innerWidth - 80 || blocked(p2.x, p2.y, 80) || reserved.some(([x, y]) => Math.abs(x - p2.x) < 112 && Math.abs(y - p2.y) < 80);
         if (!b.hidden) {
           b.style.transform = `translate(${Math.round(p2.x)}px,${Math.round(p2.y)}px) translate(-50%,-100%)`;
@@ -3271,8 +3750,10 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       return true;
     }
     function interact(i) {
-      const st = actors[i]?.near;
-      if (st && ready()) topic(st.id);
+      if (!ready()) return;
+      const a = actors[i];
+      if (a?.gate) cross(a.gate);
+      else if (a?.near) topic(a.near.id);
     }
     function dialog2(kind, title, subtitle, content, back2 = "close", selected = "") {
       reset2();
@@ -3282,49 +3763,42 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       if (kind !== "topic") reading = null;
       panel.className = kind === "list" ? "at-stations" : "at-" + kind;
       panel.setAttribute("aria-label", title);
-      panel.innerHTML = `<header>${back2 !== "close" ? cmd(back2, "‹ 返回", "at-back") : ""}<div><small>${esc(subtitle)}</small><h2>${esc(title)}</h2></div>${cmd("close", "×", "at-x")}</header><main>${saved ? "" : '<p class="at-alert">暂时无法写入本地存档。</p>'}${content}</main>`;
+      panel.innerHTML = `<header>${back2 !== "close" ? cmd(back2, "‹ 返回", "at-back") : ""}<div><small>${esc2(subtitle)}</small><h2>${esc2(title)}</h2></div>${cmd("close", "×", "at-x")}</header><main>${saved ? "" : '<p class="at-alert">暂时无法写入本地存档。</p>'}${content}</main>`;
       if (!panel.open) panel.showModal();
       const el2 = selected && panel.querySelector(selected) || panel.querySelector("main button:not(:disabled)") || panel.querySelector("button");
       el2?.focus({ preventScroll: true });
     }
-    function map(b = book, c = b === book ? chapter : resume(b).ch) {
-      panelBook = b;
-      mapChapter = c;
-      search = "";
-      const cleared = chapters.filter(passed).length;
-      const core = b.chapters.length - b.extra;
-      const other = [...new Set(b.chapters.map((u) => u.type).filter((t) => t !== "正课"))].map((t) => `${t} ${b.chapters.filter((u) => u.type === t).length}`).join(" · ");
+    function map(selected = chapter) {
+      close2();
+      openChart({ progress, here: chapter, selected, onTravel: launch, onList: chapterList, onClose: reset2 });
+    }
+    function gates(preferred = 1) {
+      const ordered = book.gates.slice().sort((a, b) => Number(b.dir === preferred) - Number(a.dir === preferred));
       dialog2(
-        "map",
-        "教材大地图",
-        `${books.length} 册 · 总进度 ${cleared} / ${chapters.length} 关`,
-        `<div class="at-filter"><label>年级<select id="at-grade">${[...new Set(books.map((v) => v.grade))].map((g) => `<option ${g === b.grade ? "selected" : ""}>${g}</option>`).join("")}</select></label>
-      <label>册次<select id="at-book">${books.filter((v) => v.grade === b.grade).map((v) => `<option value="${v.index}" ${v === b ? "selected" : ""}>${esc(v.volume)}</option>`).join("")}</select></label>
-      <input type="search" id="at-search" placeholder="搜全科章节、知识点或编号" aria-label="搜索教材群岛"></div>
-      <div class="at-layout"><section><div class="at-water">${mapGraphic(b, c)}</div>
-      <div class="at-bookline">${cmd("prev", "‹ 上一册", "", b.index === 0)}<b>${esc(b.name)} · ${finished(b)}/${b.chapters.length}</b>${cmd("next", "下一册 ›", "", b.index === books.length - 1)}</div>
-      <p><b>正课 ${core}${other ? " · " + esc(other) : ""}</b>　沿桥步行或点章节选岛。点亮全岛站点获得章旗。</p>
-      ${math2 && b.name === "六年级下册" ? "<p>本册目录保留第 3、4、6 单元。负数、百分数和鸽巢问题在六年级上册，可从上方搜索。</p>" : ""}
-      ${cmd("land:" + first(c).id, "登岛 · " + esc(c.badge), "at-gold at-wide")}</section>
-      <div id="at-units"></div></div><div id="at-results" hidden></div>
-      <div class="at-mapfoot"><p class="at-source">肖杨 · cn-math-taxonomy · CC BY-NC 4.0<br>按册次和章节划分，沿用资料库编号。</p>${cmd("classic", "返回经典地图")}</div>`
+        "gates",
+        "跨海传送门",
+        `${book.name} · ${finished(book)} / ${book.chapters.length} 关`,
+        `<p>海域两端设有传送门。${duo2() ? "两个人会一起出发。" : ""}随时可以回来，已答对的题会保留。</p>` + ordered.map((g) => `<section class="at-gate-card">${illustration("gate")}<div><small>${g.dir > 0 ? "下一片海域" : "上一片海域"}</small><h3>${esc2(g.destination.book.name)}</h3><p>${esc2(g.destination.name)}</p><div class="at-row">${cmd("cross:" + g.dir, "穿过传送门", "at-gold")}${cmd("approach:" + g.dir, "前往门边")}</div></div></section>`).join("") + `<div class="at-row">${cmd("map", "打开世界地图")}</div>`,
+        "close",
+        '[data-at^="cross:"]'
       );
-      const list = by2("at-units");
-      list.innerHTML = b.chapters.map((u) => cmd("pick:" + u.index, `<b>${passed(u) ? "✓ " : ""}${esc(u.badge)}</b><span>${esc(u.caption)}<small>${lit(u)}/${u.stations.length} 站 · ${u.stations.reduce((n, s) => n + s.questions.length, 0)} 题</small></span><em>›</em>`, u === c ? "at-chosen" : "")).join("");
-      const chosen = list.querySelector(".at-chosen");
-      chosen.focus({ preventScroll: true });
-      list.scrollTop = Math.max(0, chosen.offsetTop - list.offsetTop - list.clientHeight / 2 + 26);
-      by2("at-grade").onchange = (e) => map(books.find((v) => v.grade === e.target.value));
-      by2("at-book").onchange = (e) => map(books[+e.target.value]);
-      by2("at-search").oninput = (e) => {
-        search = e.target.value.trim().toLowerCase();
-        const box = by2("at-results");
-        box.hidden = !search;
-        panel.querySelector(".at-layout").hidden = !!search;
-        if (!search) return;
-        const matches = [...byId.values()].filter((s) => [s.id, s.name, s.ch.book.name, s.chapter, s.section, s.domain].join(" ").toLowerCase().includes(search));
-        box.innerHTML = `<p>找到 ${matches.length} 个知识点${matches.length > 100 ? "，显示前 100 个，请输入更具体的关键词。" : ""}</p>` + matches.slice(0, 100).map((s) => cmd("land:" + s.id, `<b>${done(s) ? "✓ " : ""}${esc(s.name)}</b><small>${esc(s.ch.book.name)} · ${esc(s.chapter)} · ${s.id}</small>`)).join("");
-      };
+    }
+    function cross(g) {
+      if (!g) return;
+      launch(first(g.destination));
+      host2.sound?.("step");
+      note2(`已抵达 ${g.destination.book.name} · ${g.destination.badge}`);
+      hud.classList.remove("at-arrived");
+      requestAnimationFrame(() => hud.classList.add("at-arrived"));
+    }
+    function approach(g) {
+      if (!g) return;
+      if (g.ch !== chapter) launch(first(g.ch));
+      else close2();
+      coast.approach(g);
+      coast.render(0);
+      labels();
+      note2("按互动键穿过传送门");
     }
     function chapterList(c = chapter) {
       mapChapter = c;
@@ -3334,8 +3808,10 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         c.name,
         `${c.book.name} · ${lit(c)} / ${c.stations.length} 站 · ${c.type}`,
         `<div class="at-info">${illustration(artwork)}<div><b>${passed(c) ? "本章已通关" : "点亮全岛，升起章旗"}</b><p>每站都可独立挑战，离开时保留已答对的题。第一次完成本章额外获得 3 ${site2.unit}。</p></div></div>
-      <div class="at-list">${c.stations.map((st) => cmd("land:" + st.id, `<b>${mark(st)}</b><span>${esc(st.name)}<small>${esc(st.domain)} · ${count(st)}/${st.questions.length} 题${data.learned["topic:" + st.id] && !count(st) ? " · 曾练习" : ""}</small></span><em>定位 ›</em>`, st === focus2 ? "at-chosen" : "")).join("")}</div>
-      <div class="at-row">${cmd("land:" + first(c).id, "前往本章", "at-gold")}${cmd("topic:" + first(c).id, passed(c) ? "再练本章" : "继续挑战")}</div>`,
+      <div class="at-list">${c.stations.map((st) => cmd("land:" + st.id, `<b>${mark(st)}</b><span>${esc2(st.name)}<small>${esc2(st.domain)} · ${count(st)}/${st.questions.length} 题${data.learned["topic:" + st.id] && !count(st) ? " · 曾练习" : ""}</small></span><em>定位 ›</em>`, st === focus2 ? "at-chosen" : "")).join("")}</div>
+      <div class="at-row">${cmd("land:" + first(c).id, "前往本章", "at-gold")}${cmd("topic:" + first(c).id, passed(c) ? "再练本章" : "继续挑战")}</div>
+      ${math2 && c.book.name === "六年级下册" ? "<p>本册沿用第 3、4、6 单元编号。负数、百分数和鸽巢问题收录在六年级上册。</p>" : ""}
+      <p class="at-source">教材目录改编自肖杨 · cn-math-taxonomy · CC BY-NC 4.0</p>`,
         "mapbook",
         ".at-row button"
       );
@@ -3355,9 +3831,9 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         "topic",
         st.name,
         `${book.name} · ${chapter.name} · 第 ${st.number} 站`,
-        `<div class="at-info">${illustration(done(st) ? "cup" : "book")}<div><b>${esc(st.domain)} · ${count(st)} / ${st.questions.length} 题</b><p>${esc(st.goal)}</p></div></div>
-      <ul>${st.skills.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-      ${st.needs.length ? `<h3>先修知识</h3><div class="at-row">${st.needs.map((n) => cmd("topic:" + n, esc(byId.get(n).name))).join("")}</div>` : ""}
+        `<div class="at-info">${illustration(done(st) ? "cup" : "book")}<div><b>${esc2(st.domain)} · ${count(st)} / ${st.questions.length} 题</b><p>${esc2(st.goal)}</p></div></div>
+      <ul>${st.skills.map((t) => `<li>${esc2(t)}</li>`).join("")}</ul>
+      ${st.needs.length ? `<h3>先修知识</h3><div class="at-row">${st.needs.map((n) => cmd("topic:" + n, esc2(byId.get(n).name))).join("")}</div>` : ""}
       <div class="at-row">${cmd("begin", done(st) ? "再练一次" : `开始挑战 · ${st.questions.length - count(st)} 题`, "at-gold")}${cmd("chapter", "全章站点")}</div>`,
         "chapter",
         "[data-at=begin]"
@@ -3379,7 +3855,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         "quiz",
         st.name,
         `${book.name} · ${chapter.badge} · 第 ${r.index + 1} / ${r.items.length} 题`,
-        `<div class="at-ask"><h3>${esc(q.q)}</h3>${img}</div><div class="at-answers">${r.opts.map((idx, i) => cmd("answer:" + i, `<b>${i + 1}</b><span>${esc(q.o[idx])}</span>`)).join("")}</div>
+        `<div class="at-ask"><h3>${esc2(q.q)}</h3>${img}</div><div class="at-answers">${r.opts.map((idx, i) => cmd("answer:" + i, `<b>${i + 1}</b><span>${esc2(q.o[idx])}</span>`)).join("")}</div>
       <div id="at-feedback" role="status"></div><div class="at-row">${cmd("paper", "手写板")}${host2.say ? cmd("say", "重听") : ""}${cmd("hint", "提示")}</div>`,
         "chapter",
         ".at-answers button"
@@ -3410,7 +3886,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         host2.sound?.("win");
       } else r.errors++;
       const feedback = by2("at-feedback");
-      feedback.innerHTML = `<div class="at-explain"><b>${ok ? "答对了！" : "再想一想 · 正确答案是 " + esc(q.o[q.a])}</b><p>${esc(q.e)}</p></div>${cmd("continue", ok ? r.index + 1 === r.items.length ? "查看成果" : "下一题 →" : "重试这道题", "at-gold")}`;
+      feedback.innerHTML = `<div class="at-explain"><b>${ok ? "答对了！" : "再想一想 · 正确答案是 " + esc2(q.o[q.a])}</b><p>${esc2(q.e)}</p></div>${cmd("continue", ok ? r.index + 1 === r.items.length ? "查看成果" : "下一题 →" : "重试这道题", "at-gold")}`;
       feedback.querySelector("button").focus({ preventScroll: true });
       feedback.scrollIntoView({ block: "nearest" });
     }
@@ -3423,6 +3899,8 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       round = null;
       const cleared = passed(ch), other = chapters[ch.order + 1], next = cleared ? other && first(other) : first(ch);
       const target = next || st;
+      const crossing = target.ch.book !== book;
+      const onward = crossing ? cmd("cross:1", "穿过传送门 · " + esc2(target.ch.book.name), "at-gold") : next ? cmd("land:" + target.id, (cleared ? "下一关" : "下一站") + " · " + esc2(target.name), "at-gold") : cmd("map", "世界地图", "at-gold");
       focus2 = cleared ? st : target;
       p.last = target.id;
       persist();
@@ -3432,9 +3910,9 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         "success",
         cleared ? "章旗已升起！" : "知识站已点亮",
         `${ch.book.name} · ${ch.name}`,
-        `<div class="at-info">${illustration(cleared ? "cup" : "star")}<div><b>${esc(st.name)}</b><p>${count(st)} / ${st.questions.length} 题 · 本章 ${lit(ch)}/${ch.stations.length} 站${r.flag ? ` · 章旗奖励 +3 ${site2.unit}` : ""}</p></div></div>
-      ${next ? `<p>${cleared ? "下一关" : "下一站"} · ${esc(target.ch.book.name)}　${esc(target.ch.name)}</p>` : "<p>已到达最后一座岛。打开大地图可以回顾其他章节。</p>"}
-      <div class="at-row">${next ? cmd("land:" + target.id, (cleared ? "下一关" : "下一站") + " · " + esc(target.name), "at-gold") : cmd("map", "大地图", "at-gold")}${cmd("close", "继续探索")}${cmd("topic:" + st.id, "重练")}</div>`,
+        `<div class="at-info">${illustration(cleared ? "cup" : "star")}<div><b>${esc2(st.name)}</b><p>${count(st)} / ${st.questions.length} 题 · 本章 ${lit(ch)}/${ch.stations.length} 站${r.flag ? ` · 章旗奖励 +3 ${site2.unit}` : ""}</p></div></div>
+      ${next ? `<p>${cleared ? "下一关" : "下一站"} · ${esc2(target.ch.book.name)}　${esc2(target.ch.name)}</p>` : "<p>已到达最后一座岛。打开世界地图可以回顾其他章节。</p>"}
+      <div class="at-row">${onward}${cmd("close", "继续探索")}${cmd("topic:" + st.id, "重练")}</div>`,
         "chapter",
         ".at-gold"
       );
@@ -3447,12 +3925,14 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       if (surveying) survey(false);
       if (op === "classic") leave();
       else if (op === "map") map();
-      else if (op === "mapbook") map(panelBook, mapChapter);
+      else if (op === "mapbook") map(mapChapter);
       else if (op === "chapter") chapterList();
       else if (op === "pick") chapterList(panelBook.chapters[+arg]);
-      else if (op === "prev" || op === "next") {
-        const b = books[panelBook.index + (op === "next" ? 1 : -1)];
-        if (b) map(b);
+      else if (op === "gates") gates(Number(arg) || 1);
+      else if (op === "cross" || op === "approach") {
+        const g = book.gates.find((g2) => g2.dir === Number(arg));
+        if (op === "cross") cross(g);
+        else approach(g);
       } else if (op === "land") launch(byId.get(arg));
       else if (op === "locate") launch(focus2);
       else if (op === "topic") topic(arg);
@@ -3469,13 +3949,13 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     }
     for (const root of [panel, hud]) root.addEventListener("click", (e) => {
       const button = e.target.closest("[data-at]");
-      if (!button || button.disabled) return;
+      if (chart || !button || button.disabled) return;
       action(button.dataset.at);
     });
     function back() {
-      if (screen2 === "list") map(panelBook, mapChapter);
-      else if (screen2 && screen2 !== "map") chapterList();
-      else if (screen2) close2();
+      if (screen2 === "list") map(mapChapter);
+      else if (screen2 === "gates") close2();
+      else if (screen2) chapterList();
       else map();
     }
     panel.addEventListener("cancel", (e) => {
@@ -3514,22 +3994,13 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         return true;
       }
       if (tap(9)) {
-        if (screen2 === "map") close2();
-        else map();
+        map();
         return true;
       }
       if (panel.open) {
         if (performance.now() < lockTime) return true;
-        if (screen2 === "map" && (tap(4) || tap(5))) {
-          action(tap(4) ? "prev" : "next");
-          return true;
-        }
         if (tap(0) && panel.contains(document.activeElement)) {
           document.activeElement.click();
-          return true;
-        }
-        if (tap(2) && screen2 === "map") {
-          action("land:" + first(mapChapter).id);
           return true;
         }
         const stick = pads2.find((p2) => Math.max(Math.abs(p2.x), Math.abs(p2.y)) > 0.48);
@@ -3551,6 +4022,10 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       }
       if (tap(3) && duo2()) {
         recall();
+        return true;
+      }
+      if (tap(6)) {
+        gates();
         return true;
       }
       if (tap(11)) trick();
@@ -3608,6 +4083,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         return;
       }
       if (k === "Escape" || k === "KeyM") map();
+      else if (k === "KeyP") gates();
       else if (k === "KeyB") chapterList();
       else if (k === "KeyG") window.islandPlay.open();
       else if (k === "KeyZ") trick();
@@ -4024,9 +4500,9 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       if (!current && zone && duration > 6 && travel > 4) {
         const ids = [0, 1, 2, 3, 4, 5].filter((id) => !state.wonEvents[id]);
         if (ids.length) {
-          const point = host2.spot(p);
-          if (point) {
-            current = { id: ids[Math.floor(Math.random() * ids.length)], ...point };
+          const point2 = host2.spot(p);
+          if (point2) {
+            current = { id: ids[Math.floor(Math.random() * ids.length)], ...point2 };
             notify(current, false);
           }
         }
@@ -4266,11 +4742,11 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       tab = 4;
       start2(site2.route[i][0], i + 1, { boss: i });
     }
-    function start2(id, n, options2 = {}) {
+    function start2(id, n, options = {}) {
       stop();
       const g = typeof id === "string" ? all.get(id) : id;
       const contest = tab === 0 && duel && duo2();
-      round = { g, n, options: options2, contest, state: g.create(n, duo2() && !contest), moves: 0, hints: 0, done: false };
+      round = { g, n, options, contest, state: g.create(n, duo2() && !contest), moves: 0, hints: 0, done: false };
       banner = "";
       locker();
       render();

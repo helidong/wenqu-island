@@ -98,6 +98,7 @@ window.createIslandPads = function (game) {
       return { id, x: (buttons[15] - buttons[14]) || x, y: (buttons[13] - buttons[12]) || y,
         rx, ry, run: buttons[7], tap: n => buttons[n] && !old[n], wasDown: n => old[n] };
     });
+    if (window.worldMapPads?.(pads,dt)) { mark(null); root = undefined; held = null; return; }
     if (window.islandTablet?.active) {
       if (pads.some(p => p.tap(1)) && !pads.some(p => p.wasDown(1))) window.islandTablet.close();
       mark(null); root = undefined; held = null; return;
