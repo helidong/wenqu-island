@@ -17,11 +17,12 @@
     if (score > 0 && !id.startsWith('kc')) window.islandPlay?.studied('hall:' + id);
     const prev = S.best[id] || 0; if (score > prev) S.best[id] = score;
     const earned = stars >= 3 || score / total >= 0.8;
+    if(earned)window.chapterAtlas?.grow(2);
     let first = false;
     if (earned && sealName) first = Reward.seal(id, sealName);
     Reward.give(stars * 10 + (first ? 50 : 0), stars * 3 + (first ? 20 : 0), true);
     if (stars >= 2) Sfx.fanfare(); else Sfx.ok();
-    const m = UI.modal({ title, sub: '本轮成绩', back });
+    const m = UI.modal({ title, sub: earned?'本轮成绩 · +2 成长点':'本轮成绩', back });
     const words = ['再接再厉！', '有进步！', '真不错！', '了不起！'][stars];
     m.body.innerHTML = `<div class="result">
       ${earned && sealName ? `<span class="seal bigseal" style="writing-mode:vertical-rl">${esc(sealName)}</span>` : ''}
@@ -228,7 +229,7 @@
       say: `小书生，你现在是「<b>${R[r].n}</b>」。岛上五处学堂各有考官，集齐印章、积攒学识，就能一路考到<b>状元</b>！`,
       items: [
         { id: 'zy', t: '状元大挑战', d: '拼音、汉字、成语、诗词、历史混合 15 题', kind: '玩', seal: '魁星', run: zhuangyuan },
-        { id: 'kc', t: '课标闯关', d: books ? `一至九年级 · ${books.count} 个知识点 · 读写专项` : '教材尚未加载，请刷新重试', kind: '玩', seal: '课标', run: curriculumMenu },
+        { id: 'kc', t: '课标闯关', d: books ? `${books.count} 个知识点 · 读写专项` : '教材尚未加载，请刷新重试', kind: '玩', seal: '课标', run: curriculumMenu },
         ...(window.islandPlay ? [{ id: 'play', t: '游艺坊', d: '九种小游戏 · 奇遇 · 家园 · 失落的藏书阁', kind: '玩', run: () => { UI.close(); islandPlay.open(); } }] : []),
         { id: 'daily', t: '今日功课', d: '每天一个字、一首诗、一个成语', kind: '学', run: () => Games.daily(Games.hub) },
         { id: 'book', t: '我的图鉴', d: '学过的字词诗、印章和知识卡', kind: '学', run: () => Games.book() },
@@ -296,7 +297,7 @@
         kind: '玩', run: () => curriculumQuiz(books.pool(kp.id), kp.t, curriculumMenu),
       }))
     });
-    const browse = U.h('<button class="course-item" data-course="catalog"><b>按教材找题</b><small>一年级至九年级 · 上下册 / 单元 / 专项</small></button>');
+    const browse = U.h('<button class="course-item" data-course="catalog"><b>按教材找题</b><small>按知识点探索</small></button>');
     browse.onclick = () => books.directory(curriculumMenu);
     $('.menu-grid',m.body).before(browse);
     const credit = U.h('<p class="muted">题库改编自肖杨 · <a href="https://github.com/xiaoyang111222/cn-math-taxonomy" target="_blank" rel="noopener">cn-math-taxonomy</a> · CC BY-NC 4.0</p>');
@@ -427,8 +428,8 @@
       }
     }
     const key = { pinyin: 'pinyin', hanzi: 'hanzi', chengyu: 'words', poem: 'classics' }[id];
-    if (page && key && books) {
-      const entry = U.h(`<button class="course-item" data-course="related"><b>教材专项 · ${esc(subjectNames[key])}</b><small>查看各年级关联知识点</small></button>`);
+    if (page && key && books && !window.chapterAtlas?.active) {
+      const entry = U.h(`<button class="course-item" data-course="related"><b>教材专项 · ${esc(subjectNames[key])}</b><small>查看关联知识点</small></button>`);
       entry.onclick = () => books.group(key, subjectNames[key], () => Games.zoneMenu(id));
       page.body.appendChild(entry);
     }
@@ -702,7 +703,7 @@
   function poLibrary(lv = 1) {
     const back = () => Games.zoneMenu('poem');
     const m = UI.modal({ title: '诗词书阁', sub: `已读 ${Object.keys(S.learned.poems).length} / ${GD.poems.length}`, back });
-    const tabs = [[1, '一二年级'], [2, '三四年级'], [3, '五六年级'], [4, '初中'], [0, '词与曲']];
+    const tabs = [[1, '初遇'], [2, '拾趣'], [3, '寻芳'], [4, '登高'], [0, '词与曲']];
     const list = lv === 0 ? GD.poems.filter(p => /词|曲/.test(p.form)) : GD.poems.filter(p => p.lv === lv);
     m.body.innerHTML = `<div class="tabs">${tabs.map(([k, n]) => `<button class="tab ${k === lv ? 'on' : ''}" data-l="${k}">${n}</button>`).join('')}</div>
       <div class="cols2">${list.map((p, k) => `<button class="li ${S.learned.poems[pkey(p)] ? 'done' : ''}" data-k="${k}"><span class="grow"><span class="lt">${esc(p.t)}</span> <span class="ls">${esc(p.d)} · ${esc(p.a)}</span><br><span class="ls" style="${KAI_STYLE};font-size:15px">${esc(p.lines[0])}，${esc(p.lines[1] || '')}</span></span></button>`).join('')}</div>`;

@@ -222,24 +222,24 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     }
     if (clear(from, to)) return [to];
     const start2 = { i: 0, j: 0, x: from.x, z: from.z, cost: 0, f: distance };
-    const frontier = [start2], costs = /* @__PURE__ */ new Map([[0, 0]]), tested = /* @__PURE__ */ new Map();
+    const frontier = [start2], costs2 = /* @__PURE__ */ new Map([[0, 0]]), tested = /* @__PURE__ */ new Map();
     let next = start2;
     for (let visited = 0; frontier.length && visited < 750; visited++) {
       let k = 0;
       for (let i = 1; i < frontier.length; i++) if (frontier[i].f < frontier[k].f) k = i;
       const p = frontier[k], last = frontier.pop();
       if (k < frontier.length) frontier[k] = last;
-      if (costs.get(p.i * 256 + p.j) < p.cost) continue;
+      if (costs2.get(p.i * 256 + p.j) < p.cost) continue;
       if (gap(p, to) < gap(next, to)) next = p;
       if (gap(p, to) < 0.52) break;
       for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
         if (!di && !dj) continue;
         const i = p.i + di, j = p.j + dj, key = i * 256 + j, cost = p.cost + stride * (di && dj ? Math.SQRT2 : 1);
-        if (cost > distance + 11 || (costs.get(key) ?? Infinity) <= cost) continue;
+        if (cost > distance + 11 || (costs2.get(key) ?? Infinity) <= cost) continue;
         const x = from.x + i * stride, z = from.z + j * stride;
         if (!tested.has(key)) tested.set(key, passable2(x, z));
         if (!tested.get(key) || !passable2((p.x + x) / 2, (p.z + z) / 2)) continue;
-        costs.set(key, cost);
+        costs2.set(key, cost);
         frontier.push({ i, j, x, z, cost, f: cost + 1.07 * Math.hypot(x - to.x, z - to.z), prev: p });
       }
     }
@@ -341,7 +341,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
         }
       }
     }
-    function paint(s, from = 0) {
+    function paint2(s, from = 0) {
       if (s.tool === "clean") {
         ctx.clearRect(0, 0, W, H);
         return;
@@ -387,8 +387,8 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     }
     function redraw() {
       ctx.clearRect(0, 0, W, H);
-      strokes.forEach((s) => paint(s));
-      if (stroke) paint(stroke);
+      strokes.forEach((s) => paint2(s));
+      if (stroke) paint2(stroke);
     }
     function controls() {
       for (const b of root.querySelectorAll("[data-ink]")) {
@@ -498,7 +498,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
         } catch {
         }
         stroke = { tool: e.button === 5 ? "eraser" : tool, color, pen: e.pointerType === "pen", id: e.pointerId, pts: [point2(e)] };
-        paint(stroke);
+        paint2(stroke);
       };
       const extend = (e) => {
         if (!stroke || e.pointerId !== stroke.id) return;
@@ -506,7 +506,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
         if (tool === "pen" || stroke.tool === "eraser") {
           const pts = list.length ? list.map(point2) : [point2(e)], from = stroke.pts.length;
           stroke.pts.push(...pts);
-          paint(stroke, from);
+          paint2(stroke, from);
         } else {
           stroke.pts[1] = point2(e);
           redraw();
@@ -886,18 +886,18 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     cancelPath(hand);
     if (host.tapObject?.(x, y, which)) return;
     if (!prefs.tap) return;
-    const T5 = window.THREE, ray = new T5.Raycaster(), rect2 = host.canvas.getBoundingClientRect();
-    ray.setFromCamera(new T5.Vector2(2 * (x - rect2.left) / rect2.width - 1, 1 - 2 * (y - rect2.top) / rect2.height), host.camera);
+    const T7 = window.THREE, ray = new T7.Raycaster(), rect2 = host.canvas.getBoundingClientRect();
+    ray.setFromCamera(new T7.Vector2(2 * (x - rect2.left) / rect2.width - 1, 1 - 2 * (y - rect2.top) / rect2.height), host.camera);
     let goal;
     if (host.terrain) goal = ray.intersectObject(host.terrain, false)[0]?.point;
     else {
-      const plane = new T5.Plane(new T5.Vector3(0, 1, 0), 0);
-      goal = ray.ray.intersectPlane(plane, new T5.Vector3());
+      const plane = new T7.Plane(new T7.Vector3(0, 1, 0), 0);
+      goal = ray.ray.intersectPlane(plane, new T7.Vector3());
       if (goal) {
         const height = host.ground(goal.x, goal.z);
         if (height != null) {
           plane.constant = -height;
-          goal = ray.ray.intersectPlane(plane, new T5.Vector3());
+          goal = ray.ray.intersectPlane(plane, new T7.Vector3());
         }
       }
     }
@@ -907,7 +907,7 @@ body.tb-english{--tb-ink:#0d3540;--tb-sea:#08715e;--tb-gold:#ffcb53}
     hand.route = footpath(from, goal, host.passable);
     if (!hand.route.length) return note("这条路走不通，换个落点试试");
     if (!hand.marker) {
-      hand.marker = new T5.Mesh(new T5.RingGeometry(0.29, 0.42, 28).rotateX(-Math.PI / 2), new T5.MeshBasicMaterial({ color: which ? 16745261 : 2128639, transparent: true, opacity: 0.9, side: T5.DoubleSide, depthWrite: false }));
+      hand.marker = new T7.Mesh(new T7.RingGeometry(0.29, 0.42, 28).rotateX(-Math.PI / 2), new T7.MeshBasicMaterial({ color: which ? 16745261 : 2128639, transparent: true, opacity: 0.9, side: T7.DoubleSide, depthWrite: false }));
       host.scene().add(hand.marker);
     }
     const dest = hand.route.at(-1);
@@ -1129,9 +1129,6 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
 :is(#at-choice,#at-panel,#at-hud) button:disabled{opacity:.56;cursor:default}
 :is(#at-choice,#at-panel,#at-hud) :is(button,select,input):focus-visible{outline:3px solid #308be2;outline-offset:2px}
 #at-choice{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 14px;margin:13px auto;max-width:min(600px,100%);width:fit-content;flex:none;padding:9px 12px;color:#fff;border:1px solid #ffffff60;background:var(--navy);border-radius:22px;box-shadow:0 6px 20px #102e4530}
-#at-choice .at-modes{display:flex;align-items:center;gap:2px}
-#at-choice .at-modes button{font-size:15px;color:#e0f3fc;box-shadow:none;border:0;background:none;font-weight:700;padding:8px 12px}
-#at-choice .at-modes button[aria-pressed=true]{background:var(--gold);color:var(--navy)}
 #at-choice #at-start-map{border:1px solid #ffffff4a;box-shadow:none;color:white;gap:10px;max-width:100%;background:#ffffff12;justify-content:flex-start;text-align:left;padding:5px 12px}
 #at-choice #at-start-map:hover{background:#ffffff26}
 #at-choice #at-start-map span{display:block;min-width:0}
@@ -1168,6 +1165,23 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
 #at-hud .at-crossing:before{content:'⚑';color:#ffce53;margin-right:5px}
 #at-hud.at-over .at-crossing{display:none}
 #at-tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#at-hud .at-outpost{position:absolute;top:0;left:0;pointer-events:auto;min-height:32px;font-size:13px;font-weight:bold;padding:5px 10px;border-radius:20px;color:white;background:#086564;border:2px solid #d1ffed;box-shadow:0 3px 6px #12394a55}
+#at-hud .at-outpost.cache{background:#873d23;border-color:#ffe797;color:#fff4b2}
+#at-hud.at-over .at-outpost{display:none}
+#at-hud.at-reading{visibility:hidden}
+#at-panel.at-docked::backdrop{background:linear-gradient(90deg,transparent,#0f203a44);backdrop-filter:none}
+@media(min-width:800px){
+ #at-panel.at-docked{width:47vw;margin:auto 2vw auto auto}
+}
+@media(max-width:799px){
+ #at-panel.at-docked{margin:auto auto 2vh;max-height:61dvh}
+}
+#at-panel.at-docked .at-answers{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+#at-panel.at-docked .at-answers button{justify-content:center;min-height:59px}
+#at-panel.at-docked .at-answers button:nth-child(even):enabled{background:#fdf2cc}
+#at-panel.at-docked .at-answers button:nth-child(odd):enabled{background:#d9f5ee}
+#at-panel .at-ask h3{white-space:pre-line}
+#at-panel.at-explore .at-list svg{width:52px;height:52px;flex:none}
 #at-hud .at-pin,#at-hud .at-person{position:absolute;left:0;top:0;will-change:transform;z-index:1}
 #at-hud .at-pin{font-size:13px;background:#11334aea;color:white;line-height:1.28;max-width:178px;padding:6px 10px 6px 7px;min-height:38px;border:1.5px solid #fff9;border-radius:13px;box-shadow:0 3px 7px #15344f30}
 #at-hud .at-pin span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1226,7 +1240,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
 #at-panel .at-gate-card .at-row{margin-top:10px;justify-content:flex-start}
 @media(max-width:510px){#at-panel .at-gate-card{padding:12px;gap:8px}#at-panel .at-gate-card svg{width:39px;height:42px}#at-panel .at-gate-card .at-row button{font-size:13px;padding:6px 9px}}
 @media(min-width:751px) and (max-width:1040px){#at-hud .at-nav button{font-size:13px;padding-inline:8px}#at-hud .at-nav{gap:5px}#at-hud .at-nav svg{display:none}#at-hud #at-progress{max-width:40vw}}
-@media(max-width:750px),(max-height:570px){#at-hud .at-nav [data-at=classic]{grid-column:1/-1;min-height:33px}#at-hud #at-mini{top:calc(var(--top) + 139px)}}
+@media(max-width:750px),(max-height:570px){#at-hud .at-nav [data-at=explore]{grid-column:1/-1;min-height:33px}#at-hud #at-mini{top:calc(var(--top) + 139px)}}
 #at-panel::backdrop{background:#092842a3;backdrop-filter:blur(3px)}
 #at-panel header{display:flex;gap:15px;align-items:center;background:var(--navy);color:#fff;padding:13px 19px;flex:none}
 #at-panel header>div{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -1302,153 +1316,85 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
 }
 `;
 
-  // chapters.js
-  function chapterType(label) {
-    if (label.startsWith("旧版课时")) return "旧版";
-    if (label.startsWith("预备单元")) return "预备";
-    if (label.startsWith("复习")) return "复习";
-    if (label.startsWith("综合与实践")) return "实践";
-    if (label.startsWith("数学建模")) return "建模";
-    if (label.startsWith("数学探究")) return "探究";
-    return "正课";
-  }
-  function organize(topics, questions2) {
-    const byId = /* @__PURE__ */ new Map(), volumes = /* @__PURE__ */ new Map(), units = /* @__PURE__ */ new Map();
-    for (const [id, t] of Object.entries(topics)) {
-      const key = t.grade + "·" + t.volume;
-      if (!volumes.has(key)) volumes.set(key, { key, grade: t.grade, volume: t.volume, name: t.grade + (t.grade === "高中" ? " · " : "") + t.volume, chapters: [] });
-      const book = volumes.get(key), code = key + "·" + t.chapter;
-      if (!units.has(code)) {
-        const ch2 = { book, name: t.chapter, key: code, type: chapterType(t.chapter), stations: [] };
-        book.chapters.push(ch2);
-        units.set(code, ch2);
+  // hero.js
+  var skills = [
+    { key: "flare", name: "流星斩", icon: "✦", detail: (n) => "造成 " + (16 + 7 * n) + " 点伤害，消耗 2 能量" },
+    { key: "bloom", name: "春风术", icon: "✿", detail: (n) => "回复 " + (10 + 8 * n) + " 点生命，消耗 1 能量" },
+    { key: "ward", name: "星盾", icon: "⬡", detail: (n) => "每回合自动抵挡 " + n * 2 + " 点伤害" },
+    { key: "edge", name: "雷刃", icon: "ϟ", detail: (n) => "普攻永久增加 " + n * 3 + " 点伤害" }
+  ];
+  var costs = [2, 4, 6];
+  var HERO_KEY = "star-isles.hero.v1";
+  function heroStore(storage) {
+    let memory;
+    function read() {
+      try {
+        const raw = storage()?.getItem(HERO_KEY);
+        if (raw && !memory?.temporary) return JSON.parse(raw);
+      } catch {
       }
-      const ch = units.get(code), station2 = { id, ...t, ch, questions: [], number: ch.stations.length + 1 };
-      ch.stations.push(station2);
-      byId.set(id, station2);
+      return memory || { xp: 0, points: 0, levels: {}, victories: 0 };
     }
-    for (const q of questions2) if (q.topicId) {
-      const station2 = byId.get(q.topicId);
-      if (!station2) throw Error("Unknown textbook topic " + q.topicId);
-      station2.questions.push(q);
-    }
-    const books = [...volumes.values()], chapters = [];
-    for (const [i, book] of books.entries()) {
-      book.index = i;
-      const order = (ch) => {
-        const n = ch.name.match(/^第(\d+)单元/);
-        if (n) return +n[1];
-        if (ch.type === "预备") return -100 + Number(ch.name.match(/\d+/)?.[0] || 0);
-        if (ch.type === "正课") return 0;
-        return ch.type === "旧版" ? 200 : 100;
-      };
-      book.chapters.sort((a, b) => order(a) - order(b));
-      for (const [idx, ch] of book.chapters.entries()) {
-        ch.index = idx;
-        ch.order = chapters.length;
-        chapters.push(ch);
-        ch.caption = ch.name.match(/^第.{1,6}?(?:单元|章)$/) ? ch.stations.slice(0, 2).map((t) => t.name).join(" · ") : ch.name.replace(/^(第\S+?(?:章|单元)|综合与实践|数学探究|数学建模|旧版课时|复习|预备单元\d+)\s+/, "");
-        ch.badge = ch.name.match(/^(第\S+?(?:单元|章)|预备单元\d+)/)?.[0] || ch.type;
-        if (ch.type !== "正课" && ch.type !== "预备") ch.badge += book.chapters.slice(0, idx + 1).filter((c) => c.type === ch.type).length;
-        for (const st of ch.stations) if (!st.questions.length) throw Error("No exercise for " + st.id);
+    function write(data) {
+      memory = data;
+      try {
+        storage().setItem(HERO_KEY, JSON.stringify(data));
+      } catch {
+        memory.temporary = true;
       }
-      book.stations = book.chapters.flatMap((c) => c.stations);
-      book.legacy = book.chapters.filter((ch) => ch.type === "旧版").length;
-      book.extra = book.chapters.filter((ch) => ch.type !== "正课").length;
-      layout(book);
+      return data;
     }
-    for (const [i, book] of books.entries()) {
-      book.gates = [];
-      if (i > 0) placeGate(book, -1, books[i - 1].chapters.at(-1));
-      if (i + 1 < books.length) placeGate(book, 1, books[i + 1].chapters[0]);
+    function reward(n, battle = false) {
+      const d = read();
+      d.points += n;
+      d.xp += n;
+      if (battle) d.victories++;
+      return write(d);
     }
-    return { books, chapters, byId };
-  }
-  function placeGate(book, dir, destination) {
-    const ch = dir < 0 ? book.chapters[0] : book.chapters.at(-1);
-    const r = ch.radius - 3.6;
-    let best;
-    for (let k = 0; k < 96; k++) {
-      const a = k * Math.PI / 48, dx = Math.sin(a), dz = -Math.cos(a), x = ch.x + r * dx, z = ch.z + r * dz;
-      if (ch.neighbours.some((n) => Math.hypot(ch.x - n.x, ch.z - n.z) * 0.8 < (n.x - ch.x) * dx + (n.z - ch.z) * dz)) continue;
-      const clearance = Math.min(...ch.stations.map((s) => Math.min(Math.hypot(s.x - x, s.z - z), Math.hypot(s.x + 4.3 * Math.sin(s.angle) - x, s.z - 4.3 * Math.cos(s.angle) - z))));
-      const score = Math.min(9, clearance) - Math.hypot(a > Math.PI ? a - 2 * Math.PI : a) * 0.9;
-      if (!best || score > best.score) best = { ch, dir, destination, x, z, dx, dz, angle: a, score };
+    function learn(k) {
+      const d = read(), current = d.levels[k] || 0;
+      if (!skills.some((s) => s.key === k) || current >= costs.length || d.points < costs[current]) return false;
+      d.points -= costs[current];
+      d.levels[k] = current + 1;
+      write(d);
+      return true;
     }
-    const gate = best;
-    ch.props = ch.props.filter((o) => Math.hypot(o.x - gate.x, o.z - gate.z) > 5.6);
-    book.gates.push(gate);
+    return { read, reward, learn };
   }
-  function gateLanding(gate, player, duo2) {
-    const side = duo2 ? player ? -1.22 : 1.22 : 0;
-    return { x: gate.x + gate.dz * side - gate.dx * 2.96, z: gate.z - gate.dx * side - gate.dz * 2.96 };
-  }
-  function link(a, b) {
-    const len = Math.hypot(b.x - a.x, b.z - a.z), dx = (b.x - a.x) / len, dz = (b.z - a.z) / len;
-    return { a, b, dx, dz, length: len - a.radius - b.radius + 3, x: a.x + dx * (a.radius - 1.5), z: a.z + dz * (a.radius - 1.5) };
-  }
-  function layout(book) {
-    const n = book.chapters.length, cols = Math.ceil(Math.sqrt(n * 1.38));
-    book.bridges = [];
-    book.columns = cols;
-    book.rows = Math.ceil(n / cols);
-    for (const [k, c] of book.chapters.entries()) {
-      const row = Math.floor(k / cols), col = row % 2 ? cols - 1 - k % cols : k % cols;
-      const seed = (book.index + 1) * 13 + k * 3.25;
-      c.radius = 22 + Math.min(13, c.stations.length * 0.74);
-      c.x = col * 85 + Math.sin(seed) * 4;
-      c.z = -row * 85 + Math.cos(2 * seed) * 5;
-      c.variant = (book.index * 3 + k) % 6;
-      if (k) book.bridges.push(link(book.chapters[k - 1], c));
-      c.props = [];
-      for (const [i, st] of c.stations.entries()) {
-        const a = 2 * Math.PI * i / c.stations.length, d = c.radius * (0.61 + 0.054 * Math.sin(i * 3.4));
-        st.x = c.x + d * Math.sin(a);
-        st.z = c.z - d * Math.cos(a);
-        st.angle = a;
-      }
-      c.neighbours = [book.chapters[k - 1], book.chapters[k + 1]].filter(Boolean);
+  var hero = heroStore(() => globalThis.localStorage);
+  function encounter(index, levels, subject) {
+    const rank2 = 1 + index % 5, max = 64 + (rank2 - 1) * 6;
+    const pattern = { math: [7, 8, 21], chinese: [8, 19, 8], english: [6, 6, 9, 24] }[subject];
+    const enemy = () => pattern[state.turn % pattern.length] + rank2 - 1;
+    const state = { turn: 0, hp: 70, max, foe: max, energy: 1, result: "", log: "注意敌方预告，重击前使用格挡。" };
+    const attack = () => 11 + 3 * (levels.edge || 0);
+    function play(action) {
+      if (state.result) return false;
+      let hit = 0, heal = 0, guard = false;
+      if (action === "hit") {
+        hit = attack();
+        state.energy = Math.min(4, state.energy + 1);
+      } else if (action === "guard") {
+        guard = true;
+        hit = 5;
+        state.energy = Math.min(4, state.energy + 2);
+      } else if (action === "flare" && levels.flare && state.energy >= 2) {
+        hit = 16 + levels.flare * 7;
+        state.energy -= 2;
+      } else if (action === "bloom" && levels.bloom && state.energy >= 1 && state.hp < 70) {
+        heal = Math.min(70 - state.hp, 10 + levels.bloom * 8);
+        state.energy--;
+      } else return false;
+      state.foe = Math.max(0, state.foe - hit);
+      const loss = state.foe ? Math.max(0, (guard ? Math.floor(enemy() / 5) : enemy()) - 2 * (levels.ward || 0)) : 0;
+      state.hp = Math.max(0, state.hp + heal - loss);
+      state.turn++;
+      state.log = (heal ? "恢复 " + heal + " 点生命" : "造成 " + hit + " 点伤害") + "，受到 " + loss + " 点伤害。";
+      if (!state.foe) state.result = "won";
+      else if (!state.hp) state.result = "lost";
+      return true;
     }
-    for (const c of book.chapters) {
-      for (let i = 0; i < 26; i++) {
-        const a = (i + c.order * 0.37) * 2.4, r = c.radius * (0.76 + 0.098 * Math.sin(i * 17) ** 2);
-        const x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
-        if (c.neighbours.some((b) => Math.abs((x - c.x) * (b.z - c.z) - (z - c.z) * (b.x - c.x)) / Math.hypot(b.x - c.x, b.z - c.z) < 4.9)) continue;
-        if (c.stations.some((s) => Math.hypot(s.x - x, s.z - z) < 4.2 || Math.hypot(s.x + 4.3 * Math.sin(s.angle) - x, s.z - 4.3 * Math.cos(s.angle) - z) < 3.8) || c.props.some((p) => Math.hypot(p.x - x, p.z - z) < 3.2)) continue;
-        c.props.push({ x, z, size: 0.77 + 0.45 * Math.abs(Math.sin(a * 6)), kind: i % 5 });
-      }
-    }
-  }
-  function islandAt(book, x, z, margin = 0) {
-    return book.chapters.find((c) => (x - c.x) ** 2 + (z - c.z) ** 2 <= (c.radius + margin) ** 2);
-  }
-  function passable(book, x, z) {
-    const c = islandAt(book, x, z, -0.32);
-    if (c) return (x - c.x) ** 2 + (z - c.z) ** 2 > 2.56 ** 2 && !c.stations.some((s) => (s.x - x) ** 2 + (s.z - z) ** 2 < 1.22 ** 2) && !c.props.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < (0.56 * p.size + 0.33) ** 2);
-    return book.bridges.some((b) => {
-      const u = (x - b.x) * b.dx + (z - b.z) * b.dz, v = (x - b.x) * b.dz - (z - b.z) * b.dx;
-      return u >= 0 && u <= b.length && Math.abs(v) < 2.18;
-    });
-  }
-  function journey(data, syllabus2) {
-    const p = data.atlas ?? (data.atlas = { solved: {}, flags: {} });
-    p.solved ?? (p.solved = {});
-    p.flags ?? (p.flags = {});
-    const count = (st) => st.questions.reduce((n, q) => n + Number(p.solved[q.id] === 1), 0);
-    const done = (st) => count(st) === st.questions.length;
-    const lit = (ch) => ch.stations.filter(done).length;
-    const passed = (ch) => ch.stations.every(done);
-    const progress = (book) => book.chapters.filter(passed).length;
-    const first = (ch) => ch.stations.find((s) => !done(s)) || ch.stations[0];
-    function answer(q) {
-      const st = syllabus2.byId.get(q.topicId);
-      if (!st || !st.questions.includes(q) || p.solved[q.id]) return null;
-      p.solved[q.id] = 1;
-      const flag = passed(st.ch) && !p.flags[st.ch.key];
-      if (flag) p.flags[st.ch.key] = 1;
-      return { st, flag };
-    }
-    return { p, count, lit, done, passed, first, progress, answer };
+    return { state, rank: rank2, enemy, attack, play, levels };
   }
 
   // sculpt.js
@@ -1506,21 +1452,21 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     const geo = cached(models, id, () => {
       const xyz = [], rgb = [], norm = [], faces = [];
       const pos = new T.Vector3(), normal = new T.Vector3(), pivot = new T.Vector3(), size = new T.Vector3(), rot = new T.Quaternion(), axis = new T.Vector3(0, 1, 0), angles = new T.Euler();
-      const mat = new T.Matrix4(), nm = new T.Matrix3(), paint = new T.Color();
+      const mat = new T.Matrix4(), nm = new T.Matrix3(), paint2 = new T.Color();
       function add(g, c, x = 0, y = 0, z = 0, w = 1, h = 1, d = 1, rx = 0, ry = 0, rz = 0) {
         const base = xyz.length / 3, p = g.attributes.position, n = g.attributes.normal;
         if (!rx?.isQuaternion) rot.setFromEuler(angles.set(rx, ry, rz, "YXZ"));
         else rot.copy(rx);
         mat.compose(pivot.set(x, y, z), rot, size.set(w, h, d));
         nm.getNormalMatrix(mat);
-        paint.set(c);
+        paint2.set(c);
         for (let i = 0; i < p.count; i++) {
           pos.fromBufferAttribute(p, i).applyMatrix4(mat);
           normal.fromBufferAttribute(n, i).applyNormalMatrix(nm);
           const f = 0.94 + 0.06 * normal.y;
           xyz.push(pos.x, pos.y, pos.z);
           norm.push(normal.x, normal.y, normal.z);
-          rgb.push(paint.r * f, paint.g * f, paint.b * f);
+          rgb.push(paint2.r * f, paint2.g * f, paint2.b * f);
         }
         if (g.index) {
           for (const i of g.index.array) faces.push(base + i);
@@ -1697,6 +1643,515 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     });
   }
 
+  // arena.js
+  var T2 = globalThis.THREE;
+  var worlds = [
+    ["math", "数岛奇航", "齿轮巨兽", 1671118],
+    ["chinese", "文曲岛奇遇", "墨影灵狐", 11682139],
+    ["english", "Word Isles", "风暴翼龙", 34678]
+  ];
+  function arena(s, g, animated) {
+    const v = worlds.findIndex((w) => w[0] === "chinese"), col = worlds[v][3];
+    const node = new T2.Group();
+    node.position.set(s.x - s.ch.x, 0, s.z - s.ch.z);
+    node.rotation.y = Math.PI - s.angle;
+    g.add(node);
+    const gold7 = 16764758, night = 2105679, ivory3 = 16774100;
+    const gate = s.i === 8;
+    node.add(sculpt("arena-" + gate, ({ rod, ring, orb, box }) => {
+      rod(night, [0, 0.01, 0], [0, 0.16, 0], 2.45, 2.35, 24);
+      ring(gold7, 0, 0.17, 0, 2.19, 0.052);
+      ring(col, 0, 0.16, 0, 1.83, 0.07);
+      if (gate) {
+        ring(night, 0, 2.3, 0, 2.26, 0.29, true, 36);
+        ring(6616575, 0, 2.3, 0.21, 2.13, 0.09, true, 36);
+        ring(gold7, 0, 2.3, 0.16, 2.48, 0.07, true, 36);
+        for (let i = 0; i < 12; i++) {
+          const a = i * Math.PI / 6;
+          box(ivory3, 2.33 * Math.sin(a), 2.3 + 2.33 * Math.cos(a), 0.28, 0.15, 0.24, 0.14, 0.04, -a);
+        }
+      }
+    }));
+    const model = sculpt("actor-" + gate, ({ orb, rod, ring, box }) => {
+      if (gate) {
+        orb(3220852, 0, 0, 0, 1.98, 1.98, 0.13);
+        for (let i = 0; i < 33; i++) {
+          const a = i * 2.4, r = 0.34 + 1.53 * i / 33;
+          orb(i % 2 ? ivory3 : 6748402, Math.sin(a) * r, Math.cos(a) * r, 0.19, 0.03 + i % 4 * 0.015);
+        }
+        for (let i = 0; i < 3; i++) {
+          const a = i * Math.PI * 2 / 3;
+          orb(worlds[i][3], Math.cos(a) * 1.21, Math.sin(a) * 1.21, 0.26, 0.36);
+        }
+        orb(gold7, 0, 0, 0.2, 0.46);
+        return;
+      }
+      orb(col, 0, 0, 0, 1.31, 1.14, 1.13);
+      for (const sign of [-1, 1]) {
+        if (v === 0) {
+          box(night, sign * 1.26, -0.17, 0, 0.68, 0.94, 0.84, 0.16);
+          ring(gold7, sign * 1.26, -0.18, 0.43, 0.26, 0.09, true);
+        } else if (v === 1) {
+          rod(col, [sign * 0.69, 0.57, 0], [sign * 1.15, 1.81, 0], 0.59, 0.02);
+          orb(ivory3, sign * 0.57, -0.33, 0.83, 0.57, 0.35, 0.24);
+        } else {
+          for (let j = 0; j < 3; j++) rod(j % 2 ? gold7 : col, [sign * 1, 0, 0], [sign * (2.52 - j * 0.18), 1.04 - j * 0.53, 0], 0.39, 5e-3);
+        }
+        orb(night, sign * 0.43, 0.16, 1, 0.21, 0.3, 0.15);
+        orb(ivory3, sign * 0.44, 0.27, 1.13, 0.075);
+        box(night, sign * 0.46, 0.49, 1, 0.64, 0.115, 0.14, 0.025, sign * 0.36);
+        orb(night, sign * 0.73, -0.88, 0.16, 0.43, 0.29, 0.57);
+      }
+      orb(night, 0, -0.26, 1.1, 0.19, 0.12, 0.13);
+      for (let k = -1; k < 2; k++) rod(gold7, [k * 0.37, 0.87, 0], [k * 0.5, 1.5 - Math.abs(k) * 0.18, 0], 0.25, 0.02);
+    });
+    node.add(model);
+    animated.push({ s, node, model, gate });
+  }
+
+  // adventure.js
+  var here = worlds.find((w) => w[0] === "chinese");
+  var rootNames = { math: "math-game", chinese: "wenqu-island", english: "word-isles" };
+  function warp(to, duo2) {
+    if (!worlds.some((w) => w[0] === to)) return;
+    if (window.starRoute) return window.starRoute(to, duo2);
+    const folder = to === "math" && location.hostname === "helidong.github.io" ? "math-isles" : rootNames[to];
+    location.href = new URL("../" + folder + "/index.html?warp=" + (duo2 ? "2" : "1"), location.href);
+  }
+  function land() {
+    const mode = new URL(location.href).searchParams.get("warp");
+    if (!mode && !window.starRoute) return;
+    const pair = window.starRoute ? window.starDuo : mode === "2";
+    const buttons = { math: ["btn-start", "btn-duo"], chinese: ["start", "start-duo"], english: ["startBtn", "duoBtn"] };
+    const button = document.getElementById(buttons["chinese"][Number(pair)]);
+    requestAnimationFrame(() => {
+      if (button && !button.disabled && !window.chapterAtlas?.active) {
+        button.click();
+        if (window.chapterAtlas?.active) window.starReady?.();
+      }
+    });
+  }
+  function adventure({ dialog: dialog2, cmd: cmd2, host: host2, redraw, coast, chapter, duo: duo2, persist }) {
+    let battle;
+    function grow(n = 2, win2 = false) {
+      const d = hero.reward(n, win2);
+      redraw(d);
+      return d;
+    }
+    function portals() {
+      const d = hero.read();
+      dialog2(
+        "universes",
+        "宇宙星门",
+        "共同成长 · " + d.points + " 点可用 · 已击败 " + d.victories + " 位守卫",
+        '<div class="sky-worlds">' + worlds.map(([id, name, boss], i) => cmd2(
+          "warp:" + id,
+          "<b>" + ["π", "文", "Aa"][i] + "</b><span>" + name + "<small>" + boss + " · " + [165, 132, 114][i] + " 岛</small></span><em>" + (id === "chinese" ? "当前" : "传送 ›") + "</em>",
+          "sky-" + id,
+          id === "chinese"
+        )).join("") + '</div><div class="at-row">' + cmd2("skills", "技能树") + cmd2("visit:7", "挑战守卫", "at-gold") + (window.starHome ? cmd2("home", "返回星图") : "") + "</div>"
+      );
+    }
+    function tree2(message = "") {
+      const d = hero.read();
+      dialog2(
+        "skills",
+        "星航技能树",
+        "成长点 " + d.points + " · 累计获得 " + d.xp,
+        '<p role="status">' + (message || "完成知识站或训练得 2 点，小游戏得 1 点，打败守卫得 3 点。重复通关也有奖励。") + "</p>" + (d.temporary ? "<p>浏览器无法写入存档，当前成长仅本次有效。</p>" : "") + '<div class="sky-skills">' + skills.map((s, i) => {
+          const lv = d.levels[s.key] || 0, cost = costs[lv];
+          return cmd2(
+            "learn:" + s.key,
+            "<b>" + s.icon + "</b><span>" + s.name + " " + (lv ? "Lv." + lv : "未解锁") + "<small>" + (lv ? s.detail(lv) : s.detail(1)) + (lv && cost ? "<br>升级后 · " + s.detail(lv + 1) : "") + "</small></span><em>" + (cost ? (lv ? "升级" : "解锁") + " · " + cost + " 点" : "已满级") + "</em>",
+            "skill" + i,
+            !cost || d.points < cost
+          );
+        }).join("") + '</div><div class="at-row">' + cmd2("visit:7", "挑战守卫", "at-gold") + cmd2("universe", "宇宙星门") + "</div>"
+      );
+    }
+    function fight() {
+      battle = encounter(chapter().order, hero.read().levels, "chinese");
+      draw();
+    }
+    function draw() {
+      const { state: s, rank: rank2, enemy, attack, levels } = battle;
+      const gauge = (name, n, total, cls) => '<div class="hp ' + cls + '"><strong>' + name + "</strong><span>" + n + " / " + total + '</span><i><b style="width:' + 100 * n / total + '%"></b></i></div>';
+      const over = s.result, won = over === "won";
+      const panel = gauge(here[2], s.foe, s.max, "foe") + gauge(duo2() ? "双人小队" : "星航员", s.hp, 70, "crew") + '<p role="status">' + s.log + "</p>";
+      const moves = '<div class="telegraph">敌方下回合 · ' + (enemy() >= 18 ? "重击" : "突袭") + " " + enemy() + "　能量 " + s.energy + '/4</div><div class="moves">' + cmd2("move:hit", "普攻 · " + attack() + "<small>能量 +1</small>", "at-gold") + cmd2("move:guard", "格挡 · 5<small>减伤至少 80% · 能量 +2</small>") + cmd2("move:flare", "流星斩<small>" + (levels.flare ? 16 + levels.flare * 7 + " 伤害 · 2 能量" : "待解锁") + "</small>", "", !levels.flare || s.energy < 2) + cmd2("move:bloom", "春风术<small>" + (levels.bloom ? "治疗 " + (10 + levels.bloom * 8) + " · 1 能量" : "待解锁") + "</small>", "", !levels.bloom || !s.energy || s.hp === 70) + '</div><div class="at-row">' + cmd2("skills", "撤退并查看技能") + "</div>";
+      const result = '<div class="at-row">' + cmd2("visit:7", "再战") + cmd2("skills", "技能树 · " + hero.read().points + " 点", "at-gold") + cmd2("close", "回到岛上") + "</div>";
+      dialog2(
+        "arena",
+        over ? won ? "守卫已降服 · +3 成长点" : "撤回营地，整装再战" : here[2] + "　Lv." + rank2,
+        chapter().name + " · 第 " + (s.turn + (over ? 0 : 1)) + " 回合",
+        panel + (over ? result : moves)
+      );
+    }
+    function action(op, arg) {
+      if (op === "universe") portals();
+      else if (op === "home") {
+        persist();
+        window.starHome?.();
+      } else if (op === "warp") {
+        persist();
+        warp(arg, duo2());
+      } else if (op === "skills") tree2();
+      else if (op === "learn") {
+        if (hero.learn(arg)) {
+          redraw(hero.read());
+          host2.sound?.("win");
+          tree2(skills.find((s) => s.key === arg).name + " 已提升至 Lv." + hero.read().levels[arg]);
+        } else tree2("成长点不足或技能已满级。");
+      } else if (op === "move" && battle?.play(arg)) {
+        coast().strike(arg);
+        if (battle.state.result === "won") {
+          grow(3, true);
+          host2.sound?.("win");
+        } else host2.sound?.("step");
+        draw();
+      } else return false;
+      return true;
+    }
+    return { grow, portals, fight, action };
+  }
+
+  // sky.css
+  var sky_default = '#sky-menu{position:absolute;display:flex;left:var(--l);top:calc(var(--top) + 118px);gap:5px;z-index:5}\n#at-hud #sky-menu button{background:#21244c;color:#fff;font-weight:bold;font-size:14px;border-color:#d6e2ff;box-shadow:0 3px #182140;padding:6px 12px;min-height:39px}\n#at-hud #sky-menu [data-at=skills]{color:#ffe897}\n#at-hud.at-over #sky-menu{display:none}\n#at-hud .at-outpost[data-at="visit:7"]{background:#ab2943}\n#at-hud .at-outpost[data-at="visit:8"]{background:#403398}\n#at-panel :is(.sky-worlds,.sky-skills){display:grid;gap:10px}\n#at-panel :is(.sky-worlds,.sky-skills) button{text-align:left;display:flex;justify-content:flex-start;gap:15px;background:white;padding:14px;font-weight:800}\n#at-panel :is(.sky-worlds,.sky-skills) b{color:white;background:#5147a4;width:48px;height:48px;border-radius:18px;display:grid;place-items:center;font-size:24px;flex:none}\n#at-panel :is(.sky-math,.skill0) b{background:#1867b4}\n#at-panel :is(.sky-chinese,.skill3) b{background:#af3548}\n#at-panel :is(.sky-english,.skill1) b{background:#137b67}\n#at-panel :is(.sky-worlds,.sky-skills) em{margin-left:auto;color:#463590;font-style:normal;flex:none}\n#at-panel :is(.sky-worlds,.sky-skills) small,#at-panel .moves small{font-size:13px;display:block;font-weight:500;margin-top:3px}\n#at-panel .sky-skills button:disabled{opacity:.8}\n#at-panel.at-arena header,#at-panel.at-universes header,#at-panel.at-skills header{background:linear-gradient(112deg,#121739,#4d3c8b)}\n#at-panel .hp{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin:0 0 14px}\n#at-panel .hp i{height:12px;border-radius:6px;background:#dfe7ef;overflow:hidden;width:100%}\n#at-panel .hp b{display:block;background:#099777;height:100%;border-radius:6px}\n#at-panel .foe b{background:#e45358}\n#at-panel .telegraph{background:#f6e3ce;color:#853622;padding:10px;border-radius:10px;margin:10px 0}\n#at-panel .moves{display:grid;grid-template-columns:1fr 1fr;gap:9px}\n#at-panel .moves button{flex-direction:column;gap:1px;font-weight:bold}\n@media(max-width:750px),(max-height:570px){\n #sky-menu{display:grid;grid-template-columns:1fr 1fr;top:calc(var(--top) + 104px);max-width:47vw}\n #at-hud #sky-menu button{font-size:12px;padding:4px 9px;min-height:33px}\n #at-hud #sky-menu [data-at=skills]{grid-column:1/-1}\n #at-panel :is(.sky-worlds,.sky-skills) button{padding:9px;gap:7px}\n #at-panel :is(.sky-worlds,.sky-skills) b{width:35px;height:35px;font-size:19px}\n}\n@media(max-width:799px) and (orientation:portrait){\n #at-panel.at-arena main{padding:10px 14px}\n #at-panel.at-arena header{padding:8px 12px}\n #at-panel.at-arena h2{font-size:18px}\n #at-panel .hp{margin-bottom:7px;gap:2px}\n #at-panel .moves button{padding:5px;font-size:14px}\n #at-panel .moves small{font-size:11px}\n #at-panel .telegraph{padding:6px;margin:5px 0;font-size:14px}\n}\n@media(max-height:530px){#sky-menu{top:calc(var(--top) + 82px);display:flex}}\n';
+
+  // chapters.js
+  var SPACING = 122;
+  function chapterType(label) {
+    if (label.startsWith("旧版课时")) return "旧版";
+    if (label.startsWith("预备单元")) return "预备";
+    if (label.startsWith("复习")) return "复习";
+    if (label.startsWith("综合与实践")) return "实践";
+    if (label.startsWith("数学建模")) return "建模";
+    if (label.startsWith("数学探究")) return "探究";
+    return "正课";
+  }
+  function organize(topics, questions2) {
+    const byId = /* @__PURE__ */ new Map(), volumes = /* @__PURE__ */ new Map(), units = /* @__PURE__ */ new Map();
+    for (const [id, t] of Object.entries(topics)) {
+      const key = t.grade + "·" + t.volume;
+      if (!volumes.has(key)) volumes.set(key, { key, grade: t.grade, volume: t.volume, name: t.grade + (t.grade === "高中" ? " · " : "") + t.volume, chapters: [] });
+      const book = volumes.get(key), code = key + "·" + t.chapter;
+      if (!units.has(code)) {
+        const ch2 = { book, name: t.chapter, key: code, type: chapterType(t.chapter), stations: [] };
+        book.chapters.push(ch2);
+        units.set(code, ch2);
+      }
+      const ch = units.get(code), station2 = { id, ...t, ch, questions: [], number: ch.stations.length + 1 };
+      ch.stations.push(station2);
+      byId.set(id, station2);
+    }
+    for (const q of questions2) if (q.topicId) {
+      const station2 = byId.get(q.topicId);
+      if (!station2) throw Error("Unknown textbook topic " + q.topicId);
+      station2.questions.push(q);
+    }
+    const books = [...volumes.values()], chapters = [];
+    for (const [i, book] of books.entries()) {
+      book.index = i;
+      const order = (ch) => {
+        const n = ch.name.match(/^第(\d+)单元/);
+        if (n) return +n[1];
+        if (ch.type === "预备") return -100 + Number(ch.name.match(/\d+/)?.[0] || 0);
+        if (ch.type === "正课") return 0;
+        return ch.type === "旧版" ? 200 : 100;
+      };
+      book.chapters.sort((a, b) => order(a) - order(b));
+      for (const [idx, ch] of book.chapters.entries()) {
+        ch.index = idx;
+        ch.order = chapters.length;
+        chapters.push(ch);
+        ch.caption = ch.name.match(/^第.{1,6}?(?:单元|章)$/) ? ch.stations.slice(0, 2).map((t) => t.name).join(" · ") : ch.name.replace(/^(第\S+?(?:章|单元)|综合与实践|数学探究|数学建模|旧版课时|复习|预备单元\d+)\s+/, "");
+        ch.badge = ch.name.match(/^(第\S+?(?:单元|章)|预备单元\d+)/)?.[0] || ch.type;
+        if (ch.type !== "正课" && ch.type !== "预备") ch.badge += book.chapters.slice(0, idx + 1).filter((c) => c.type === ch.type).length;
+        for (const st of ch.stations) if (!st.questions.length) throw Error("No exercise for " + st.id);
+      }
+      book.stations = book.chapters.flatMap((c) => c.stations);
+      book.legacy = book.chapters.filter((ch) => ch.type === "旧版").length;
+      book.extra = book.chapters.filter((ch) => ch.type !== "正课").length;
+      layout(book);
+    }
+    for (const [i, book] of books.entries()) {
+      book.gates = [];
+      if (i > 0) placeGate(book, -1, books[i - 1].chapters.at(-1));
+      if (i + 1 < books.length) placeGate(book, 1, books[i + 1].chapters[0]);
+    }
+    return { books, chapters, byId };
+  }
+  function placeGate(book, dir, destination) {
+    const ch = dir < 0 ? book.chapters[0] : book.chapters.at(-1);
+    const r = ch.radius - 3.6;
+    let best;
+    for (let k = 0; k < 96; k++) {
+      const a = k * Math.PI / 48, dx = Math.sin(a), dz = -Math.cos(a), x = ch.x + r * dx, z = ch.z + r * dz;
+      if (ch.neighbours.some((n) => Math.hypot(ch.x - n.x, ch.z - n.z) * 0.8 < (n.x - ch.x) * dx + (n.z - ch.z) * dz)) continue;
+      const clearance = Math.min(...ch.stations.map((s) => Math.min(Math.hypot(s.x - x, s.z - z), Math.hypot(s.x + 4.3 * Math.sin(s.angle) - x, s.z - 4.3 * Math.cos(s.angle) - z))));
+      const score = Math.min(9, clearance) - Math.hypot(a > Math.PI ? a - 2 * Math.PI : a) * 0.9;
+      if (!best || score > best.score) best = { ch, dir, destination, x, z, dx, dz, angle: a, score };
+    }
+    const gate = best;
+    ch.props = ch.props.filter((o) => Math.hypot(o.x - gate.x, o.z - gate.z) > 5.6);
+    book.gates.push(gate);
+  }
+  function gateLanding(gate, player, duo2) {
+    const side = duo2 ? player ? -1.22 : 1.22 : 0;
+    return { x: gate.x + gate.dz * side - gate.dx * 2.96, z: gate.z - gate.dx * side - gate.dz * 2.96 };
+  }
+  function link(a, b) {
+    const len = Math.hypot(b.x - a.x, b.z - a.z), dx = (b.x - a.x) / len, dz = (b.z - a.z) / len;
+    return { a, b, dx, dz, length: len - a.radius - b.radius + 3, x: a.x + dx * (a.radius - 1.5), z: a.z + dz * (a.radius - 1.5) };
+  }
+  function layout(book) {
+    const n = book.chapters.length, cols = Math.ceil(Math.sqrt(n * 1.38));
+    book.bridges = [];
+    book.columns = cols;
+    book.rows = Math.ceil(n / cols);
+    for (const [k, c] of book.chapters.entries()) {
+      const row = Math.floor(k / cols), col = row % 2 ? cols - 1 - k % cols : k % cols;
+      const seed = (book.index + 1) * 13 + k * 3.25;
+      c.radius = (22 + Math.min(13, c.stations.length * 0.74)) * 1.45;
+      c.x = col * SPACING + Math.sin(seed) * 4;
+      c.z = -row * SPACING + Math.cos(2 * seed) * 5;
+      c.variant = (book.index * 3 + k) % 6;
+      if (k) book.bridges.push(link(book.chapters[k - 1], c));
+      c.props = [];
+      for (const [i, st] of c.stations.entries()) {
+        const a = 2 * Math.PI * i / c.stations.length, d = c.radius * (0.61 + 0.054 * Math.sin(i * 3.4));
+        st.x = c.x + d * Math.sin(a);
+        st.z = c.z - d * Math.cos(a);
+        st.angle = a;
+      }
+      c.neighbours = [book.chapters[k - 1], book.chapters[k + 1]].filter(Boolean);
+    }
+    for (const c of book.chapters) {
+      for (let i = 0; i < 44; i++) {
+        const a = (i + c.order * 0.37) * 2.4, r = c.radius * (0.76 + 0.098 * Math.sin(i * 17) ** 2);
+        const x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
+        if (c.neighbours.some((b) => Math.abs((x - c.x) * (b.z - c.z) - (z - c.z) * (b.x - c.x)) / Math.hypot(b.x - c.x, b.z - c.z) < 4.9)) continue;
+        if (c.stations.some((s) => Math.hypot(s.x - x, s.z - z) < 4.2 || Math.hypot(s.x + 4.3 * Math.sin(s.angle) - x, s.z - 4.3 * Math.cos(s.angle) - z) < 3.8) || c.props.some((p) => Math.hypot(p.x - x, p.z - z) < 3.2)) continue;
+        c.props.push({ x, z, size: 0.77 + 0.45 * Math.abs(Math.sin(a * 6)), kind: i % 5 });
+      }
+    }
+  }
+  function islandAt(book, x, z, margin = 0) {
+    return book.chapters.find((c) => (x - c.x) ** 2 + (z - c.z) ** 2 <= (c.radius + margin) ** 2);
+  }
+  function passable(book, x, z) {
+    const c = islandAt(book, x, z, -0.32);
+    if (c) return (x - c.x) ** 2 + (z - c.z) ** 2 > 2.56 ** 2 && !c.stations.some((s) => (s.x - x) ** 2 + (s.z - z) ** 2 < 1.22 ** 2) && !c.props.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < (0.56 * p.size + 0.33) ** 2);
+    return book.bridges.some((b) => {
+      const u = (x - b.x) * b.dx + (z - b.z) * b.dz, v = (x - b.x) * b.dz - (z - b.z) * b.dx;
+      return u >= 0 && u <= b.length && Math.abs(v) < 2.18;
+    });
+  }
+  function journey(data, syllabus2) {
+    const p = data.atlas ?? (data.atlas = { solved: {}, flags: {} });
+    p.solved ?? (p.solved = {});
+    p.flags ?? (p.flags = {});
+    const count = (st) => st.questions.reduce((n, q) => n + Number(p.solved[q.id] === 1), 0);
+    const done = (st) => count(st) === st.questions.length;
+    const lit = (ch) => ch.stations.filter(done).length;
+    const passed = (ch) => ch.stations.every(done);
+    const progress = (book) => book.chapters.filter(passed).length;
+    const first = (ch) => ch.stations.find((s) => !done(s)) || ch.stations[0];
+    function answer(q) {
+      const st = syllabus2.byId.get(q.topicId);
+      if (!st || !st.questions.includes(q) || p.solved[q.id]) return null;
+      p.solved[q.id] = 1;
+      const flag = passed(st.ch) && !p.flags[st.ch.key];
+      if (flag) p.flags[st.ch.key] = 1;
+      return { st, flag };
+    }
+    return { p, count, lit, done, passed, first, progress, answer };
+  }
+
+  // biomes.js
+  var wood = 8471340;
+  var white = 16774879;
+  var leaf = 1669465;
+  var gold2 = 16759349;
+  function grove(v) {
+    return sculpt("grove-" + v, ({ orb, rod, box, ring, puff }) => {
+      if (v === 0) {
+        for (let i = -1; i <= 1; i++) {
+          const x = i * 0.69, z = i ? 0.35 : 0, h = i ? 1.19 : 2.25;
+          rod(white, [x, 0, z], [x, h, z], 0.34, 0.18);
+          puff(i ? 16746542 : 14368830, x, h, z, 0.87, 0.54, 0.87);
+          for (let j = 0; j < 5; j++) orb(white, x + 0.53 * Math.sin(j * 1.26), h + 0.4, z + 0.53 * Math.cos(j * 1.26), 0.112, 0.08, 0.115);
+        }
+      } else if (v === 1) {
+        for (let i = -1; i <= 1; i++) {
+          const h = i === 0 ? 7 : i === 1 ? 4 : 5;
+          for (let j = 0; j < h; j++) {
+            const x = i * (0.36 + j * 0.096);
+            rod(i ? 7384382 : leaf, [x, j, 0], [x + i * 0.096, j + 1, 0], 0.175, 0.16);
+            ring(13098864, x, j, 0, 0.173, 0.034);
+            if (j > 1) puff(leaf, x + 0.51 * (j % 2 ? -1 : 1), j + 0.23, 0, 0.72, 0.15, 0.25, j * 1.9);
+          }
+        }
+      } else if (v === 2) {
+        rod(leaf, [0, 0, 0], [0, 3.23, 0], 0.43, 0.38);
+        for (const i of [-1, 1]) {
+          const y = 1.4 + i * 0.37;
+          rod(leaf, [0, y, 0], [i * 0.9, y, 0], 0.22);
+          rod(leaf, [i * 0.9, y, 0], [i * 0.9, y + 0.94, 0], 0.22);
+          orb(16143432, i * 0.9, y + 1, 0, 0.24);
+        }
+        orb(gold2, 0, 3.28, 0, 0.4, 0.21, 0.4);
+      } else if (v === 3) {
+        orb(white, 0, 0.76, 0, 0.92);
+        orb(white, 0, 1.88, 0, 0.64);
+        for (const i of [-1, 1]) {
+          orb(1516345, i * 0.235, 2, 0.56, 0.07);
+          rod(wood, [0, 0.94, 0], [1.24 * i, 1.59, 0], 0.064);
+        }
+        rod(16741419, [0, 1.86, 0.56], [0, 1.86, 1.12], 0.14, 0.01);
+        ring(13971267, 0, 1.43, 0, 0.52, 0.125);
+        rod(2443635, [0, 2.35, 0], [0, 2.89, 0], 0.43);
+        rod(2443635, [0, 2.34, 0], [0, 2.44, 0], 0.74);
+      } else if (v === 4) {
+        rod(wood, [0, 0, 0], [0, 4.3, 0], 0.14);
+        box(wood, 0, 4.18, 0, 2.7, 0.17, 0.2);
+        for (const x of [-1, 1]) {
+          rod(gold2, [x, 4.18, 0], [x, 1.8, 0], 0.036);
+          orb(14960440, x, 3, 0, 0.51, 0.71, 0.51);
+          ring(gold2, x, 3, 0, 0.514, 0.035);
+          for (const y of [2.38, 3.62]) ring(gold2, x, y, 0, 0.25, 0.052);
+        }
+      } else {
+        for (let i = -1; i <= 1; i++) {
+          const h = i ? 2.1 : 4.2, x = 0.79 * i;
+          rod(i ? 7751628 : 2531271, [x, 0, 0], [x, h, 0], 0.53, 0.52, 5);
+          rod(i ? 14061823 : 9698047, [x, h, 0], [x, h + 1, 0], 0.52, 1e-3, 5);
+          ring(white, x, h - 0.12, 0, 0.53, 0.045);
+        }
+      }
+    });
+  }
+  function cloud() {
+    return sculpt("cloud-bank", ({ puff }) => {
+      for (const x of [-3, 0, 3]) puff(16775930, x, x ? 0 : 1, 0, 3, x ? 1.52 : 2.34, 2.7);
+    });
+  }
+
+  // festival.js
+  var T3 = globalThis.THREE;
+  var cream = 16773579;
+  var wood2 = 8865078;
+  var navy = 2176336;
+  var gold3 = 16760114;
+  var red = 14895425;
+  var paint = [15291974, 1281412, 16749102, 5985198, 11682673, 360081, 2737343];
+  function festival(c, parent, animated) {
+    const r = c.radius * 0.345;
+    for (const s of c.stops) {
+      if (s.i >= 7) {
+        arena(s, parent, animated);
+        continue;
+      }
+      const node = new T3.Group(), a = s.angle, color = paint[s.i];
+      node.position.set(s.x - c.x, 0, s.z - c.z);
+      node.rotation.y = Math.PI - a;
+      node.name = s.label;
+      parent.add(node);
+      const item = { s, node };
+      animated.push(item);
+      node.add(sculpt("stop-" + s.i, ({ box, rod, ring, orb, lathe }) => {
+        lathe(wood2, [[0, 0], [1.53, 0], [1.44, 0.14], [0, 0.14]]);
+        ring(cream, 0, 0.15, 0, 1.38, 0.046);
+        if (s.chest) {
+          box(navy, 0, 0.58, 0, 1.95, 0.91, 1.29, 0.1);
+          box(color, 0, 0.62, 0, 1.83, 0.68, 1.31, 0.05);
+          for (const x of [-0.75, 0.75]) box(gold3, x, 0.59, 0, 0.14, 0.88, 1.36, 0.04);
+          box(gold3, 0, 0.84, 0.71, 0.4, 0.44, 0.09, 0.05);
+          orb(navy, 0, 0.84, 0.77, 0.07);
+          for (let i = 0; i < 6; i++) orb(gold3, Math.cos(i * 2.1) * 0.48, 1.04, 0.3 * Math.sin(i), 0.23, 0.12, 0.22);
+        } else if (s.i === 6) {
+          lathe(color, [[0, 0.15], [0.65, 0.15], [0.76, 0.42], [0.76, 1.56], [0.33, 2], [0.33, 2.31], [0.42, 2.31], [0.42, 2.46], [0, 2.46]]);
+          rod(wood2, [0, 2.45, 0], [0, 2.71, 0], 0.3, 0.34);
+          ring(gold3, 0, 2.22, 0, 0.34, 0.07);
+          box(cream, 0, 1.13, 0.74, 0.94, 0.67, 0.09, 0.04);
+          for (const x of [-1, 1]) rod(red, [x * 0.44, 1.4, 0.81], [0, 1.06, 0.81], 0.033);
+        } else {
+          for (const x of [-1, 1]) for (const z of [-0.68, 0.68]) rod(wood2, [x, 0, z], [x, 2.56, z], 0.095);
+          box(color, 0, 0.68, 0, 2.33, 1, 1.58, 0.08);
+          box(cream, 0, 1.22, 0, 2.54, 0.16, 1.77, 0.05);
+          for (let k = -3; k <= 3; k++) {
+            const hue = k % 2 ? cream : color;
+            box(hue, k * 0.4, 2.67, 0, 0.406, 0.19, 2.32, 0.04, 0, 0.16);
+            orb(hue, k * 0.4, 2.41, 1.11, 0.206, 0.22, 0.11);
+            if (s.i === 3) box(paint[k + 3], k * 0.25, 1.62, 0.42, 0.22, 0.65 + 0.16 * Math.cos(k), 0.41, 0.02);
+          }
+          if (s.i === 5) for (let k = -1; k < 2; k++) {
+            orb([gold3, red, color][k + 1], k * 0.53, 1.61, 0, 0.34);
+            for (const x of [-1, 1]) orb(navy, k * 0.53 + x * 0.11, 1.63, 0.31, 0.05);
+          }
+          if (s.i === 3) for (const x of [-1, 1]) orb(gold3, x, 1.96, 0.79, 0.19, 0.29, 0.19);
+        }
+      }));
+      if (s.chest) {
+        const hinge = new T3.Group();
+        node.add(hinge);
+        hinge.position.set(0, 1.04, -0.64);
+        item.lid = hinge;
+        hinge.add(sculpt("lid-" + s.i, ({ box }) => {
+          box(color, 0, 0.17, 0.64, 2, 0.45, 1.38, 0.18);
+          for (const x of [-0.75, 0.75]) box(gold3, x, 0.18, 0.64, 0.16, 0.5, 1.42, 0.065);
+        }));
+      }
+      if (s.i === 1) {
+        item.rotor = sculpt("windmill", ({ box, orb }) => {
+          for (let i = 0; i < 4; i++) {
+            const a2 = i * Math.PI / 2;
+            box(i % 2 ? gold3 : red, 0.53 * Math.cos(a2), 0.53 * Math.sin(a2), 0, 1, 0.24, 0.12, 0.05, a2);
+          }
+          orb(navy, 0, 0, 0.06, 0.19);
+        });
+        item.rotor.position.set(0, 2.57, 1.36);
+        node.add(item.rotor);
+      }
+      if (s.chest || s.i === 5) {
+        item.float = sculpt("kite-" + s.i, ({ orb, box, rod }) => {
+          if (s.chest) {
+            for (const a2 of [0, Math.PI / 2]) orb(gold3, 0, 0, 0, 0.09, 0.33, 0.09, a2);
+          } else {
+            for (let k = -1; k <= 1; k++) {
+              rod(cream, [0, -1.5, 0], [k * 0.64, -Math.abs(k) * 0.51, 0], 0.018);
+              orb([red, gold3, color][k + 1], k * 0.64, -Math.abs(k) * 0.51, 0, 0.4, 0.56, 0.41);
+            }
+          }
+        });
+        node.add(item.float);
+      }
+    }
+    parent.add(sculpt("trail-" + r, ({ orb, rod, box }) => {
+      for (let i = 0; i < 56; i++) {
+        const a = i * Math.PI / 28, x = Math.sin(a), z = Math.cos(a);
+        orb(i % 2 ? cream : 14919271, x * r, 0.01, z * r, 0.44, 0.022, 0.44);
+        if (i % 8 === 0) {
+          rod(wood2, [x * (r + 1.6), 0, z * (r + 1.6)], [x * (r + 1.6), 2.3, z * (r + 1.6)], 0.042);
+          box(paint[i / 8], x * (r + 1.6) + 0.36, 2, z * (r + 1.6), 0.74, 0.52, 0.045, 0.02);
+        }
+      }
+    }));
+  }
+  function skyship(v) {
+    return sculpt("airship-" + v, ({ orb, box, rod, ring }) => {
+      const col = paint[v];
+      orb(cream, 0, 0, 0, 2.04, 2.7, 2.04);
+      for (let i = 0; i < 6; i++) {
+        const a = Math.PI * i / 3;
+        orb(col, Math.cos(a) * 1.01, 0, Math.sin(a) * 1.01, 1.18, 2.64, 1.18);
+        rod(wood2, [Math.cos(a), -2, Math.sin(a)], [Math.cos(a) * 0.52, -3.31, Math.sin(a) * 0.52], 0.037);
+      }
+      box(wood2, 0, -3.51, 0, 1.17, 0.72, 1.17, 0.1);
+      ring(gold3, 0, -2, 0, 1.45, 0.1);
+    });
+  }
+
   // scenery.js
   var scenery_exports = {};
   __export(scenery_exports, {
@@ -1711,12 +2166,12 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     station: () => station,
     wildflowers: () => wildflowers
   });
-  var T2 = globalThis.THREE;
+  var T4 = globalThis.THREE;
   var tau = Math.PI * 2;
   var ivory2 = 16773067;
   var brass = 16363597;
   var oak = 10049586;
-  var navy = 2180699;
+  var navy2 = 2180699;
   var jade = 3176816;
   function sheet(add, col, n, m, point2, both = false) {
     const pos = [], indices = [];
@@ -1727,8 +2182,8 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         indices.push(a, b, a + 1, a + 1, b, b + 1);
       }
     }
-    const g = new T2.BufferGeometry();
-    g.setAttribute("position", new T2.Float32BufferAttribute(pos, 3));
+    const g = new T4.BufferGeometry();
+    g.setAttribute("position", new T4.Float32BufferAttribute(pos, 3));
     g.setIndex(indices);
     g.computeVertexNormals();
     add(g, col);
@@ -1741,7 +2196,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
   }
   function eaves(w, d, h, color, sectors = 4) {
     return sculpt(`eaves-${[w, d, h, color, sectors]}`, ({ rod, orb, add }) => {
-      const rect2 = sectors === 4, tint = new T2.Color(color), edge = tint.clone().multiplyScalar(0.58), highlight = tint.clone().multiplyScalar(1.18);
+      const rect2 = sectors === 4, tint = new T4.Color(color), edge = tint.clone().multiplyScalar(0.58), highlight = tint.clone().multiplyScalar(1.18);
       const a = rect2 ? w / 2 : w, b = rect2 ? d / 2 : d, ridge = rect2 ? Math.max(0, a - b * 0.91) : 0;
       const corners = rect2 ? [[-a, b], [a, b], [a, -b], [-a, -b]] : Array.from({ length: sectors }, (_, j) => [a * Math.cos(j * tau / sectors), -b * Math.sin(j * tau / sectors)]);
       const pitch = Math.min(0.21, h * 0.22), lip = Math.min(0.125, h * 0.16);
@@ -1867,16 +2322,16 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
   function foliage(kind) {
     return sculpt("leaves" + kind, ({ puff, rod, add }) => {
       if (kind === "bamboo") {
-        const leaf = new T2.OctahedronGeometry(1, 0);
+        const leaf2 = new T4.OctahedronGeometry(1, 0);
         for (let j = 0; j < 4; j++) {
           const a = j * 2.38, x = Math.sin(a), z = Math.cos(a), y = -2.08 + j * 0.62;
           rod(9684300, [0, y, 0], [x * 0.73, y + 0.56, z * 0.73], 0.051, 0.021, 3);
           for (let k = -1; k <= 1; k++) {
             const bearing = a + k * 0.67;
-            add(leaf, k ? 5673290 : 7517780, x * 0.58 + Math.sin(bearing) * 0.327, y + 0.3 + k * 0.051, z * 0.58 + Math.cos(bearing) * 0.327, 0.107, 0.033, 0.439, 0.491 - k * 0.16, bearing);
+            add(leaf2, k ? 5673290 : 7517780, x * 0.58 + Math.sin(bearing) * 0.327, y + 0.3 + k * 0.051, z * 0.58 + Math.cos(bearing) * 0.327, 0.107, 0.033, 0.439, 0.491 - k * 0.16, bearing);
           }
         }
-        leaf.dispose();
+        leaf2.dispose();
         return;
       }
       const colors2 = { round: [2713938, 5613926, 9093981], maple: [11487284, 14970933, 16755796], peach: [12736378, 15568796, 16758715], willow: [4689495, 8698447, 11652440] };
@@ -1901,18 +2356,18 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     return sculpt("block-" + color, ({ lathe, ring, box }) => {
       lathe(9659196, [[0.96, 0], [1, 0.15], [0.99, 0.245], [0.86, 0.31], [0.773, 0.967], [0.754, 1.067]], 0, 0, 0, 12);
       lathe(16768422, [[0.894, 0.295], [0.819, 0.883]], 0, 0, 0, 12);
-      lathe(navy, [[0.955, 0.194], [0.958, 0.271], [0.908, 0.32]], 0, 0, 0, 12);
+      lathe(navy2, [[0.955, 0.194], [0.958, 0.271], [0.908, 0.32]], 0, 0, 0, 12);
       lathe(color, [[0.817, 0.715], [0.868, 0.752], [0.843, 0.899], [0.809, 0.93]], 0, 0, 0, 12);
       ring(ivory2, 0, 0.952, 0, 0.832, 0.064, false, 16);
       for (let i = 0; i < 6; i++) {
         const a = i * tau / 6;
-        box(navy, Math.sin(a) * 0.856, 0.52, Math.cos(a) * 0.856, 0.132, 0.131, 0.047, 0, 0.785, 0, a);
+        box(navy2, Math.sin(a) * 0.856, 0.52, Math.cos(a) * 0.856, 0.132, 0.131, 0.047, 0, 0.785, 0, a);
       }
     });
   }
   function station(accent) {
     return sculpt("dock-" + accent, ({ box, rod, orb }) => {
-      box(navy, 0, 2.297, 0, 3.609, 4.177, 0.597, 0.172);
+      box(navy2, 0, 2.297, 0, 3.609, 4.177, 0.597, 0.172);
       box(2578794, 0, 0.242, 0, 4.118, 0.483, 0.983, 0.096);
       box(brass, 0, 0.411, 0, 4.08, 0.085, 0.969, 0.032);
       box(1655383, 0, 4.284, 0, 3.978, 0.262, 0.849, 0.116);
@@ -1934,12 +2389,12 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       const a = w / 2 + 0.37, b = d / 2 + 0.38, rise = Math.min(2.03, w * 0.41), len = Math.hypot(a, rise);
       box(7555379, 0, 0.228, 0, w + 0.137, 0.408, d + 0.132, 0.05);
       box(ivory2, 0, h - 0.043, 0, w + 0.37, 0.183, d + 0.39);
-      const gable = new T2.Shape();
+      const gable = new T4.Shape();
       gable.moveTo(-a, 0);
       gable.lineTo(a, 0);
       gable.lineTo(0, rise);
       gable.closePath();
-      const infill = new T2.ExtrudeGeometry(gable, { depth: d, bevelEnabled: false, steps: 1 });
+      const infill = new T4.ExtrudeGeometry(gable, { depth: d, bevelEnabled: false, steps: 1 });
       add(infill, ivory2, 0, h - 0.035, -z);
       infill.dispose();
       for (const i of [-1, 1]) {
@@ -1977,19 +2432,19 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
   }
 
   // companions.js
-  var T3 = globalThis.THREE;
-  var cream = 16774356;
+  var T5 = globalThis.THREE;
+  var cream2 = 16774356;
   var ink2 = 2108484;
-  var gold2 = 16759608;
-  var red = 15159353;
+  var gold4 = 16759608;
+  var red2 = 15159353;
   var jade2 = 2599816;
   function companion(type, hat) {
-    const group2 = new T3.Group(), wings = [];
+    const group2 = new T5.Group(), wings = [];
     const owl = type === "owl", bird = owl || type === "parrot" || type === "crane";
-    const coat = { panda: ink2, crane: cream, qilin: jade2, owl: 9851693, parrot: 14960179, fox: 15300913, dolphin: 3779810, star: gold2, sprite: 4573409 }[type];
+    const coat = { panda: ink2, crane: cream2, qilin: jade2, owl: 9851693, parrot: 14960179, fox: 15300913, dolphin: 3779810, star: gold4, sprite: 4573409 }[type];
     const body2 = sculpt("friend-" + type, ({ add, orb, rod, box }) => {
       if (type === "star") {
-        const outline = new T3.Shape();
+        const outline = new T5.Shape();
         for (let j = 0; j < 10; j++) {
           const a = j * Math.PI / 5, r = j % 2 ? 0.29 : 0.55;
           const x = Math.sin(a) * r, y = Math.cos(a) * r;
@@ -1997,34 +2452,34 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
           else outline.lineTo(x, y);
         }
         outline.closePath();
-        const shape = new T3.ExtrudeGeometry(outline, { depth: 0.13, bevelEnabled: true, bevelSize: 0.054, bevelThickness: 0.08, bevelSegments: 3, steps: 1 });
-        add(shape.translate(0, 0, -0.065), gold2);
+        const shape = new T5.ExtrudeGeometry(outline, { depth: 0.13, bevelEnabled: true, bevelSize: 0.054, bevelThickness: 0.08, bevelSegments: 3, steps: 1 });
+        add(shape.translate(0, 0, -0.065), gold4);
         shape.dispose();
         for (const i of [-1, 1]) {
           orb(ink2, i * 0.12, 0.036, 0.163, 0.032, 0.055, 0.034);
-          orb(red, i * 0.19, -0.045, 0.16, 0.037, 0.02, 0.018);
+          orb(red2, i * 0.19, -0.045, 0.16, 0.037, 0.02, 0.018);
         }
         orb(ink2, 0, -0.066, 0.161, 0.054, 0.022, 0.018);
         return;
       }
       if (type === "dolphin") {
         orb(coat, 0, 0.02, 0, 0.37, 0.345, 0.546, 0, -0.15);
-        orb(cream, 0, -0.093, 0.133, 0.323, 0.232, 0.413);
+        orb(cream2, 0, -0.093, 0.133, 0.323, 0.232, 0.413);
         orb(coat, 0, 0.03, 0.487, 0.202, 0.116, 0.285);
-        orb(cream, 0, -0.022, 0.5, 0.18, 0.074, 0.276);
+        orb(cream2, 0, -0.022, 0.5, 0.18, 0.074, 0.276);
         rod(coat, [0, 0.225, 0.04], [0, 0.524, -0.185], 0.134, 0.024);
         rod(coat, [0, 0.028, -0.15], [0, -0.18, -0.655], 0.283, 0.08);
         for (const i of [-1, 1]) {
           orb(coat, i * 0.157, -0.166, -0.656, 0.241, 0.049, 0.13, 0, 0, i * 0.39);
           orb(coat, i * 0.37, -0.13, -0.05, 0.212, 0.065, 0.123, -i * 0.65);
           orb(ink2, i * 0.254, 0.099, 0.38, 0.044);
-          orb(cream, i * 0.262, 0.124, 0.405, 0.012);
+          orb(cream2, i * 0.262, 0.124, 0.405, 0.012);
         }
         return;
       }
-      const head = type === "panda" ? cream : coat;
+      const head = type === "panda" ? cream2 : coat;
       orb(coat, 0, -0.167, 0, 0.325, 0.313, 0.291);
-      orb(cream, 0, -0.19, 0.085, 0.291, 0.234, 0.225);
+      orb(cream2, 0, -0.19, 0.085, 0.291, 0.234, 0.225);
       orb(head, 0, 0.124, 0, 0.42, 0.357, 0.369);
       for (const i of [-1, 1]) {
         if (type === "panda") {
@@ -2033,40 +2488,40 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         } else if (type === "fox" || owl) {
           rod(coat, [i * 0.238, 0.315, 0], [i * 0.387, 0.61, -0.06], 0.168, 0.023);
           if (!owl) rod(16760716, [i * 0.277, 0.391, 0.09], [i * 0.364, 0.54, 0.031], 0.084, 0.014);
-          orb(cream, i * 0.197, owl ? 0.125 : 0.02, 0.275, owl ? 0.192 : 0.171, owl ? 0.198 : 0.122, 0.095, i * 0.22);
+          orb(cream2, i * 0.197, owl ? 0.125 : 0.02, 0.275, owl ? 0.192 : 0.171, owl ? 0.198 : 0.122, 0.095, i * 0.22);
         } else if (type === "qilin") {
-          rod(gold2, [i * 0.216, 0.306, -0.062], [i * 0.31, 0.63, -0.165], 0.081, 0.014);
-          rod(gold2, [i * 0.261, 0.48, -0.11], [i * 0.43, 0.556, -0.071], 0.048, 0.01);
+          rod(gold4, [i * 0.216, 0.306, -0.062], [i * 0.31, 0.63, -0.165], 0.081, 0.014);
+          rod(gold4, [i * 0.261, 0.48, -0.11], [i * 0.43, 0.556, -0.071], 0.048, 0.01);
           orb(jade2, i * 0.377, 0.275, -0.019, 0.165, 0.076, 0.08, i * 0.52);
-          orb(cream, 0, 8e-3, 0.317, 0.238, 0.119, 0.122);
+          orb(cream2, 0, 8e-3, 0.317, 0.238, 0.119, 0.122);
         } else if (bird) {
-          orb(cream, i * 0.146, 0.144, 0.277, 0.166, 0.161, 0.096);
+          orb(cream2, i * 0.146, 0.144, 0.277, 0.166, 0.161, 0.096);
         }
         const eyeZ = bird || type === "panda" ? 0.382 : 0.355;
         orb(ink2, i * 0.149, 0.153, eyeZ, owl ? 0.086 : 0.054, owl ? 0.103 : 0.07, 0.044);
         orb(16777215, i * 0.149 - 0.013, 0.179, eyeZ + 0.037, 0.017);
         if (type !== "panda") orb(16419957, i * 0.252, 0.062, 0.295, 0.056, 0.03, 0.04);
         if (!bird && type !== "sprite") orb(coat, i * 0.295, -0.177, 0.093, 0.083, 0.161, 0.095, i * 0.43);
-        orb(bird ? gold2 : coat, i * 0.146, -0.426, 0.1, 0.106, 0.072, 0.119);
+        orb(bird ? gold4 : coat, i * 0.146, -0.426, 0.1, 0.106, 0.072, 0.119);
       }
       if (bird) {
-        rod(gold2, [0, 0.119, 0.353], [0, 0.013, type === "crane" ? 0.726 : 0.531], 0.094, 0.019);
-        if (type === "crane") orb(red, 0, 0.441, -0.028, 0.166, 0.088, 0.151);
+        rod(gold4, [0, 0.119, 0.353], [0, 0.013, type === "crane" ? 0.726 : 0.531], 0.094, 0.019);
+        if (type === "crane") orb(red2, 0, 0.441, -0.028, 0.166, 0.088, 0.151);
         if (type === "parrot") for (const i of [-1, 0, 1]) orb(i ? 2656151 : jade2, 0.1 * i, -0.29, -0.27, 0.077, 0.295, 0.081, i * 0.25, 0.44);
       } else if (type === "sprite") {
         box(ink2, 0, -0.19, 0.313, 0.272, 0.052, 0.04, 0.02);
         for (const i of [-1, 1]) box(ink2, i * 0.067, -0.253, 0.303, 0.039, 0.153, 0.035, 0.014);
-        orb(cream, 0, 0.062, 0.373, 0.043, 0.023, 0.012);
+        orb(cream2, 0, 0.062, 0.373, 0.043, 0.023, 0.012);
       } else orb(ink2, 0, 0.033, type === "qilin" ? 0.431 : 0.376, 0.063, 0.042, 0.039);
       if (type === "fox") {
         orb(coat, 0.275, -0.117, -0.3, 0.16, 0.35, 0.161, -0.6, -0.51);
-        orb(cream, 0.451, 0.122, -0.414, 0.118, 0.146, 0.125, -0.57);
+        orb(cream2, 0.451, 0.122, -0.414, 0.118, 0.146, 0.125, -0.57);
       }
     });
     group2.add(body2);
     if (bird || type === "sprite") for (const i of [-1, 1]) {
       const wing = sculpt("wing-" + type + i, ({ orb }) => {
-        const color = type === "parrot" ? jade2 : type === "sprite" ? cream : coat;
+        const color = type === "parrot" ? jade2 : type === "sprite" ? cream2 : coat;
         orb(color, 0.143 * i, 0, 0, 0.216, 0.103, 0.148, 0.22 * i);
         orb(type === "crane" ? ink2 : type === "parrot" ? 2316697 : color, 0.284 * i, 0.025, -0.028, 0.158, 0.071, 0.116, 0.32 * i);
       });
@@ -2077,25 +2532,25 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     if (hat) {
       const deco = sculpt("deco" + hat, ({ orb, rod, lathe }) => {
         if (hat === 2) {
-          lathe(gold2, [[0.01, 0], [0.166, 0], [0.19, 0.132], [0.03, 0.141], [0, 0.14]], 0, 0, 0, 10);
+          lathe(gold4, [[0.01, 0], [0.166, 0], [0.19, 0.132], [0.03, 0.141], [0, 0.14]], 0, 0, 0, 10);
           for (let j = 0; j < 5; j++) {
             const x = Math.sin(j * 1.257) * 0.136, z = Math.cos(j * 1.257) * 0.136;
-            rod(gold2, [x, 0.093, z], [x * 1.44, 0.259, z * 1.44], 0.085, 0.015);
-            orb(gold2, x * 1.44, 0.255, z * 1.44, 0.034);
+            rod(gold4, [x, 0.093, z], [x * 1.44, 0.259, z * 1.44], 0.085, 0.015);
+            orb(gold4, x * 1.44, 0.255, z * 1.44, 0.034);
           }
-          orb(red, 0, 0.124, 0.183, 0.05);
+          orb(red2, 0, 0.124, 0.183, 0.05);
         } else if (hat === 1) {
           for (let j = 0; j < 5; j++) {
             const a = j * 1.257;
-            rod(gold2, [0, 0, 0], [0.162 * Math.sin(a), 0.162 * Math.cos(a), 0], 0.071, 0.01);
+            rod(gold4, [0, 0, 0], [0.162 * Math.sin(a), 0.162 * Math.cos(a), 0], 0.071, 0.01);
           }
-          orb(cream, 0, 0, 0.043, 0.044);
+          orb(cream2, 0, 0, 0.043, 0.044);
         } else {
           for (let j = 0; j < 12; j++) {
             const a = 1.45 + j * 0.34;
-            orb(gold2, 0.108 * Math.cos(a), 0.108 * Math.sin(a), 0, 0.018 + 0.038 * Math.sin(j * Math.PI / 11));
+            orb(gold4, 0.108 * Math.cos(a), 0.108 * Math.sin(a), 0, 0.018 + 0.038 * Math.sin(j * Math.PI / 11));
           }
-          orb(cream, 0.048, 0.028, 0, 0.049);
+          orb(cream2, 0.048, 0.028, 0, 0.049);
         }
       });
       deco.position.set(hat === 2 ? 0 : 0.246, hat === 2 ? type === "star" ? 0.536 : 0.43 : 0.34, hat === 2 ? 0.024 : 0.266);
@@ -2250,40 +2705,40 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
   }
 
   // coast.js
-  var T4 = globalThis.THREE;
+  var T6 = globalThis.THREE;
   var tau2 = 2 * Math.PI;
   var chinese = true;
   var english = false;
-  var grass = [9554803, 7587475, 12701557, 9815191, 10997107, 7390885];
-  var wood = 11297850;
-  var cream2 = 16773066;
+  var grass = [10476407, 6212517, 15910247, 13101558, 14985673, 9610203];
+  var wood3 = 11297850;
+  var cream3 = 16773066;
   var blue = 2377061;
-  var red2 = 13649972;
-  var gold3 = 16760630;
+  var red3 = 13649972;
+  var gold5 = 16760630;
   var jade3 = 1080950;
-  var accents = [red2, jade3, 4286648, 11684986, 13592112, 3372424];
+  var accents = [red3, jade3, 4286648, 11684986, 13592112, 3372424];
   var clamp = (x, a, b) => Math.max(a, Math.min(x, b));
   function beacon(variant) {
     const color = accents[variant];
-    const g = new T4.Group();
+    const g = new T6.Group();
     g.add(sculpt("atlas-tower-" + variant, ({ box, lathe, rod, ring, orb }) => {
       lathe(9141611, [[0, 0], [2.3, 0], [2.2, 0.25], [1.98, 0.46], [0, 0.46]], 0, 0, 0, 16);
       if (chinese) {
         for (let k = 0; k < 3; k++) {
           const w = 3.4 - 0.5 * k, y = 0.44 + k * 2.04;
-          box(cream2, 0, y + 0.96, 0, w, 2, w);
+          box(cream3, 0, y + 0.96, 0, w, 2, w);
           for (const s of [-1, 1]) for (const t of [-1, 1]) {
-            rod(red2, [s * w / 2, y, t * w / 2], [s * w / 2, y + 2, t * w / 2], 0.14);
+            rod(red3, [s * w / 2, y, t * w / 2], [s * w / 2, y + 2, t * w / 2], 0.14);
             box(blue, s * w * 0.221, y + 1, t * w * 0.507, w * 0.227, 0.92, 0.12);
             box(blue, t * w * 0.507, y + 1, s * w * 0.221, 0.12, 0.92, w * 0.227);
           }
         }
       } else if (english) {
-        box(cream2, 0, 1.91, 0, 4.15, 3.14, 3.6);
+        box(cream3, 0, 1.91, 0, 4.15, 3.14, 3.6);
       } else {
-        for (let k = 0; k < 4; k++) lathe(k % 2 ? color : cream2, [[1.77 - k * 0.145, 0.46 + k * 1.51], [1.625 - k * 0.145, 0.46 + (k + 1) * 1.51]]);
+        for (let k = 0; k < 4; k++) lathe(k % 2 ? color : cream3, [[1.77 - k * 0.145, 0.46 + k * 1.51], [1.625 - k * 0.145, 0.46 + (k + 1) * 1.51]]);
         lathe(blue, [[1.14, 6.48], [1.69, 6.6], [1.69, 6.95], [0, 6.95]]);
-        lathe(gold3, [[0.95, 6.95], [0.95, 8.45]]);
+        lathe(gold5, [[0.95, 6.95], [0.95, 8.45]]);
         for (let i = 0; i < 8; i++) {
           const x = Math.cos(i * tau2 / 8), z = Math.sin(i * tau2 / 8);
           rod(blue, [x, 6.95, z], [x, 8.5, z], 0.074);
@@ -2291,23 +2746,23 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         }
         ring(blue, 0, 7.49, 0, 1.58, 0.047);
         lathe(color, [[0, 8.48], [1.42, 8.48], [1.38, 8.6], [0, 9.72]]);
-        orb(gold3, 0, 9.73, 0, 0.177);
+        orb(gold5, 0, 9.73, 0, 0.177);
         for (const i of [-1, 1]) {
-          box(wood, 0, 1.41, i * 1.68, 1.02, 1.98, 0.176, 0.081);
+          box(wood3, 0, 1.41, i * 1.68, 1.02, 1.98, 0.176, 0.081);
           orb(blue, 0, 4.197, i * 1.397, 0.396, 0.398, 0.117);
         }
       }
       const top = chinese ? 7.88 : english ? 5.76 : 9.72;
-      rod(wood, [0, top - 0.32, 0], [0, top + 2.04, 0], 0.057);
-      orb(gold3, 0, top + 2.06, 0, 0.126);
+      rod(wood3, [0, top - 0.32, 0], [0, top + 2.04, 0], 0.057);
+      orb(gold5, 0, top + 2.06, 0, 0.126);
     }));
     const flag = sculpt("chapter-pennant", ({ box, rod, orb }) => {
-      box(gold3, 1, 0.525, 0, 2.044, 1.016, 0.084, 0.041);
+      box(gold5, 1, 0.525, 0, 2.044, 1.016, 0.084, 0.041);
       for (const z of [-0.07, 0.07]) {
         rod(blue, [0.56, 0.534, z], [0.87, 0.26, z], 0.073);
         rod(blue, [0.87, 0.26, z], [1.47, 0.83, z], 0.073);
       }
-      orb(gold3, 0, 1.24, 0, 0.14);
+      orb(gold5, 0, 1.24, 0, 0.14);
     });
     flag.name = "chapter-flag";
     flag.position.y = (chinese ? 7.88 : english ? 5.76 : 9.72) + 0.751;
@@ -2326,56 +2781,56 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     return g;
   }
   function waypoint(type, domain) {
-    const c = [blue, jade3, gold3][type];
+    const c = [blue, jade3, gold5][type];
     return sculpt("atlas-waypoint-" + type + "-" + domain, ({ box, orb, lathe, ring, rod }) => {
       lathe(9987136, [[0, 0], [1.46, 0], [1.43, 0.107], [1.3, 0.18], [0, 0.18]], 0, 0, 0, 24);
       lathe(c, [[1.316, 0.12], [1.316, 0.24], [1.23, 0.321], [0, 0.321]], 0, 0, 0, 24);
-      ring(cream2, 0, 0.313, 0, 1.17, 0.043, false, 26);
-      lathe(cream2, [[0.61, 0.32], [0.484, 0.979], [0.643, 1.09], [0, 1.09]]);
+      ring(cream3, 0, 0.313, 0, 1.17, 0.043, false, 26);
+      lathe(cream3, [[0.61, 0.32], [0.484, 0.979], [0.643, 1.09], [0, 1.09]]);
       ring(c, 0, 0.887, 0, 0.536, 0.04);
       if (domain === "图形与几何") {
-        orb(red2, -0.344, 1.39, 0, 0.299);
+        orb(red3, -0.344, 1.39, 0, 0.299);
         box(blue, 0.25, 1.39, 0, 0.538, 0.538, 0.538, 0.024);
-        lathe(gold3, [[0.313, 0], [0.012, 0.663]], 0.25, 1.66, 0, 10);
+        lathe(gold5, [[0.313, 0], [0.012, 0.663]], 0.25, 1.66, 0, 10);
       } else if (domain === "统计与概率") {
-        for (const [i, h] of [0.38, 0.757, 1.09].entries()) box([red2, gold3, jade3][i], (i - 1) * 0.441, 1.085 + h / 2, 0, 0.363, h, 0.51, 0.054);
+        for (const [i, h] of [0.38, 0.757, 1.09].entries()) box([red3, gold5, jade3][i], (i - 1) * 0.441, 1.085 + h / 2, 0, 0.363, h, 0.51, 0.054);
       } else if (domain === "综合与实践") {
-        ring(red2, 0, 1.68, 0, 0.56, 0.091, true);
+        ring(red3, 0, 1.68, 0, 0.56, 0.091, true);
         for (let j = 0; j < 6; j++) {
           const a = j * Math.PI / 3;
-          rod(cream2, [0, 1.68, 0], [Math.cos(a) * 0.54, 1.68 + Math.sin(a) * 0.54, 0], 0.039);
+          rod(cream3, [0, 1.68, 0], [Math.cos(a) * 0.54, 1.68 + Math.sin(a) * 0.54, 0], 0.039);
         }
         orb(blue, 0, 1.68, 0, 0.141);
       } else if (domain === "拼音" || domain === "语音") {
         lathe(jade3, [[0, 1.11], [0.562, 1.11], [0.58, 1.222], [0.396, 1.49], [0.32, 1.8], [0.21, 1.895], [0, 1.95]]);
-        ring(gold3, 0, 1.238, 0, 0.539, 0.05);
-        orb(gold3, 0, 1.99, 0, 0.113);
+        ring(gold5, 0, 1.238, 0, 0.539, 0.05);
+        orb(gold5, 0, 1.99, 0, 0.113);
       } else if (domain === "习作基础" || domain === "读写" || domain === "古诗文积累" || domain === "文言文阅读") {
-        rod(cream2, [-0.52, 1.22, 0], [0.52, 1.22, 0], 0.169);
-        rod(red2, [-0.605, 1.22, 0], [-0.493, 1.22, 0], 0.184);
-        rod(red2, [0.493, 1.22, 0], [0.605, 1.22, 0], 0.184);
-        rod(wood, [-0.394, 1.4, 0], [0.425, 2.139, 0], 0.054, 0.075);
+        rod(cream3, [-0.52, 1.22, 0], [0.52, 1.22, 0], 0.169);
+        rod(red3, [-0.605, 1.22, 0], [-0.493, 1.22, 0], 0.184);
+        rod(red3, [0.493, 1.22, 0], [0.605, 1.22, 0], 0.184);
+        rod(wood3, [-0.394, 1.4, 0], [0.425, 2.139, 0], 0.054, 0.075);
         rod(blue, [-0.394, 1.4, 0], [-0.625, 1.258, 0], 0.082, 5e-3);
       } else if (domain === "日常表达" || domain === "句子") {
         box(jade3, 0, 1.625, 0, 1.324, 0.833, 0.419, 0.18);
         rod(jade3, [-0.211, 1.398, 0], [-0.584, 1.08, 0], 0.198, 0.022);
-        for (let i = -1; i < 2; i++) for (const z of [-0.21, 0.21]) orb(cream2, 0.33 * i, 1.62, z, 0.084);
+        for (let i = -1; i < 2; i++) for (const z of [-0.21, 0.21]) orb(cream3, 0.33 * i, 1.62, z, 0.084);
       } else if (chinese) {
-        box(red2, 0, 1.388, 0, 1.107, 0.688, 0.487, 0.057);
+        box(red3, 0, 1.388, 0, 1.107, 0.688, 0.487, 0.057);
         for (const s of [-1, 1]) {
-          rod(gold3, [0.47 * s, 1.096, 0], [0.47 * s, 1.786, 0], 0.092);
-          box(cream2, 0, 1.47, s * 0.253, 0.601, 0.108, 0.04);
+          rod(gold5, [0.47 * s, 1.096, 0], [0.47 * s, 1.786, 0], 0.092);
+          box(cream3, 0, 1.47, s * 0.253, 0.601, 0.108, 0.04);
         }
       } else if (english) {
         box(12543277, 0, 1.407, 0, 1.324, 0.684, 0.71, 0.085);
         box(c, 0, 1.53, 0, 1.349, 0.084, 0.73);
-        box(gold3, 0, 1.433, 0.373, 0.239, 0.241, 0.051, 0.021);
-        for (const i of [-1, 1]) box(cream2, i * 0.401, 1.407, 0, 0.084, 0.704, 0.738);
+        box(gold5, 0, 1.433, 0.373, 0.239, 0.241, 0.051, 0.021);
+        for (const i of [-1, 1]) box(cream3, i * 0.401, 1.407, 0, 0.084, 0.704, 0.738);
       } else {
-        for (let i = 0; i < 3; i++) box([1408667, gold3, red2][i], i === 0 ? -0.301 : i === 1 ? 0.301 : 0, i === 2 ? 1.913 : 1.358, 0, 0.56, 0.56, 0.555, 0.063);
+        for (let i = 0; i < 3; i++) box([1408667, gold5, red3][i], i === 0 ? -0.301 : i === 1 ? 0.301 : 0, i === 2 ? 1.913 : 1.358, 0, 0.56, 0.56, 0.555, 0.063);
       }
       if (type === 2) {
-        for (const s of [-1, 1]) orb(gold3, s * 0.751, 1.98, 0, 0.082);
+        for (const s of [-1, 1]) orb(gold5, s * 0.751, 1.98, 0, 0.082);
       }
     });
   }
@@ -2383,7 +2838,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     const nodes = /* @__PURE__ */ new Map();
     function copy(src) {
       if (src.isSprite || src.isPoints || !src.visible && src !== rig.model) return;
-      const node = src.isMesh ? new T4.Mesh(src.geometry, src.material) : new T4.Group();
+      const node = src.isMesh ? new T6.Mesh(src.geometry, src.material) : new T6.Group();
       nodes.set(src, node);
       node.position.copy(src.position);
       node.quaternion.copy(src.quaternion);
@@ -2421,7 +2876,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     } };
   }
   function buildSea(scene) {
-    const material = new T4.ShaderMaterial({
+    const material = new T6.ShaderMaterial({
       uniforms: { clock: { value: 0 }, overview: { value: 0 } },
       vertexShader: `varying vec3 wp;void main(){vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
       fragmentShader: `uniform float clock,overview;varying vec3 wp;
@@ -2435,43 +2890,43 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     vec3 bay=mix(vec3(.033,.39,.59),vec3(.097,.715,.741),tide)+.018*ripples+.135*smoothstep(.92,1.,ripples);
     gl_FragColor=vec4(mix(mix(sea,vec3(.799,.929,.934),smoothstep(89.,218.,d)),bay,overview),1.);}`
     });
-    const water = new T4.Mesh(new T4.PlaneGeometry(4600, 4600).rotateX(-Math.PI / 2), material);
+    const water = new T6.Mesh(new T6.PlaneGeometry(4600, 4600).rotateX(-Math.PI / 2), material);
     water.position.y = -0.66;
     scene.add(water);
     return material.uniforms;
   }
   function portal(gate) {
-    const group2 = new T4.Group(), next = gate.dir > 0;
+    const group2 = new T6.Group(), next = gate.dir > 0;
     group2.name = next ? "gate-forward" : "gate-back";
     group2.position.set(gate.x, 0.012, gate.z);
     group2.rotation.y = -gate.angle;
     const tint = next ? 3733212 : 13875711, frame2 = next ? 1208195 : 5851289;
     const stone = sculpt("gate-" + gate.dir, ({ lathe, ring, orb, box, rod }) => {
       lathe(blue, [[0, 0], [2.63, 0], [2.49, 0.22], [2.38, 0.32], [0, 0.32]], 0, 0, 0, 36);
-      ring(gold3, 0, 0.26, 0, 2.42, 0.07, false, 36);
+      ring(gold5, 0, 0.26, 0, 2.42, 0.07, false, 36);
       ring(tint, 0, 0.34, 0, 1.93, 0.047, false, 36);
       ring(frame2, 0, 2.78, 0, 2.39, 0.329, true, 48);
-      ring(cream2, 0, 2.78, 0, 2.152, 0.103, true, 48);
+      ring(cream3, 0, 2.78, 0, 2.152, 0.103, true, 48);
       for (const s of [-1, 1]) {
         box(blue, 2.08 * s, 0.6, 0, 0.959, 0.92, 1.24, 0.107);
-        box(gold3, 2.08 * s, 1.05, 0, 1.023, 0.15, 1.292, 0.06);
+        box(gold5, 2.08 * s, 1.05, 0, 1.023, 0.15, 1.292, 0.06);
         for (const t of [-1, 1]) {
-          ring(gold3, 0, 2.78, t * 0.224, 2.527, 0.048, true, 48);
+          ring(gold5, 0, 2.78, t * 0.224, 2.527, 0.048, true, 48);
           for (let j = 0; j < 6; j++) {
             const a = (j + 0.5) * Math.PI / 7;
             orb(tint, 2.366 * s * Math.sin(a), 2.78 + 2.366 * Math.cos(a), t * 0.316, 0.102);
           }
-          rod(cream2, [s * 0.26, 5.21, t * 0.315], [0, 5.66, t * 0.315], 0.092, 0.06);
+          rod(cream3, [s * 0.26, 5.21, t * 0.315], [0, 5.66, t * 0.315], 0.092, 0.06);
         }
       }
-      box(gold3, 0, 5.304, 0, 0.56, 0.56, 0.54, 0.04, 0.785);
+      box(gold5, 0, 5.304, 0, 0.56, 0.56, 0.54, 0.04, 0.785);
     });
     group2.add(stone);
-    const disc = new T4.Mesh(new T4.CircleGeometry(2.12, 48), new T4.ShaderMaterial({
-      uniforms: { t: { value: 0 }, hue: { value: new T4.Vector3(...next ? [0.05, 0.88, 0.91] : [0.65, 0.45, 1]) } },
+    const disc = new T6.Mesh(new T6.CircleGeometry(2.12, 48), new T6.ShaderMaterial({
+      uniforms: { t: { value: 0 }, hue: { value: new T6.Vector3(...next ? [0.05, 0.88, 0.91] : [0.65, 0.45, 1]) } },
       transparent: true,
       depthWrite: false,
-      side: T4.DoubleSide,
+      side: T6.DoubleSide,
       vertexShader: "varying vec2 p;void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
       fragmentShader: `varying vec2 p;uniform float t;uniform vec3 hue;
     void main(){float r=length(p),a=atan(p.y,p.x);float wave=sin(23.*r-2.*a+t*2.2+sin(3.*a+t)*.86);
@@ -2483,7 +2938,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     const spark = sculpt("gate-spark-" + gate.dir, ({ orb }) => {
       for (let i = 0; i < 13; i++) {
         const a = tau2 * i / 13;
-        orb(i % 2 ? cream2 : tint, Math.sin(a) * 1.868, Math.cos(a) * 1.868, 0.114 * (i % 3 - 1), i % 3 === 0 ? 0.079 : 0.045);
+        orb(i % 2 ? cream3 : tint, Math.sin(a) * 1.868, Math.cos(a) * 1.868, 0.114 * (i % 3 - 1), i % 3 === 0 ? 0.079 : 0.045);
       }
     });
     spark.position.y = 2.78;
@@ -2491,9 +2946,9 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     return { group: group2, disc, spark };
   }
   function drawLand(book) {
-    const group2 = new T4.Group(), markers = /* @__PURE__ */ new Map(), flags = /* @__PURE__ */ new Map(), chunks = [], details = [], privateMaterials = /* @__PURE__ */ new Set(), privateGeometry = /* @__PURE__ */ new Set();
+    const group2 = new T6.Group(), markers = /* @__PURE__ */ new Map(), flags = /* @__PURE__ */ new Map(), chunks = [], details = [], privateMaterials = /* @__PURE__ */ new Set(), privateGeometry = /* @__PURE__ */ new Set();
     const standard = (color, opts) => {
-      const mat = new T4.MeshStandardMaterial({ color, roughness: 0.94, ...opts });
+      const mat = new T6.MeshStandardMaterial({ color, roughness: 0.94, ...opts });
       privateMaterials.add(mat);
       return mat;
     };
@@ -2502,9 +2957,9 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       return g;
     };
     const foam = standard(12974061), sand = standard(16373142), pathMat = standard(15253379);
-    const cube = geometry(new T4.BoxGeometry()), pad = geometry(new T4.CylinderGeometry(1, 1, 1, 16));
+    const cube = geometry(new T6.BoxGeometry()), pad = geometry(new T6.CylinderGeometry(1, 1, 1, 16));
     const box = (parent, mat, x, y, z, w, h, d, angle = 0) => {
-      const m = new T4.Mesh(cube, mat);
+      const m = new T6.Mesh(cube, mat);
       m.scale.set(w, h, d);
       m.position.set(x, y, z);
       m.rotation.y = angle;
@@ -2512,7 +2967,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       parent.add(m);
       return m;
     };
-    const batches = /* @__PURE__ */ new Map();
+    const batches = /* @__PURE__ */ new Map(), animated = [], balloons = [];
     function stamp(parent, prototype, x, y, z, ry, s = 1) {
       if (!batches.has(parent)) batches.set(parent, /* @__PURE__ */ new Map());
       const list = batches.get(parent);
@@ -2523,20 +2978,20 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       prototype.updateMatrix();
       list.get(prototype.geometry).poses.push(prototype.matrix.clone());
     }
-    const base = geometry(new T4.CylinderGeometry(1, 1.09, 0.74, 56)), coast = geometry(new T4.CylinderGeometry(1, 1.039, 0.42, 56)), halo = geometry(new T4.CylinderGeometry(1, 1, 0.079, 56));
-    const leaves = geometry(new T4.CylinderGeometry(1, 1.008, 0.17, 56)), texture = turf(leaves, 1, "grass");
+    const base = geometry(new T6.CylinderGeometry(1, 1.09, 0.74, 56)), coast = geometry(new T6.CylinderGeometry(1, 1.039, 0.42, 56)), halo = geometry(new T6.CylinderGeometry(1, 1, 0.079, 56));
+    const leaves = geometry(new T6.CylinderGeometry(1, 1.008, 0.17, 56)), texture = turf(leaves, 1, "grass");
     const meadows = grass.map((c) => standard(c, { map: texture }));
-    const labelGeo = geometry(new T4.RingGeometry(1.6, 1.78, 32).rotateX(-Math.PI / 2)), haloMat = standard(gold3, { emissive: 16751911, emissiveIntensity: 0.57 });
-    const guide = new T4.Mesh(labelGeo, haloMat);
+    const labelGeo = geometry(new T6.RingGeometry(1.6, 1.78, 32).rotateX(-Math.PI / 2)), haloMat = standard(gold5, { emissive: 16751911, emissiveIntensity: 0.57 });
+    const guide = new T6.Mesh(labelGeo, haloMat);
     group2.add(guide);
     const addLand = (g, geo, mat, y, r) => {
-      const land = new T4.Mesh(geo, mat);
-      land.scale.set(r, 1, r);
-      land.position.y = y;
-      land.receiveShadow = true;
-      g.add(land);
+      const land2 = new T6.Mesh(geo, mat);
+      land2.scale.set(r, 1, r);
+      land2.position.y = y;
+      land2.receiveShadow = true;
+      g.add(land2);
     };
-    const trunk = sculpt("atlas-trunk", ({ rod }) => rod(wood, [0, 0, 0], [0.03, 2.71, 0], 0.32, 0.202));
+    const trunk = sculpt("atlas-trunk", ({ rod }) => rod(wood3, [0, 0, 0], [0.03, 2.71, 0], 0.32, 0.202));
     const palm = sculpt("atlas-palm", ({ rod }) => {
       for (let j = 0; j < 6; j++) rod(j % 2 ? 9855285 : 11958083, [0, j * 0.723, 0], [0, (j + 1) * 0.723, 0], 0.306 - j * 0.018, 0.26 - j * 0.018);
     });
@@ -2544,11 +2999,11 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       for (let i = 0; i < 3; i++) {
         const x = Math.cos(i * 2.12) * 0.32, z = Math.sin(i * 2.12) * 0.35;
         rod(3309391, [x, 0, z], [x, 0.26, z], 0.035);
-        orb([red2, gold3, cream2][i], x, 0.307, z, 0.173, 0.126, 0.154);
+        orb([red3, gold5, cream3][i], x, 0.307, z, 0.173, 0.126, 0.154);
       }
     });
     for (const c of book.chapters) {
-      const g = new T4.Group();
+      const g = new T6.Group();
       g.position.set(c.x, 0, c.z);
       group2.add(g);
       chunks.push(g);
@@ -2558,6 +3013,17 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       addLand(g, base, sand, -0.415, r + 1.38);
       addLand(g, coast, sand, -0.22, r + 0.5);
       addLand(g, leaves, meadows[c.variant], -0.085, r - 1.68);
+      festival(c, g, animated);
+      const camp = animated.find((o) => o.s.ch === c && o.s.i === 7);
+      const glow = new T6.MeshBasicMaterial({ color: gold5, transparent: true, opacity: 0.92, side: T6.DoubleSide });
+      privateMaterials.add(glow);
+      camp.fx = new T6.Mesh(geometry(new T6.RingGeometry(0.91, 1.03, 36)), glow);
+      camp.fx.visible = false;
+      camp.node.add(camp.fx);
+      const balloon = skyship(c.variant);
+      balloon.position.set(r + 7, 16, -r);
+      g.add(balloon);
+      balloons.push(balloon);
       const building2 = beacon(c.variant);
       building2.rotation.y = Math.PI;
       g.add(building2);
@@ -2567,7 +3033,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         const road = box(g, pathMat, Math.sin(a) * (r / 2 + 1), 1e-3, Math.cos(a) * (r / 2 + 1), 3.66, 0.012, r - 3, a);
         road.name = "bridge approach";
       }
-      const plaza = new T4.Mesh(pad, pathMat);
+      const plaza = new T6.Mesh(pad, pathMat);
       plaza.position.y = -0.033;
       plaza.scale.set(4.31, 0.09, 4.31);
       plaza.receiveShadow = true;
@@ -2575,24 +3041,33 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       for (const st of c.stations) {
         const x = st.x - c.x, z = st.z - c.z, dist = Math.hypot(x, z), size = dist - 3.7;
         box(g, pathMat, x * (dist + 3.7) / dist * 0.5, 2e-3, z * (dist + 3.7) / dist * 0.5, 1.97, 8e-3, size, -st.angle);
-        const marker = new T4.Group();
+        const marker = new T6.Group();
         marker.position.set(x, 0, z);
         marker.rotation.y = Math.PI - st.angle;
         marker.name = st.id;
         g.add(marker);
         markers.set(st, marker);
       }
+      for (let i = 0; i < 3; i++) {
+        const a = i * 2.09 + c.order;
+        stamp(g, cloud(), Math.cos(a) * 42, 12 + i * 3.5, Math.sin(a) * 42, a, 1.18 + i * 0.23);
+      }
       for (const p of c.props) {
         const x = p.x - c.x, z = p.z - c.z, s = p.size;
-        const kind = chinese ? ["peach", "maple", "pine", "willow", "round"][c.variant % 5] : ["round", "pine", "round", "maple", "round", "pine"][c.variant];
-        const isPalm = !chinese && (english || c.variant % 2) && p.kind % 2;
+        if (p.kind === 0 || p.kind === 3) {
+          stamp(g, grove(c.variant), x, 0, z, Math.atan2(-x, -z), s);
+          stamp(g, flower, x * 0.89, 0.01, z * 0.89, z, s);
+          continue;
+        }
+        const kind = c.variant === 3 ? "pine" : chinese ? ["peach", "maple", "pine", "willow", "round"][c.variant % 5] : ["round", "pine", "round", "maple", "round", "pine"][c.variant];
+        const isPalm = !chinese && c.variant !== 3 && (english || c.variant % 2) && p.kind % 2;
         stamp(g, isPalm ? palm : trunk, x, 0, z, x, s);
         stamp(g, isPalm ? palmCrown() : foliage(kind), x, (isPalm ? 4.34 : 2.835) * s, z, x + z, s);
         stamp(g, flower, x * 0.87, 0.01, z * 0.87, z, s);
       }
     }
-    for (const [g, sets] of batches) for (const { prototype, poses } of sets.values()) {
-      const mesh = new T4.InstancedMesh(prototype.geometry, prototype.material, poses.length);
+    for (const [g, sets2] of batches) for (const { prototype, poses } of sets2.values()) {
+      const mesh = new T6.InstancedMesh(prototype.geometry, prototype.material, poses.length);
       poses.forEach((m, i) => mesh.setMatrixAt(i, m));
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -2601,7 +3076,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       details.push(mesh);
     }
     for (const b of book.bridges) {
-      const g = new T4.Group();
+      const g = new T6.Group();
       group2.add(g);
       g.position.set(b.x + b.dx * b.length * 0.5, 0, b.z + b.dz * b.length * 0.5);
       g.rotation.y = Math.atan2(b.dx, b.dz);
@@ -2610,14 +3085,14 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       const bridge = sculpt("atlas-deck-" + count, ({ box: box2, rod, orb }) => {
         for (let k = 0; k < count; k++) box2(k % 3 === 0 ? 12878156 : 14128987, 0, -0.095, k + 0.5 - count / 2, 4.94, 0.19, 0.976);
         for (const s of [-1, 1]) {
-          box2(wood, s * 2.27, -0.282, 0, 0.37, 0.33, count);
+          box2(wood3, s * 2.27, -0.282, 0, 0.37, 0.33, count);
           for (let i = 0; i <= count; i += 4) {
             const z = i - count / 2;
-            rod(wood, [2.41 * s, -0.773, z], [2.41 * s, 0.98, z], 0.143);
-            orb(cream2, 2.41 * s, 1.007, z, 0.168, 0.087, 0.161);
+            rod(wood3, [2.41 * s, -0.773, z], [2.41 * s, 0.98, z], 0.143);
+            orb(cream3, 2.41 * s, 1.007, z, 0.168, 0.087, 0.161);
             if (i + 4 <= count) {
-              rod(cream2, [s * 2.41, 0.793, z], [s * 2.41, 0.421, z + 2], 0.047);
-              rod(cream2, [s * 2.41, 0.421, z + 2], [s * 2.41, 0.793, z + 4], 0.047);
+              rod(cream3, [s * 2.41, 0.793, z], [s * 2.41, 0.421, z + 2], 0.047);
+              rod(cream3, [s * 2.41, 0.421, z + 2], [s * 2.41, 0.793, z + 4], 0.047);
             }
           }
         }
@@ -2635,7 +3110,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       box(group2, pathMat, g.ch.x + g.dx * d * 0.5, 2e-3, g.ch.z + g.dz * d * 0.5, 2.85, 7e-3, d, -g.angle);
       return model;
     });
-    return { group: group2, markers, flags, chunks, details, guide, portals, dispose() {
+    return { animated, balloons, group: group2, markers, flags, chunks, details, guide, portals, dispose() {
       group2.traverse((m) => {
         if (m.isInstancedMesh) m.dispose?.();
       });
@@ -2644,22 +3119,22 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     } };
   }
   function makeCoast(host2, data, progress) {
-    const scene = new T4.Scene(), camera = new T4.PerspectiveCamera(51, innerWidth / innerHeight, 0.12, 360);
-    const modern = !!T4.SRGBColorSpace;
+    const scene = new T6.Scene(), camera = new T6.PerspectiveCamera(51, innerWidth / innerHeight, 0.12, 360);
+    const modern = !!T6.SRGBColorSpace;
     const sky = chinese ? 11852510 : 11656949;
-    scene.background = new T4.Color(sky);
-    scene.fog = new T4.Fog(sky, 68, 173);
-    const sun = new T4.DirectionalLight(16772561, modern ? 2.34 : 0.65);
+    scene.background = new T6.Color(sky);
+    scene.fog = new T6.Fog(sky, 68, 173);
+    const sun = new T6.DirectionalLight(16772561, modern ? 2.34 : 0.65);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -37, right: 37, top: 37, bottom: -37, near: 1, far: 153 });
     sun.shadow.normalBias = 0.035;
     sun.shadow.bias = -55e-5;
-    scene.add(new T4.HemisphereLight(15201791, 13214623, modern ? 1.65 : 0.674), sun, sun.target);
+    scene.add(new T6.HemisphereLight(15201791, 13214623, modern ? 1.65 : 0.674), sun, sun.target);
     const waterUniforms = buildSea(scene), crew = host2.actors().map((rig, i) => traveler(rig, i, scene));
-    const target = new T4.Vector3(), v = new T4.Vector3();
-    let yaw = Math.PI, pitch = 0.56, distance = 16, book, land, current, guide, time = 0, trickTime = 0;
-    let overview = false;
+    const target = new T6.Vector3(), v = new T6.Vector3();
+    let yaw = Math.PI, pitch = 0.56, distance = 16, book, land2, current, guide, time = 0, trickTime = 0;
+    let overview = false, docked = false, stage = null, pulse = 0, impact = "";
     function survey(on) {
       overview = on;
       waterUniforms.overview.value = on ? 1 : 0;
@@ -2671,19 +3146,24 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     }
     function load(b) {
       if (b === book) return;
-      if (land) {
-        scene.remove(land.group);
-        land.dispose();
+      if (land2) {
+        scene.remove(land2.group);
+        land2.dispose();
       }
       book = b;
-      land = drawLand(book);
-      scene.add(land.group);
+      land2 = drawLand(book);
+      scene.add(land2.group);
     }
     function refresh(st) {
       guide = st;
-      for (const [c, flag] of land.flags) flag.visible = progress.passed(c);
-      land.guide.position.set(st.x, 0.064, st.z);
-      for (const [s, m] of land.markers) {
+      for (const o of land2.animated) if (o.lid) {
+        const open2 = !!progress.p.finds[o.s.id];
+        o.lid.rotation.x = open2 ? -1.34 : 0;
+        o.float.visible = !open2;
+      }
+      for (const [c, flag] of land2.flags) flag.visible = progress.passed(c);
+      land2.guide.position.set(st.x, 0.064, st.z);
+      for (const [s, m] of land2.markers) {
         const style2 = progress.done(s) ? 2 : s === st ? 1 : 0;
         if (m.userData.style === style2) continue;
         m.userData.style = style2;
@@ -2695,8 +3175,8 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       load(st.ch.book);
       current = st.ch;
       yaw = Math.PI - st.angle;
-      pitch = 0.48;
-      distance = 18.2;
+      pitch = 0.49;
+      distance = 22.4;
       for (const [i, p] of crew.entries()) {
         const x = st.x + 4.3 * Math.sin(st.angle), z = st.z - 4.3 * Math.cos(st.angle), offset = crew.length > 1 ? i ? 1.28 : -1.28 : 0;
         p.pos.set(x + offset * Math.cos(yaw), 0, z - offset * Math.sin(yaw));
@@ -2704,6 +3184,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         p.yaw = yaw + Math.PI;
         p.near = st;
         p.gate = null;
+        p.stop = null;
         p.animate(0, 0);
       }
       refresh(st);
@@ -2724,10 +3205,30 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         p.yaw = yaw + Math.PI;
         p.gate = gate;
         p.near = null;
+        p.stop = null;
         p.animate(0, 0);
       });
       target.set(gate.x - gate.dx * 2.96, 1.42, gate.z - gate.dz * 2.96);
       view(1);
+    }
+    function visit(s) {
+      stage = s;
+      yaw = Math.PI - s.angle + (s.i === 7 ? 0.96 : 0);
+      pitch = s.i === 7 ? 0.33 : 0.39;
+      distance = s.i === 7 ? 11 : 10.8;
+      const radius = Math.hypot(s.x - s.ch.x, s.z - s.ch.z) + 2.65;
+      for (const [i, p] of crew.entries()) {
+        const a = s.angle + (crew.length > 1 ? (i ? 1 : -1) * 1.16 / radius : 0);
+        const r = radius;
+        p.pos.set(s.ch.x + r * Math.sin(a), 0, s.ch.z - r * Math.cos(a));
+        p.stop = s;
+        p.gate = p.near = null;
+        p.yaw = Math.atan2(s.x - p.pos.x, s.z - p.pos.z);
+        p.vy = 0;
+        p.animate(0, 0);
+      }
+      target.set(s.x, 1.38, s.z);
+      view(0);
     }
     function jump(i) {
       const p = crew[i];
@@ -2750,6 +3251,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       const speed = mag * (run ? 12.4 : 7.8), angle = yaw + Math.atan2(ax, -ay), x = p.pos.x, z = p.pos.z;
       const nextX = x + Math.sin(angle) * speed * dt, nextZ = z + Math.cos(angle) * speed * dt;
       const valid = (xx, zz) => {
+        if (current.stops.some((s) => Math.hypot(xx - s.x, zz - s.z) < 1.27)) return false;
         if (mate) {
           const gap = Math.hypot(xx - mate.pos.x, zz - mate.pos.z);
           if (gap < 1.02 || gap > 18) return false;
@@ -2779,6 +3281,14 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         }
       }
       p.gate = gate && (!p.near || Math.hypot(p.pos.x - gate.x, p.pos.z - gate.z) < d) ? gate : null;
+      p.stop = null;
+      for (const s of current.stops) {
+        const range = Math.hypot(p.pos.x - s.x, p.pos.z - s.z);
+        if (range < Math.min(3.35, d)) {
+          p.stop = s;
+          d = range;
+        }
+      }
       const id = data.pets[i], type = site2.pets[id];
       if (p.pet && (p.pet.userData.type !== type || p.pet.userData.hat !== data.hat)) {
         scene.remove(p.pet);
@@ -2796,8 +3306,9 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     }
     function view(dt) {
       const p = crew[0].pos, q = crew[1]?.pos || p;
-      target.x += ((p.x + q.x) * 0.5 - target.x) * Math.min(1, dt * 9);
-      target.z += ((p.z + q.z) * 0.5 - target.z) * Math.min(1, dt * 9);
+      const duel = docked && stage?.i === 7, centerX = (p.x + q.x) * 0.5, centerZ = (p.z + q.z) * 0.5;
+      target.x += ((duel ? (centerX + stage.x) / 2 : centerX) - target.x) * Math.min(1, dt * 9);
+      target.z += ((duel ? (centerZ + stage.z) / 2 : centerZ) - target.z) * Math.min(1, dt * 9);
       const aspect = innerWidth / innerHeight;
       if (camera.aspect !== aspect) {
         camera.aspect = aspect;
@@ -2805,8 +3316,8 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       }
       const dist = Math.max(distance, (Math.hypot(p.x - q.x, p.z - q.z) * 0.5 + 2.35) / Math.sin(Math.min(0.36, Math.atan(aspect * 0.41))));
       if (overview) {
-        const middleX = (book.columns - 1) * 42.5, middleZ = -(book.rows - 1) * 42.5;
-        const span = Math.max((book.columns * 85 + 25) / aspect, book.rows * 85 + 46), height = span * 1.19;
+        const middleX = (book.columns - 1) * SPACING / 2, middleZ = -(book.rows - 1) * SPACING / 2;
+        const span = Math.max((book.columns * SPACING + 25) / aspect, book.rows * SPACING + 46), height = span * 1.19;
         const center = middleZ - span * (innerWidth < 600 ? 0.085 : 0.058);
         camera.position.set(middleX, height, center + height * 0.43);
         camera.lookAt(middleX, 0, center);
@@ -2814,26 +3325,65 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         camera.position.set(target.x + Math.sin(yaw) * Math.cos(pitch) * dist, target.y + Math.sin(pitch) * dist, target.z + Math.cos(yaw) * Math.cos(pitch) * dist);
         camera.lookAt(target);
       }
+      if (docked && innerWidth >= 800) {
+        camera.setViewOffset(innerWidth, innerHeight, innerWidth * 0.245, 0, innerWidth, innerHeight);
+      } else if (docked && innerHeight > innerWidth) {
+        camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.32, innerWidth, innerHeight);
+      } else if (camera.view?.enabled) camera.clearViewOffset();
       camera.updateMatrixWorld();
       sun.target.position.copy(target);
       sun.position.copy(target).add(v.set(-26, 51, -21));
-      for (const g of land.chunks) g.visible = overview || Math.hypot(target.x - g.position.x, target.z - g.position.z) < 178;
-      for (const mesh of land.details) {
+      for (const g of land2.chunks) g.visible = overview || Math.hypot(target.x - g.position.x, target.z - g.position.z) < 178;
+      for (const mesh of land2.details) {
         const p2 = mesh.parent.position;
         mesh.visible = overview || Math.hypot(p2.x - target.x, p2.z - target.z) < 116;
       }
-      land.guide.scale.setScalar(1.04 + 0.06 * Math.sin(time * 3.5));
+      land2.guide.scale.setScalar(1.04 + 0.06 * Math.sin(time * 3.5));
     }
     function render(dt) {
       time += dt;
       trickTime = Math.max(0, trickTime - dt * 0.8);
       waterUniforms.clock.value = time;
       view(dt);
-      for (const { group: group2, disc, spark } of land.portals) if (group2.visible) {
+      for (const { group: group2, disc, spark } of land2.portals) if (group2.visible) {
         disc.material.uniforms.t.value = time;
         spark.rotation.z = time * 0.51;
       }
       current = islandAt(book, crew[0].pos.x, crew[0].pos.z) || current;
+      for (const o of land2.animated) {
+        if (o.model) {
+          if (o.fx) {
+            const show2 = pulse > 0 && o.s.ch === current;
+            o.fx.visible = show2;
+            if (show2) {
+              const t = 1 - pulse;
+              o.fx.position.set(0, 1.25 + Math.sin(t * Math.PI) * 0.55, impact === "bloom" || impact === "guard" ? 2.65 : 2.65 * (1 - t));
+              o.fx.rotation.set(impact === "bloom" ? Math.PI / 2 : 0, 0, t * Math.PI * 1.5);
+              o.fx.scale.setScalar((impact === "flare" ? 1.55 : 1) * Math.sin(t * Math.PI));
+              o.fx.material.color.setHex({ bloom: 6619063, flare: 16763452, hit: 16448255, guard: 5622527 }[impact]);
+            }
+          }
+          const hit = o.s.ch === current ? Math.sin(Math.PI * pulse) : 0;
+          o.model.position.y = o.gate ? 2.3 : 1.57 + 0.12 * Math.sin(time * 2.2) + hit * 0.47;
+          if (o.gate) o.model.rotation.z = time * 0.52;
+          else {
+            o.model.rotation.z = 0.08 * Math.sin(time * 1.7) + hit * 0.29;
+            o.model.position.z = hit * (impact === "guard" ? 0.97 : -0.83);
+            o.model.scale.setScalar(1 + hit * 0.17);
+          }
+        }
+        if (o.rotor) o.rotor.rotation.z = time * 1.45 + trickTime * Math.PI * 4;
+        if (o.s.i === 3) o.node.position.y = Math.sin(trickTime * Math.PI) * 0.32;
+        if (o.float) o.float.position.y = (o.lid ? 1.92 : 4.58) + 0.15 * Math.sin(3 * time + o.s.i);
+      }
+      land2.balloons.forEach((b, i) => {
+        b.position.y = 16 + 2 * Math.sin(time * 0.42 + i);
+        b.rotation.y = time * 0.18;
+      });
+      pulse = Math.max(0, pulse - dt * 2.3);
+      const tint = [sky, 10610662, 16766881, 13492215, 16758970, 5527185][current.variant];
+      scene.background.setHex(tint);
+      scene.fog.color.copy(scene.background);
       host2.renderer().render(scene, camera);
       return current;
     }
@@ -2845,6 +3395,15 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       scene,
       camera,
       crew,
+      strike(action) {
+        pulse = 1;
+        impact = action;
+        trickTime = 1;
+      },
+      dock(on) {
+        docked = on;
+      },
+      visit,
       landAt,
       approach,
       survey,
@@ -2873,7 +3432,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       ground: (x, z) => passable(book, x, z) ? 0 : null,
       passable: (x, z) => passable(book, x, z),
       dispose() {
-        land?.dispose();
+        land2?.dispose();
         for (const a of crew) a.shadow.material.dispose();
         const sea = scene.children.find((o) => o.material?.uniforms === waterUniforms);
         if (sea) {
@@ -2891,40 +3450,40 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
 
   // art.js
   var ink3 = "#173d52";
-  var gold4 = "#ffca54";
+  var gold6 = "#ffca54";
   var paper2 = "#fff6dc";
-  var red3 = "#ef6849";
+  var red4 = "#ef6849";
   var green = "#68cc97";
   var blue2 = "#6bbaef";
-  var wood2 = "#ba7247";
+  var wood4 = "#ba7247";
   var path = (d, f = "none", s = ink3, w = 3) => `<path d="${d}" stroke="${s}" stroke-width="${w}" fill="${f}"/>`;
   var dot = (x, y, r, f, s = ink3, w = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
   var rect = (x, y, w, h, r, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${ink3}" stroke-width="3"/>`;
   var group = (x, y, s, body2) => `<g transform="translate(${x} ${y}) scale(${s})">${body2}</g>`;
-  var star = (x, y, r, f = gold4) => group(x, y, r / 22, path("M0 -22L7 -8 22 -6 11 5 14 21 0 14 -14 21 -11 5 -22 -6 -7 -8Z", f));
+  var star = (x, y, r, f = gold6) => group(x, y, r / 22, path("M0 -22L7 -8 22 -6 11 5 14 21 0 14 -14 21 -11 5 -22 -6 -7 -8Z", f));
   var wave = path("M5 78q10 -9 22 0t22 0t22 0t22 0", "#50bdcc", ink3, 3);
-  var sail = path("M49 17V64M44 25L13 58H44ZM55 31L84 58H55Z", paper2) + path("M49 17L70 22 49 27Z", red3) + path("M10 64H90L78 79H24Z", red3) + wave;
-  var envelope = rect(11, 26, 78, 51, 7, paper2) + path("M14 30L50 57 86 30M14 72L39 49M86 72L61 49") + dot(50, 54, 9, red3);
+  var sail = path("M49 17V64M44 25L13 58H44ZM55 31L84 58H55Z", paper2) + path("M49 17L70 22 49 27Z", red4) + path("M10 64H90L78 79H24Z", red4) + wave;
+  var envelope = rect(11, 26, 78, 51, 7, paper2) + path("M14 30L50 57 86 30M14 72L39 49M86 72L61 49") + dot(50, 54, 9, red4);
   function building(roof, wall = paper2) {
-    return rect(20, 40, 60, 44, 2, wall) + path("M10 45L49 13 90 45Z", roof) + rect(43, 56, 15, 28, 2, wood2) + rect(26, 54, 10, 11, 2, blue2) + rect(64, 54, 10, 11, 2, blue2);
+    return rect(20, 40, 60, 44, 2, wall) + path("M10 45L49 13 90 45Z", roof) + rect(43, 56, 15, 28, 2, wood4) + rect(26, 54, 10, 11, 2, blue2) + rect(64, 54, 10, 11, 2, blue2);
   }
-  var tower = path("M34 79L41 27H59L67 79Z", paper2) + path("M39 40H61L63 52H37Z", red3) + rect(35, 16, 30, 14, 3, gold4) + path("M28 16L50 4 72 16Z", red3) + rect(44, 64, 12, 16, 3, ink3) + wave;
+  var tower = path("M34 79L41 27H59L67 79Z", paper2) + path("M39 40H61L63 52H37Z", red4) + rect(35, 16, 30, 14, 3, gold6) + path("M28 16L50 4 72 16Z", red4) + rect(44, 64, 12, 16, 3, ink3) + wave;
   function tree(x, y) {
-    return group(x, y, 0.86, rect(43, 50, 14, 35, 4, wood2) + dot(33, 44, 18, green) + dot(67, 44, 18, green) + dot(50, 27, 22, "#a7db75") + dot(42, 27, 5, red3) + dot(65, 46, 5, red3));
+    return group(x, y, 0.86, rect(43, 50, 14, 35, 4, wood4) + dot(33, 44, 18, green) + dot(67, 44, 18, green) + dot(50, 27, 22, "#a7db75") + dot(42, 27, 5, red4) + dot(65, 46, 5, red4));
   }
   function bloom(x, y, r) {
-    return group(x, y, r / 16, path("M0 3V37L15 23L0 28 -13 22") + dot(-9, 0, 7, paper2) + dot(9, 0, 7, paper2) + dot(0, -9, 7, paper2) + dot(0, 9, 7, paper2) + dot(0, 0, 6, gold4));
+    return group(x, y, r / 16, path("M0 3V37L15 23L0 28 -13 22") + dot(-9, 0, 7, paper2) + dot(9, 0, 7, paper2) + dot(0, -9, 7, paper2) + dot(0, 9, 7, paper2) + dot(0, 0, 6, gold6));
   }
   function pet(type) {
     const eyes = dot(38, 52, 3, ink3, ink3, 1) + dot(62, 52, 3, ink3, ink3, 1);
     const smile = path("M45 63Q50 68 55 63");
     if (type === "fox") return path("M18 48L14 11 40 29Q50 25 60 29L86 11 82 48Q94 65 50 84Q6 65 18 48Z", "#f89745") + path("M19 55Q38 52 50 67Q62 52 81 55Q76 69 50 82Q24 69 19 55Z", paper2, paper2) + eyes + dot(50, 65, 4, ink3);
     if (type === "panda") return dot(23, 26, 15, ink3) + dot(77, 26, 15, ink3) + dot(50, 51, 34, "#fff9e2") + dot(35, 49, 10, ink3) + dot(65, 49, 10, ink3) + dot(37, 46, 3, paper2, paper2) + dot(63, 46, 3, paper2, paper2) + smile;
-    if (type === "crane") return path("M68 69Q22 91 11 55Q33 65 48 61L44 30Q44 10 65 17L69 33 58 38Z", paper2) + dot(54, 18, 8, red3) + dot(59, 29, 2, ink3) + path("M68 29L93 36 68 38Z", gold4) + path("M51 76L47 92M62 74L70 88M15 58L41 65 32 76Z", ink3);
-    if (type === "qilin") return path("M29 34L20 7 36 20 39 9 45 32M71 34L80 7 64 20 61 9 55 32", gold4) + dot(50, 53, 33, "#61caa2") + rect(30, 59, 40, 22, 11, paper2) + eyes + smile + star(50, 32, 10);
+    if (type === "crane") return path("M68 69Q22 91 11 55Q33 65 48 61L44 30Q44 10 65 17L69 33 58 38Z", paper2) + dot(54, 18, 8, red4) + dot(59, 29, 2, ink3) + path("M68 29L93 36 68 38Z", gold6) + path("M51 76L47 92M62 74L70 88M15 58L41 65 32 76Z", ink3);
+    if (type === "qilin") return path("M29 34L20 7 36 20 39 9 45 32M71 34L80 7 64 20 61 9 55 32", gold6) + dot(50, 53, 33, "#61caa2") + rect(30, 59, 40, 22, 11, paper2) + eyes + smile + star(50, 32, 10);
     if (type === "dolphin") return path("M12 58Q2 22 55 26Q68 30 82 56L90 67 73 66Q65 87 38 78Q18 73 12 58Z", blue2) + path("M21 65Q51 54 76 65Q56 90 25 70Z", paper2, paper2) + path("M37 25Q38 10 57 9L52 25M22 61L7 74Q20 80 35 68", blue2) + dot(60, 46, 4, ink3) + path("M67 61Q74 65 79 61");
-    if (type === "parrot") return path("M28 64L18 91 47 77", blue2) + dot(50, 48, 33, red3) + dot(63, 45, 17, paper2) + dot(64, 44, 4, ink3) + path("M77 45Q98 48 84 65L72 60Z", gold4) + path("M40 48Q12 43 11 78Q43 82 40 48Z", green);
-    if (type === "owl") return path("M18 47L16 13 32 24Q50 17 68 24L84 13 82 49Q84 83 50 85Q16 82 18 47Z", wood2) + dot(34, 45, 16, paper2) + dot(66, 45, 16, paper2) + dot(36, 44, 6, ink3) + dot(64, 44, 6, ink3) + path("M43 57L57 57 50 67Z", gold4) + path("M39 70L50 76 61 70", paper2);
+    if (type === "parrot") return path("M28 64L18 91 47 77", blue2) + dot(50, 48, 33, red4) + dot(63, 45, 17, paper2) + dot(64, 44, 4, ink3) + path("M77 45Q98 48 84 65L72 60Z", gold6) + path("M40 48Q12 43 11 78Q43 82 40 48Z", green);
+    if (type === "owl") return path("M18 47L16 13 32 24Q50 17 68 24L84 13 82 49Q84 83 50 85Q16 82 18 47Z", wood4) + dot(34, 45, 16, paper2) + dot(66, 45, 16, paper2) + dot(36, 44, 6, ink3) + dot(64, 44, 6, ink3) + path("M43 57L57 57 50 67Z", gold6) + path("M39 70L50 76 61 70", paper2);
     if (type === "star") return star(50, 49, 40) + eyes + smile;
     return dot(50, 50, 31, blue2) + path("M24 42Q4 26 6 48L22 60M76 42Q96 26 94 48L78 60", paper2) + path("M32 40H68M40 40V61M60 40V61Q60 68 67 61", "none", ink3, 5) + star(64, 15, 11);
   }
@@ -2933,47 +3492,47 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     mail: envelope,
     beacon: tower,
     light: tower,
-    wheel: dot(50, 52, 37, red3) + path("M50 52V15A37 37 0 0 1 87 52ZM50 52V89A37 37 0 0 1 13 52Z", blue2) + dot(50, 52, 8, gold4) + path("M39 5H61L50 24Z", gold4),
-    crate: rect(12, 28, 76, 58, 6, wood2) + path("M12 29L26 15H90L88 29Z", "#f8cd86") + rect(43, 29, 14, 26, 2, gold4) + path("M23 66H44M23 75H39", "none", paper2, 4),
+    wheel: dot(50, 52, 37, red4) + path("M50 52V15A37 37 0 0 1 87 52ZM50 52V89A37 37 0 0 1 13 52Z", blue2) + dot(50, 52, 8, gold6) + path("M39 5H61L50 24Z", gold6),
+    crate: rect(12, 28, 76, 58, 6, wood4) + path("M12 29L26 15H90L88 29Z", "#f8cd86") + rect(43, 29, 14, 26, 2, gold6) + path("M23 66H44M23 75H39", "none", paper2, 4),
     tree: tree(7, 10),
     garden: bloom(27, 48, 14) + bloom(68, 47, 13) + bloom(48, 32, 20),
-    house: building(red3),
+    house: building(red4),
     hut: building("#26a599", "#f8d398") + dot(50, 31, 6, paper2),
-    dock: path("M20 37H78L90 77H10Z", wood2) + path("M18 48H82M14 61H85M20 31V83M80 31V83") + wave,
-    chair: rect(14, 23, 72, 32, 6, wood2) + rect(9, 55, 82, 12, 4, "#ffc378") + path("M22 67V82M76 67V82M17 40H83"),
+    dock: path("M20 37H78L90 77H10Z", wood4) + path("M18 48H82M14 61H85M20 31V83M80 31V83") + wave,
+    chair: rect(14, 23, 72, 32, 6, wood4) + rect(9, 55, 82, 12, 4, "#ffc378") + path("M22 67V82M76 67V82M17 40H83"),
     pond: path("M8 56Q12 36 34 38T68 32Q97 34 89 58T51 77Q4 79 8 56Z", blue2) + dot(60, 46, 12, green) + dot(35, 51, 9, green) + bloom(65, 33, 8),
-    bridge: rect(12, 18, 11, 62, 5, wood2) + rect(77, 18, 11, 62, 5, wood2) + path("M18 26Q50 56 82 26M18 63Q50 83 82 63") + Array.from({ length: 6 }, (_, i) => rect(8 + i * 14, 40 + Math.sin(i * Math.PI / 5) * 10, 14, 14, 3, "#ffa847")).join("") + wave,
-    fish: path("M65 46L91 29 85 53 92 73 65 62Z", "#e88c35") + path("M8 55Q35 9 74 53Q38 98 8 55Z", gold4) + dot(27, 50, 4, ink3) + path("M42 34Q32 54 42 72M53 52L66 48 60 59Z", red3) + dot(17, 26, 6, blue2) + dot(29, 13, 4, paper2),
-    blocks: rect(11, 49, 37, 36, 4, blue2) + rect(50, 49, 37, 36, 4, red3) + rect(31, 12, 37, 36, 4, gold4) + star(50, 30, 10, paper2),
-    scale: path("M49 13V77M22 82H78M10 31L90 20M21 30L7 60H35L21 30M78 22L64 52H92L78 22", paper2) + dot(49, 26, 7, gold4) + path("M6 60Q21 85 36 60ZM63 52Q78 77 93 52Z", red3),
+    bridge: rect(12, 18, 11, 62, 5, wood4) + rect(77, 18, 11, 62, 5, wood4) + path("M18 26Q50 56 82 26M18 63Q50 83 82 63") + Array.from({ length: 6 }, (_, i) => rect(8 + i * 14, 40 + Math.sin(i * Math.PI / 5) * 10, 14, 14, 3, "#ffa847")).join("") + wave,
+    fish: path("M65 46L91 29 85 53 92 73 65 62Z", "#e88c35") + path("M8 55Q35 9 74 53Q38 98 8 55Z", gold6) + dot(27, 50, 4, ink3) + path("M42 34Q32 54 42 72M53 52L66 48 60 59Z", red4) + dot(17, 26, 6, blue2) + dot(29, 13, 4, paper2),
+    blocks: rect(11, 49, 37, 36, 4, blue2) + rect(50, 49, 37, 36, 4, red4) + rect(31, 12, 37, 36, 4, gold6) + star(50, 30, 10, paper2),
+    scale: path("M49 13V77M22 82H78M10 31L90 20M21 30L7 60H35L21 30M78 22L64 52H92L78 22", paper2) + dot(49, 26, 7, gold6) + path("M6 60Q21 85 36 60ZM63 52Q78 77 93 52Z", red4),
     snow: path("M6 80L37 15 56 51 69 24 95 80Z", blue2) + path("M24 42L37 15 51 42 36 35ZM58 47L69 24 81 47 69 40Z", paper2) + star(81, 13, 7),
-    cut: path("M13 14H84V85L13 14Z", gold4) + path("M8 29L64 85H8Z", green) + path("M12 19L77 86"),
+    cut: path("M13 14H84V85L13 14Z", gold6) + path("M8 29L64 85H8Z", green) + path("M12 19L77 86"),
     ball: dot(50, 50, 37, "#f68941") + path("M21 28L80 72M26 78L73 22M15 50Q50 51 53 14M47 86Q45 50 86 52"),
-    chest: rect(11, 27, 78, 56, 9, wood2) + rect(9, 39, 82, 13, 3, gold4) + rect(41, 42, 18, 22, 3, gold4) + dot(50, 52, 3, ink3) + star(68, 18, 11),
+    chest: rect(11, 27, 78, 56, 9, wood4) + rect(9, 39, 82, 13, 3, gold6) + rect(41, 42, 18, 22, 3, gold6) + dot(50, 52, 3, ink3) + star(68, 18, 11),
     stamp: rect(20, 11, 60, 78, 7, "#ed7559") + rect(28, 20, 44, 60, 3, paper2) + path("M48 29V34M35 42V35H65V42M40 47H58L50 54V70H45M35 57H64", "none", "#a23523", 4),
     tiles: rect(12, 20, 38, 62, 5, paper2) + rect(50, 20, 38, 62, 5, paper2) + path("M18 42H43M30 30V71M18 62L30 43 43 62M57 42H81M69 30V71M56 64L69 43 82 64", "none", "#126c62", 4),
-    stage: rect(10, 17, 80, 65, 5, paper2) + path("M11 19H43Q42 41 25 50Q32 59 35 81H11ZM89 19H57Q58 41 75 50Q68 59 65 81H89Z", red3) + star(50, 53, 12),
-    hill: dot(68, 27, 17, red3) + path("M6 81L46 15 81 81Z", green) + path("M34 81L72 36 95 81Z", "#248f86") + wave,
-    bow: path("M23 10Q91 50 23 90L44 50Z", paper2) + path("M23 10Q91 50 23 90", "none", wood2, 7) + path("M17 50H91M75 39L91 50 75 61M18 41L31 50 18 59", "none", red3, 5),
-    pagoda: rect(28, 27, 44, 58, 4, red3) + path("M50 5L89 33H11ZM27 45L9 59H91L73 45Z", green) + rect(40, 64, 20, 21, 4, gold4),
-    brush: path("M25 60L71 9 86 22 35 71Z", wood2) + path("M24 58Q9 59 10 91Q44 81 40 71Z", ink3) + path("M27 53L45 68", "none", gold4, 7) + path("M45 85H86", "none", red3, 6),
-    lens: dot(39, 38, 29, "#b6e9e9", ink3, 6) + path("M61 61L85 85", "none", ink3, 14) + path("M61 61L85 85", "none", wood2, 7) + star(40, 37, 14),
+    stage: rect(10, 17, 80, 65, 5, paper2) + path("M11 19H43Q42 41 25 50Q32 59 35 81H11ZM89 19H57Q58 41 75 50Q68 59 65 81H89Z", red4) + star(50, 53, 12),
+    hill: dot(68, 27, 17, red4) + path("M6 81L46 15 81 81Z", green) + path("M34 81L72 36 95 81Z", "#248f86") + wave,
+    bow: path("M23 10Q91 50 23 90L44 50Z", paper2) + path("M23 10Q91 50 23 90", "none", wood4, 7) + path("M17 50H91M75 39L91 50 75 61M18 41L31 50 18 59", "none", red4, 5),
+    pagoda: rect(28, 27, 44, 58, 4, red4) + path("M50 5L89 33H11ZM27 45L9 59H91L73 45Z", green) + rect(40, 64, 20, 21, 4, gold6),
+    brush: path("M25 60L71 9 86 22 35 71Z", wood4) + path("M24 58Q9 59 10 91Q44 81 40 71Z", ink3) + path("M27 53L45 68", "none", gold6, 7) + path("M45 85H86", "none", red4, 6),
+    lens: dot(39, 38, 29, "#b6e9e9", ink3, 6) + path("M61 61L85 85", "none", ink3, 14) + path("M61 61L85 85", "none", wood4, 7) + star(40, 37, 14),
     book: path("M50 29Q36 17 9 20V75Q33 70 50 83Q67 70 91 75V20Q64 17 50 29Z", paper2) + path("M50 29V83M19 37L37 41M19 49L37 53M61 41L79 37M61 53L79 49"),
-    cafe: path("M12 37H74Q77 85 42 85Q8 85 12 37Z", red3) + path("M75 42Q104 49 71 68M33 27Q23 18 35 9M51 27Q40 19 51 9") + star(42, 57, 11, paper2),
+    cafe: path("M12 37H74Q77 85 42 85Q8 85 12 37Z", red4) + path("M75 42Q104 49 71 68M33 27Q23 18 35 9M51 27Q40 19 51 9") + star(42, 57, 11, paper2),
     run: path("M14 34L43 42Q50 60 82 54L94 74H27Q9 61 14 34Z", blue2) + path("M22 65H90M10 21L33 28M4 36H8M45 49L34 57M57 54L46 62") + star(72, 26, 12),
-    cart: path("M6 17H20L36 71H81M25 33H93L81 62H35Z", gold4) + dot(42, 81, 7, ink3) + dot(78, 81, 7, ink3) + path("M47 38V58M65 38V58"),
-    paw: dot(20, 43, 10, wood2) + dot(40, 25, 10, wood2) + dot(63, 25, 10, wood2) + dot(82, 45, 10, wood2) + path("M23 74Q20 66 36 50Q48 36 60 48L78 67Q88 89 62 82Q48 76 37 82Q26 84 23 74Z", gold4),
+    cart: path("M6 17H20L36 71H81M25 33H93L81 62H35Z", gold6) + dot(42, 81, 7, ink3) + dot(78, 81, 7, ink3) + path("M47 38V58M65 38V58"),
+    paw: dot(20, 43, 10, wood4) + dot(40, 25, 10, wood4) + dot(63, 25, 10, wood4) + dot(82, 45, 10, wood4) + path("M23 74Q20 66 36 50Q48 36 60 48L78 67Q88 89 62 82Q48 76 37 82Q26 84 23 74Z", gold6),
     plane: path("M35 47L9 27 20 19 55 33 77 13Q94 4 88 24L68 46 79 80 70 89 51 62 31 78 29 92 18 83 8 73 22 68Z", paper2) + path("M57 30L69 43M36 49L50 62", "none", blue2, 6),
-    sprout: path("M50 77V44Q9 53 10 13Q46 9 50 44Q58 15 89 18Q85 53 50 48", green) + path("M10 84Q50 56 90 84Z", wood2),
-    map: path("M9 29L35 17 63 28 90 17V74L63 85 35 74 9 85Z", paper2) + path("M35 17V74M63 28V85M18 61Q41 19 74 48") + path("M69 42L83 56M83 42L69 56", "none", red3, 5),
-    bottle: path("M56 10L79 24 69 39 75 54 50 88 12 63 35 30 48 29Z", "#94e1dc") + path("M49 28L70 41M57 12L78 25", "none", wood2, 5) + star(46, 58, 14),
-    cup: path("M18 27H8Q8 55 32 51M82 27H92Q92 55 68 51M50 59V82M29 84H71", "none", ink3, 5) + path("M19 15H81Q79 64 50 64Q21 64 19 15Z", gold4) + star(50, 37, 13, paper2),
-    lamp: rect(32, 13, 36, 71, 5, gold4) + dot(50, 48, 32, red3) + path("M50 15Q13 49 50 81Q85 49 50 15M50 84V96", "none", gold4, 4),
+    sprout: path("M50 77V44Q9 53 10 13Q46 9 50 44Q58 15 89 18Q85 53 50 48", green) + path("M10 84Q50 56 90 84Z", wood4),
+    map: path("M9 29L35 17 63 28 90 17V74L63 85 35 74 9 85Z", paper2) + path("M35 17V74M63 28V85M18 61Q41 19 74 48") + path("M69 42L83 56M83 42L69 56", "none", red4, 5),
+    bottle: path("M56 10L79 24 69 39 75 54 50 88 12 63 35 30 48 29Z", "#94e1dc") + path("M49 28L70 41M57 12L78 25", "none", wood4, 5) + star(46, 58, 14),
+    cup: path("M18 27H8Q8 55 32 51M82 27H92Q92 55 68 51M50 59V82M29 84H71", "none", ink3, 5) + path("M19 15H81Q79 64 50 64Q21 64 19 15Z", gold6) + star(50, 37, 13, paper2),
+    lamp: rect(32, 13, 36, 71, 5, gold6) + dot(50, 48, 32, red4) + path("M50 15Q13 49 50 81Q85 49 50 15M50 84V96", "none", gold6, 4),
     gate: path("M10 85V36Q50 -11 90 36V85Z", green) + path("M28 85V45Q50 19 72 45V85Z", ink3) + star(50, 57, 16)
   };
   function illustration(name, hat = 0) {
     if (name === "beacon") name = true ? "pagoda" : false ? "plane" : "light";
-    const topper = hat === 1 ? star(76, 21, 13) : hat === 2 ? path("M24 24L19 3 40 14 50 2 62 14 80 3 74 24Z", gold4) : hat === 3 ? path("M80 4A18 18 0 1 0 95 29Q70 33 80 4Z", gold4) + star(90, 13, 6, paper2) : "";
+    const topper = hat === 1 ? star(76, 21, 13) : hat === 2 ? path("M24 24L19 3 40 14 50 2 62 14 80 3 74 24Z", gold6) : hat === 3 ? path("M80 4A18 18 0 1 0 95 29Q70 33 80 4Z", gold6) + star(90, 13, 6, paper2) : "";
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${marks[name] || pet(name)}${topper}</svg>`;
   }
 
@@ -3006,8 +3565,8 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     }
     return { dots, regions, width: cols * boxW + 40, height: rows * boxH + 32, cols };
   }
-  function seaChart(geo, progress, here, selected) {
-    const waters = [], lines = [], zones = [], nodes = [];
+  function seaChart(geo, progress, here2, selected) {
+    const waters2 = [], lines = [], zones = [], nodes = [];
     for (const { x, y, book: b, dots } of geo.regions) {
       const n = progress.progress(b), key = `region:${b.index}`;
       const points = dots.map((o) => `${o.x},${o.y}`).join(" ");
@@ -3017,27 +3576,27 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         lines.push(`<path class="wm-cross" d="M${prev.x + 119 * a2} ${prev.y + 89 * dy}l${a2 * 70} ${dy * 60}"/>`);
       }
       const a = x - 144, t = y - 72;
-      waters.push(`<path d="M${a + 5} ${t + 19}q25 -36 100 -31t115 -2q60 -6 67 49t-6 100q-12 50 -79 48t-141 0q-68 3 -64 -60t8 -104Z"/>`);
+      waters2.push(`<path d="M${a + 5} ${t + 19}q25 -36 100 -31t115 -2q60 -6 67 49t-6 100q-12 50 -79 48t-141 0q-68 3 -64 -60t8 -104Z"/>`);
       lines.push(`<polyline class="wm-bridge" points="${points}"/>`);
-      zones.push(`<button type="button" class="wm-region${b === here.book ? " wm-home" : ""}" data-world="${key}" style="left:${x}px;top:${y - 85}px" aria-label="${esc(b.name)}，已过 ${n} / ${dots.length} 关"><strong>${esc(b.name)}</strong><small>${n}/${dots.length}</small></button>`);
+      zones.push(`<button type="button" class="wm-region${b === here2.book ? " wm-home" : ""}" data-world="${key}" style="left:${x}px;top:${y - 85}px" aria-label="${esc(b.name)}，已过 ${n} / ${dots.length} 关"><strong>${esc(b.name)}</strong><small>${n}/${dots.length}</small></button>`);
       for (const { ch, x: px, y: py } of dots) {
-        const done = progress.passed(ch), name = `${b.name} · ${ch.name}`, short = ch.type === "正课" ? ch.badge : ch.type + ch.badge.replace(/\D/g, "");
-        nodes.push(`<button type="button" class="wm-isle wm-tone${ch.variant}${ch === here ? " wm-here" : ""}${done ? " wm-done" : ""}${ch === selected ? " wm-chosen" : ""}" data-world="island:${ch.order}" style="left:${px}px;top:${py}px" aria-label="${esc(name)}${done ? "，已过关" : ""}" title="${esc(name)}"><i>${done ? "✓" : ch.index + 1}</i><span>${esc(short)}</span></button>`);
+        const done = progress.passed(ch), name = `${b.name} · ${ch.name}`, short = ch.badge;
+        nodes.push(`<button type="button" class="wm-isle wm-tone${ch.variant}${ch === here2 ? " wm-here" : ""}${done ? " wm-done" : ""}${ch === selected ? " wm-chosen" : ""}" data-world="island:${ch.order}" style="left:${px}px;top:${py}px" aria-label="${esc(name)}${done ? "，已过关" : ""}" title="${esc(name)}"><i>${done ? "✓" : ch.index + 1}</i><span>${esc(short)}</span></button>`);
       }
     }
-    return `<svg aria-hidden="true" viewBox="0 0 ${geo.width} ${geo.height}"><g class="wm-shelf">${waters.join("")}</g>${lines.join("")}</svg>${zones.join("")}${nodes.join("")}`;
+    return `<svg aria-hidden="true" viewBox="0 0 ${geo.width} ${geo.height}"><g class="wm-shelf">${waters2.join("")}</g>${lines.join("")}</svg>${zones.join("")}${nodes.join("")}`;
   }
-  function worldMap({ syllabus: syllabus2, progress, here, selected, onTravel, onList, onClose }) {
+  function worldMap({ syllabus: syllabus2, progress, here: here2, selected, onTravel, onList, onClose }) {
     const { books, chapters, byId } = syllabus2;
     let geo;
     const dialog2 = document.createElement("dialog");
     dialog2.id = "at-world";
     dialog2.setAttribute("aria-label", "世界地图");
-    let pick = selected || here, scale = 1, fit = 1, tx = 0, ty = 0, closed = false, first = true;
+    let pick = selected || here2, scale = 1, fit = 1, tx = 0, ty = 0, closed = false, first = true;
     let moved = false, active = /* @__PURE__ */ new Map(), navAt = 0, previous = 0, nextRepeat = 0;
     const sub = false ? "数岛奇航" : true ? "文曲岛奇遇" : "Word Isles";
-    dialog2.innerHTML = `<header>${illustration("map")}<div><h2>世界地图</h2><small>${sub} · ${books.length} 册 · 已过 ${chapters.filter(progress.passed).length} / ${chapters.length} 关</small></div>
-    <input id="at-search" type="search" placeholder="搜索年级、章节、知识点" aria-label="搜索全科关卡" autocomplete="off">
+    dialog2.innerHTML = `<header>${illustration("map")}<div><h2>世界地图</h2><small>${sub} · ${books.length} 片海域 · 已过 ${chapters.filter(progress.passed).length} / ${chapters.length} 关</small></div>
+    <input id="at-search" type="search" placeholder="搜索海域、岛名、知识点" aria-label="搜索全科关卡" autocomplete="off">
     <button type="button" data-world="close" aria-label="关闭世界地图">×</button></header>
     <div class="wm-stage"><div class="wm-window" tabindex="0" aria-label="拖动地图，滚轮或双指缩放，方向键切换关卡">
       <div class="wm-paper"></div></div>
@@ -3101,7 +3660,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         active.clear();
         paper3.style.width = geo.width + "px";
         paper3.style.height = geo.height + "px";
-        paper3.innerHTML = seaChart(geo, progress, here, pick);
+        paper3.innerHTML = seaChart(geo, progress, here2, pick);
       }
       const old = fit;
       fit = Math.min(view.clientWidth / geo.width, view.clientHeight / geo.height);
@@ -3155,7 +3714,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         choose(b.chapters.find((c) => !progress.passed(c)) || b.chapters[0], "book");
       }
       if (op === "left" || op === "right") shift(op === "left" ? -1 : 1);
-      if (op === "home") choose(here, "focus");
+      if (op === "home") choose(here2, "focus");
       if (op === "all") center(geo.dots[pick.order], fit);
       if (op === "plus" || op === "minus") zoom(op === "plus" ? 1.45 : 1 / 1.45);
     }
@@ -3181,8 +3740,8 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       const matches = chapters.filter((c) => contains(c.book.name + " " + c.name + " " + c.caption));
       const hits = [...byId.values()].filter((s) => contains([s.id, s.name, s.section, s.domain, s.goal].join(" ")));
       const note2 = `${matches.length} 个章节 · ${hits.length} 个知识点`;
-      q(".wm-where").textContent = matches.length + hits.length ? "点章节查看位置，点知识点直接前往。" : "没有匹配的内容，试试其他年级、课名或知识点编号。";
-      results.innerHTML = `<div class="wm-search-note"><span>${note2} ${matches.length > 50 || hits.length > 80 ? " · 请细化关键词以查看更多" : ""}</span><button data-world="clear">返回地图</button></div>` + matches.slice(0, 50).map((c) => `<button data-world="result:${c.order}"><strong>${esc(c.book.name)} · ${esc(c.name)}</strong><small>${progress.lit(c)} / ${c.stations.length} 站</small></button>`).join("") + hits.slice(0, 80).map((st) => `<button data-world="hit:${esc(st.id)}"><strong>${progress.done(st) ? "✓ " : ""}${esc(st.name)}</strong><small>${esc(st.ch.book.name)} · ${esc(st.chapter)} · ${esc(st.id)}</small></button>`).join("");
+      q(".wm-where").textContent = matches.length + hits.length ? "点章节查看位置，点知识点直接前往。" : "没有匹配的内容，试试其他海域、课名或知识点编号。";
+      results.innerHTML = `<div class="wm-search-note"><span>${note2} ${matches.length > 50 || hits.length > 80 ? " · 请细化关键词以查看更多" : ""}</span><button data-world="clear">返回地图</button></div>` + matches.slice(0, 50).map((c) => `<button data-world="result:${c.order}"><strong>${esc(c.book.name)} · ${esc(c.name)}</strong><small>${progress.lit(c)} / ${c.stations.length} 站</small></button>`).join("") + hits.slice(0, 80).map((st) => `<button data-world="hit:${esc(st.id)}"><strong>${progress.done(st) ? "✓ " : ""}${esc(st.name)}</strong><small>${esc(st.ch.book.name)} · ${esc(st.ch.name)} · ${esc(st.id)}</small></button>`).join("");
       results.scrollTop = 0;
     }
     input.oninput = find;
@@ -3317,6 +3876,173 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     return { press, handlePads, close: end };
   }
 
+  // fieldwork.js
+  var sets = {
+    cne_p009: "红色 red|蓝色 blue|黄色 yellow|绿色 green",
+    cne_p012: "🟡 yellow|🔵 blue|🟢 green|🔴 red",
+    cne_p017: "猫 cat|狗 dog|兔子 rabbit|熊猫 panda",
+    cne_p035: "爸爸 father|妈妈 mother|兄弟 brother|姐妹 sister",
+    cne_p050: "苹果 apple|香蕉 banana|梨 pear|橙子 orange",
+    cne_p024: "三 three|五 five|八 eight|十 ten",
+    cne_p080: "教师 teacher|医生 doctor|护士 nurse|司机 driver",
+    cne_p171: "飞行员 pilot|科学家 scientist|渔民 fisherman|教练 coach",
+    cne_p092: "晴朗的 sunny|多云的 cloudy|有风的 windy|下雨的 rainy",
+    cne_j071: "有雾的 foggy|下雪的 snowy|炎热的 hot|寒冷的 cold",
+    cne_p113: "星期一 Monday|星期二 Tuesday|星期六 Saturday|星期日 Sunday",
+    cne_p137: "春天 spring|夏天 summer|秋天 autumn|冬天 winter",
+    cne_p140: "一月 January|二月 February|三月 March|四月 April",
+    cne_p263: "九月 September|十月 October|十一月 November|十二月 December",
+    cnc_p089: "远 近|高 矮|快 慢|冷 热",
+    cnc_p033: "一＿牛 头|一＿树 棵|一＿鱼 条|一＿书 本"
+  };
+  function custom(id, i) {
+    const idx = i % 4;
+    const question = (q, value, choices2, e) => ({ q, o: choices2.map(String), a: choices2.indexOf(value), e });
+    const numeric = (q, n2, e) => question(q, n2, [n2, n2 + 1, n2 - 1, n2 + 2], e);
+    if (sets[id]) {
+      const list = sets[id].split("|").map((s) => s.split(" ")), [hint, value] = list[idx];
+      const ask = id === "cnc_p089" ? "选出反义词" : id === "cnc_p033" ? "给集市清单填量词" : "为展品选择英文标签";
+      return question(ask + "：" + hint, value, list.map((x) => x[1]), hint.includes("＿") ? hint.replace("＿", value) : hint + " ↔ " + value);
+    }
+    if (id === "cne_p003") {
+      const v = "AEIO"[idx];
+      return question("哪张邮票上是元音字母？", v, [v, "BCDF"[idx], "GHJK"[idx], "LMNP"[idx]], "A、E、I、O、U 是五个常见的元音字母。");
+    }
+    if (id === "cne_p006") {
+      const name = ["Ben", "Mia", "Leo", "Kim"][idx];
+      return question("补全船员的自我介绍：I ___ " + name + ".", "am", ["am", "are", "is"], "I 和 am 搭配。I am " + name + ".");
+    }
+    if (["cnm_p039", "cnm_p042", "cnm_p044", "cnm_p046"].includes(id)) {
+      const n2 = Number(id.slice(-2)), a = n2 === 39 || n2 === 46 ? [3, 4, 5, 6, 6][i] : [7, 8, 9, 9, 8][i], b = i + 2;
+      return n2 < 44 ? numeric("果园有 " + a + " 行树，每行 " + b + " 棵。一共有多少棵树？", a * b, a + " × " + b + " = " + a * b) : numeric(a * b + " 颗宝石平均装进 " + a + " 只箱子，每箱几颗？", b, a * b + " ÷ " + a + " = " + b);
+    }
+    const n = i + 2;
+    if (id === "cnm_p078") return numeric("给边长 " + n + " 米的正方形花园围一圈篱笆，需要多少米？", 4 * n, "四条边等长，周长是 4 × " + n + " = " + 4 * n + " 米。");
+    if (["cnm_p190", "cnm_p191", "cnm_p192"].includes(id)) {
+      const area = id === "cnm_p192", v = area ? n * n : 2 * n;
+      return question("圆形喷泉半径 " + n + " 米。求" + (area ? "水面面积（平方米）" : "边沿一圈的长度（米）") + "，保留 π。", v + "π", [v, v + 1, v - 1, v + 2].map((k) => k + "π"), (area ? "πr²" : "2πr") + " = " + v + "π。");
+    }
+    if (id === "cnm_p157") {
+      const v = [7, 11, 13, 17, 19][i];
+      return question("只有质数钥匙能开锁。应该选择哪一把？", v, [v, v - 1, v + 1, 9], "在正整数中，" + v + " 只有 1 和它本身两个因数。");
+    }
+    if (id === "cnm_002") return question("规定海平面为 0 米，向上为正。潜水艇在海面下 " + n + " 米，位置记作几米？", -n, [-n, n, 0, -n - 1], "海面下 " + n + " 米记作 −" + n + " 米。");
+    if (id === "cnm_007" || id === "cnm_008") return numeric("数轴上的点 −" + n + " 到原点的距离是多少？", n, "|−" + n + "| = " + n + "。");
+    if (id === "cnm_p246" || id === "cnm_016") return question("哪张卡片上的数与 " + n + " 互为倒数？", "1/" + n, ["1/" + n, "1/" + (n + 1), "-" + n, "0"], n + " × (1/" + n + ") = 1。");
+    if (id === "cnm_074" || id === "cnm_075") return numeric("面积为 " + n * n + " 平方米的正方形甲板，边长是多少米？", n, "取算术平方根，√" + n * n + " = " + n + "。");
+    if (id === "cnm_174" || id === "cnm_176") {
+      const a = n * 3, b = n * 4, c = n * 5;
+      return numeric("从营地向东走 " + a + " 米，再向北走 " + b + " 米，现在离营地的直线距离是多少米？", c, "两段路互相垂直，直线距离为 √(" + a + "² + " + b + "²) = " + c + " 米。");
+    }
+  }
+
+  // voyages.js
+  var waters = {
+    math: "数粒浅滩 图形拼港 分类集市 余数矿湾 视角山谷 旋转风车 万数天河 四则工厂 积木城邦 透视迷宫 坐标航道 圆锥火山 有理冰川 平行双峡 三角星礁 根式秘林 方程古堡 相似镜湖 集合星云 向量飞港 空间穹顶 数列天梯 计数银河",
+    chinese: "天地字林 四季花笺 蝌蚪溪谷 咏柳堤岸 青树学园 绝句春山 观潮海角 田园诗渡 桂雨小巷 童趣桑园 草原风铃 京华灯市 四季画廊 群星列岛 新闻瞭望台 民俗长街 诗歌回廊 现代诗港",
+    english: "交友海湾 初遇码头 家务小镇 规则学园 好友营地 日程钟楼 奇景群山 身高云梯 问候驿站 动物乐园 假日列车 休闲沙滩 变迁之城"
+  };
+  var stops = ["珊瑚宝箱", "风车工坊", "琥珀宝箱", "星灯书屋", "月光宝箱", "巡游剧场", "漂流瓶"];
+  function populate(s, subject, games, areas) {
+    const names = waters[subject].split(" ");
+    const titles = ["花谷", "竹湾", "金丘", "雪原", "霞林", "星礁"];
+    for (const b of s.books) {
+      b.name = names[b.index] || b.chapters[0].caption;
+      for (const c of b.chapters) {
+        const theme = titles[c.variant];
+        c.name = c.caption.replace(/^(识字：|阅读|语文园地[一二三四五六七八九十]+·)/, "").split(" · ")[0] + " · " + theme;
+        const key = c.name.split(" · ")[0].replace(/[《》：“”]/g, "");
+        c.badge = key.length <= 5 ? key : theme + " " + (c.index + 1);
+        const welcome = { math: "fish", chinese: "repair", english: "run" };
+        const game = games.find((g) => !c.order && g.id === welcome[subject]) || games.find((g) => c.stations.some((st) => [g.topic].flat().includes(st.id))) || games.find((g) => g.id === areas[c.stations[0].k.split("-")[0]] && c.order % 2) || games[c.order % games.length];
+        c.stops = stops.map((label, i) => {
+          const angle = (i + 0.58 + c.order * 0.13) * Math.PI * 2 / 7, r = c.radius * 0.345;
+          return {
+            id: c.key + "#" + i,
+            ch: c,
+            i,
+            angle,
+            x: c.x + r * Math.sin(angle),
+            z: c.z - r * Math.cos(angle),
+            label: i === 5 ? game.name : label,
+            game: game.id,
+            chest: i < 5 && i % 2 === 0
+          };
+        });
+        for (const i of [7, 8]) {
+          let best;
+          for (let k = 0; k < 96; k++) {
+            const angle = k * Math.PI / 48, r = c.radius * 0.84, x = c.x + r * Math.sin(angle), z = c.z - r * Math.cos(angle);
+            const occupancy = [...c.stations, ...c.stations.map((s2) => ({ x: s2.x + 4.3 * Math.sin(s2.angle), z: s2.z - 4.3 * Math.cos(s2.angle) })), ...c.stops, ...b.gates, ...c.neighbours.map((n) => {
+              const d = r / Math.hypot(n.x - c.x, n.z - c.z);
+              return { x: c.x + (n.x - c.x) * d, z: c.z + (n.z - c.z) * d };
+            })];
+            const score = Math.min(...occupancy.map((o) => Math.hypot(o.x - x, o.z - z))) - 0.7 * Math.abs(Math.sin(angle + c.order));
+            if (!best || score > best.score) best = { id: c.key + "#" + i, ch: c, i, x, z, angle, score, game: game.id, label: i === 7 ? "守卫挑战" : "宇宙星门" };
+          }
+          c.props = c.props.filter((o) => Math.hypot(o.x - best.x, o.z - best.z) > 5.8);
+          c.stops.push(best);
+        }
+      }
+    }
+  }
+  var segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("zh", { granularity: "word" }) : null;
+  function missingWord(line, answer) {
+    const words = segmenter ? [...segmenter.segment(line)].filter((x) => x.isWordLike).map((x) => x.segment) : line.match(/[a-zA-Z]+|[0-9.]+|[\u3400-\u9fff]/g) || [];
+    const unique = [...new Set(words)];
+    const weight = (w) => w === answer ? 12 : /^[a-z0-9]/i.test(w) ? 8 : Math.min(6, w.length);
+    unique.sort((a, b) => weight(b) - weight(a));
+    if (unique.length >= 2) return unique.slice(0, 4);
+    return [...new Set(Array.from(line).filter((w) => w.trim()))].slice(0, 3);
+  }
+  function practice(st, lane) {
+    return st.questions.map((src, i) => {
+      const base = { id: "voyage/" + lane + "/" + src.id, topicId: st.id, fig: src.fig, e: src.e };
+      const answer = String(src.o[src.a]);
+      if (lane === 1) {
+        const fresh = fieldwork(st.id, i) || custom(st.id, i);
+        if (fresh) return { ...base, fig: null, ...fresh };
+        const wrong = src.o.filter((x, k) => k !== src.a && String(x) !== answer);
+        const yes = (i + st.number + st.ch.order) % 2 === 0;
+        const choice = yes ? answer : wrong[(i + st.number) % wrong.length];
+        const menu = src.o.map((x, k) => "〔" + (k + 1) + "〕" + x).join("  ");
+        return {
+          ...base,
+          q: src.q + "\n" + menu + "\n船长提交了「" + choice + "」。这份答案能通过吗？",
+          o: ["通过", "退回修改"],
+          a: yes ? 0 : 1,
+          e: "正确选项为「" + answer + "」。" + src.e
+        };
+      }
+      const line = src.e.trim(), opts = missingWord(line, answer);
+      const pos = line.lastIndexOf(opts[0]);
+      const note2 = line.slice(0, pos) + "【？】" + line.slice(pos + opts[0].length);
+      return { ...base, q: src.q + "\n参考答案「" + answer + "」\n补全解题笔记：" + note2, o: opts, a: 0 };
+    });
+  }
+  function fieldwork(id, i) {
+    const pick = (q, value, options, e) => ({ q, o: options.map(String), a: options.indexOf(value), e });
+    if (id === "cnm_p001") {
+      const n = [2, 5, 1, 4, 3][i];
+      return pick("码头挂了几盏灯？  " + "🏮".repeat(n), n, [1, 2, 3, 4, 5], "一盏一盏地数，一共有 " + n + " 盏。");
+    }
+    if (/^cnm_p0(06|07|10|11)$/.test(id)) {
+      const plus = ["cnm_p006", "cnm_p010"].includes(id), max = id === "cnm_p006" || id === "cnm_p007" ? 5 : 10;
+      const n = max - i % 3, m = 1 + i % 2, v = plus ? n : n - m;
+      return pick("船上有 " + (plus ? n - m : n) + " 只海鸥，" + (plus ? "又飞来" : "飞走了") + m + " 只。现在有几只？", v, [v, v - 1, v === max ? v - 2 : v + 1], (plus ? n - m + " + " : n + " − ") + m + " = " + v);
+    }
+    const words = { cnc_p001: ["天", "地", "人", "你", "我"], cnc_p002: ["金", "木", "水", "火", "土"], cnc_p003: ["口", "耳", "目", "手", "足"], cnc_p004: ["日", "月", "山", "川", "日"] };
+    if (words[id]) {
+      const w = words[id][i], phrase = { 天: "蓝天", 地: "大地", 人: "人们", 你: "你好", 我: "我们", 金: "金色", 木: "木头", 水: "河水", 火: "火苗", 土: "泥土", 口: "门口", 耳: "耳朵", 目: "目光", 手: "双手", 足: "足球", 日: "日出", 月: "月亮", 山: "高山", 川: "山川" }[w];
+      return pick("从「" + phrase + "」中找出第" + (phrase.startsWith(w) ? "一" : "二") + "个字。", w, [...new Set(words[id])], "「" + phrase + "」里要找的是「" + w + "」。");
+    }
+    if (id === "cne_p001" || id === "cne_p002") {
+      const k = [2, 7, 12, 18, 23][i], letters = [k - 1, k, k + 1].map((n) => String.fromCharCode(65 + n));
+      if (id === "cne_p002") return pick("哪一个是 " + letters[1] + " 的小写字母？", letters[1].toLowerCase(), letters.map((x) => x.toLowerCase()), letters[1] + " 对应 " + letters[1].toLowerCase() + "。");
+      return pick("补上邮袋的字母编号：" + letters[0] + "，___，" + letters[2], letters[1], [...letters, String.fromCharCode(67 + k)], "按字母表排列为 " + letters.join("、") + "。");
+    }
+  }
+
   // atlas.js
   var math2 = false;
   var cn2 = true;
@@ -3325,9 +4051,8 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
   var by2 = (id) => document.getElementById(id);
   var esc2 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var style = document.createElement("style");
-  style.textContent = atlas_default;
+  style.textContent = atlas_default + sky_default;
   document.head.append(style);
-  var classic = math2 ? "经典 13 岛" : cn2 ? "经典文曲岛" : "经典 9 岛";
   var places = math2 ? "数学机关" : cn2 ? "学堂" : "学习站";
   var artwork = math2 ? "light" : cn2 ? "pagoda" : "ship";
   var cmd = (key, label, cls = "", disabled = false) => `<button type="button" data-at="${esc2(key)}" class="${cls}"${disabled ? " disabled" : ""}>${label}</button>`;
@@ -3338,6 +4063,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     if (!window.textbookTopics || !bank?.length) return null;
     if (!syllabus) {
       syllabus = organize(window.textbookTopics, bank);
+      populate(syllabus, "chinese", window.IslandGames, site2.areas);
       questions = new Map(bank.filter((q) => q.topicId).map((q) => [q.id, q]));
     }
     return syllabus;
@@ -3366,16 +4092,11 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     el2.id = "at-choice";
     const state = saved.islandClub?.atlas, progress = journey({ atlas: state }, syllabus);
     departure = byId.get(state?.last) || progress.first(chapters[0]);
-    el2.innerHTML = `<div class="at-modes"><button type="button" id="at-choose">教材探险</button><button type="button" id="at-old">${classic}</button></div>
-    <button type="button" id="at-start-map">${illustration("map")}<span>世界地图<small></small></span><b>→</b></button>
+    el2.innerHTML = `<button type="button" id="at-start-map">${illustration("map")}<span>世界地图<small></small></span><b>→</b></button>
     <div class="at-amount">${books.length} 片海域 · ${chapters.length} 座章节岛 · ${byId.size.toLocaleString("en-US")} 个知识点</div>`;
     $2(math2 ? ".title-actions" : cn2 ? ".start-row" : ".nameRow").before(el2);
-    function choose(on) {
-      document.body.classList.toggle("at-title", on);
-      by2("at-choose").setAttribute("aria-pressed", String(on));
-      by2("at-old").setAttribute("aria-pressed", String(!on));
-      by2("at-start-map").hidden = !on;
-      el2.querySelector(".at-amount").hidden = !on;
+    document.body.classList.add("at-title");
+    function choose() {
       el2.querySelector("#at-start-map small").textContent = departure.ch.book.name + " · " + departure.ch.badge;
       by2("at-start-map").title = departure.ch.name + " · " + departure.name;
     }
@@ -3383,9 +4104,8 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       departure = st;
       choose(true);
     } });
-    by2("at-choose").onclick = () => choose(true);
-    by2("at-old").onclick = () => choose(false);
-    choose(state?.mode !== "classic");
+    choose();
+    land();
   };
   function shuffle(a) {
     const out = a.slice();
@@ -3399,20 +4119,15 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     if (!getBooks()) return null;
     const { books, chapters, byId } = syllabus, progress = journey(data, syllabus);
     const { p, done, count, lit, passed, first } = progress, tablet = window.islandTablet;
-    const launcher = document.createElement("button");
-    launcher.id = "at-launch";
-    launcher.type = "button";
-    launcher.className = math2 ? "small-btn" : cn2 ? "abtn" : "tbtn";
-    launcher.innerHTML = cn2 ? '<span class="i">岛</span>教材岛' : "教材群岛";
-    launcher.title = "进入教材地图 · J";
-    by2("ip-open").after(launcher);
+    p.finds ?? (p.finds = {});
+    p.extra ?? (p.extra = {});
     const hud = document.createElement("div");
     hud.id = "at-hud";
     hud.hidden = true;
     document.body.append(hud);
     hud.innerHTML = `<div class="at-status"><button data-at="map" id="at-progress"></button>
-    <div class="at-nav">${cmd("map", illustration("map") + "<span>世界地图</span>", "at-gold")}${cmd("gates", "传送门", "at-gates-link")}${cmd("view", "鸟瞰")}${cmd("club", cn2 ? "游艺坊" : "游乐港")}${cmd("classic", "经典地图")}</div></div>
-    <div id="at-tags"></div><div id="at-over-info"></div><button data-at="map" id="at-mini" aria-label="打开世界地图"></button>
+    <div class="at-nav">${cmd("map", illustration("map") + "<span>世界地图</span>", "at-gold")}${cmd("gates", "传送门", "at-gates-link")}${cmd("view", "鸟瞰")}${cmd("club", cn2 ? "游艺坊" : "游乐港")}${cmd("explore", "寻宝")}</div></div>
+    <div id="sky-menu">${cmd("universe", "✦ 宇宙")}${cmd("visit:7", "战斗")}${cmd("skills", "技能")}</div><div id="at-tags"></div><div id="at-over-info"></div><button data-at="map" id="at-mini" aria-label="打开世界地图"></button>
     <div id="at-pop" role="status" hidden></div><div id="at-target"></div>`;
     const panel = document.createElement("dialog");
     panel.id = "at-panel";
@@ -3420,6 +4135,12 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     document.body.append(panel);
     let enabled2 = false, coast, book, chapter, focus2, reading, round, screen2 = "", hold = 0, lastStick = 0, toastTimer;
     let panelBook, mapChapter, saved = true, lockTime = 0, labelNodes = [], tagNodes = [], actors = [], padAxes = [], scenario = "", drag = null;
+    function redraw(d) {
+      hud.querySelector("[data-at=skills]").textContent = "技能 · " + d.points + " 点";
+    }
+    const journeyUI = adventure({ dialog: dialog2, cmd, host: host2, redraw, coast: () => coast, chapter: () => chapter, duo: () => host2.duo(), persist: () => persist() });
+    redraw(hero.read());
+    window.addEventListener("storage", () => redraw(hero.read()));
     function trick() {
       if (!actors.some((_, i) => data.pets[i] != null)) return note2("先去伙伴页选择跟随伙伴");
       coast.trick();
@@ -3427,7 +4148,9 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     }
     const keys = /* @__PURE__ */ new Set(), canvas = host2.tablet.canvas;
     let surveying = false, overPins = [], overviewWidth = 0, overviewHeight = 0;
-    const ready = () => enabled2 && !chart && !surveying && !panel.open && !window.islandPlay?.active && !tablet.active;
+    const busy = () => !!host2.inActivity?.();
+    const galleryName = math2 ? "机械实验室" : cn2 ? "国风学堂" : "听音拼词屋";
+    const ready = () => !busy() && enabled2 && !chart && !surveying && !panel.open && !window.islandPlay?.active && !tablet.active;
     function survey(on) {
       if (surveying === on) return;
       surveying = on;
@@ -3488,7 +4211,13 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el2.hidden = true, 2200);
     }
+    function dock(on) {
+      panel.classList.toggle("at-docked", !!on);
+      hud.classList.toggle("at-reading", !!on);
+      coast?.dock(!!on);
+    }
     function close2() {
+      dock(false);
       host2.stop?.();
       if (panel.open) panel.close();
       screen2 = "";
@@ -3541,44 +4270,20 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         zoom: coast.zoom,
         jump: coast.jump,
         interact,
-        near: (i) => !!(actors[i]?.near || actors[i]?.gate),
+        near: (i) => !!(actors[i]?.stop || actors[i]?.near || actors[i]?.gate),
         recall,
         reset: reset2
       });
       hud.classList.toggle("at-touch", tablet.touch);
       hud.classList.toggle("at-duo", duo2());
     }
-    function leave() {
-      if (!enabled2) return;
-      survey(false);
-      close2();
-      enabled2 = false;
-      hud.hidden = true;
-      by2("at-tags").replaceChildren();
-      labelNodes = [];
-      actors = [];
-      tagNodes = [];
-      document.body.classList.remove("at-active");
-      p.mode = "classic";
-      persist();
-      host2.pause(false);
-      tablet.useWorld(null);
-      coast.dispose();
-      coast = null;
-    }
     function start2() {
       if (!by2("at-choice")) window.prepareAtlas(host2.data);
-      if (!document.body.classList.contains("at-title")) {
-        p.mode = "classic";
-        persist();
-        return;
-      }
       launch(departure || byId.get(p.last) || first(chapters[0]));
     }
     function enterSaved() {
       if (host2.ready()) launch(byId.get(p.last) || books[0].stations[0]);
     }
-    launcher.onclick = enterSaved;
     function recall() {
       reset2();
       coast.recall();
@@ -3617,7 +4322,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     const finished = (b) => b.chapters.filter(passed).length;
     function mapGraphic(b, pick, mini = false) {
       const dx = 92, dy = 81, w = dx * b.columns, h = dy * b.rows;
-      const coords = (c) => [(c.x / 85 + 0.5) * dx, (b.rows - 0.5 + c.z / 85) * dy];
+      const coords = (c) => [(c.x / SPACING + 0.5) * dx, (b.rows - 0.5 + c.z / SPACING) * dy];
       const points = b.chapters.map((c) => coords(c).join(",")).join(" ");
       return `<svg viewBox="0 0 ${w} ${h}" aria-label="${esc2(b.name)}航线" role="img" class="at-chart">
       <path d="M0 0H${w}V${h}H0Z" fill="none"/>
@@ -3635,9 +4340,19 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       ${mini ? actors.map((_, i) => `<circle id="at-dot${i}" r="6" stroke="#fff" stroke-width="2.5" fill="${i ? "#ed6e27" : "#1462e5"}"/>`).join("") : ""}</svg>`;
     }
     function status() {
-      by2("at-progress").innerHTML = `${illustration(artwork)}<span><small>${esc2(book.name)} · 已过 ${finished(book)}/${book.chapters.length} 关</small><strong>${esc2(chapter.name)}</strong><span class="at-bar"><i style="width:${100 * lit(chapter) / chapter.stations.length}%"></i></span><small>${places} ${lit(chapter)} / ${chapter.stations.length}　·　${esc2(focus2.domain)}</small></span>`;
+      by2("at-progress").innerHTML = `${illustration(artwork)}<span><small>${esc2(book.name)} · 已过 ${finished(book)}/${book.chapters.length} 关</small><strong>${esc2(chapter.name)}</strong><span class="at-bar"><i style="width:${100 * lit(chapter) / chapter.stations.length}%"></i></span><small>${places} ${lit(chapter)} / ${chapter.stations.length}　·　宝箱 ${found()}/3</small></span>`;
       by2("at-mini").innerHTML = mapGraphic(book, chapter, true);
       for (const b of labelNodes) b.remove();
+      for (const b of hud.querySelectorAll(".at-outpost")) b.remove();
+      for (const s of chapter.stops) {
+        const b = document.createElement("button");
+        b.className = "at-outpost";
+        b.anchor = s;
+        b.dataset.at = "visit:" + s.i;
+        b.textContent = s.chest && p.finds[s.id] ? "✓ 已开启" : s.label;
+        b.classList.toggle("cache", s.chest);
+        by2("at-tags").append(b);
+      }
       for (const b of hud.querySelectorAll(".at-crossing,.at-gate-label")) b.remove();
       for (const g of book.gates.filter((g2) => g2.ch === chapter)) {
         const b = document.createElement("button");
@@ -3668,22 +4383,23 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     }
     function labels() {
       hud.classList.toggle("at-touch", tablet.touch);
-      const hits = actors.map((a) => a.gate || a.near), shared = duo2() && hits[0] && hits[0] === hits[1], key = hits.map((s) => s?.id || s?.dir || "-").join("/") + focus2.id + tablet.touch;
+      const hits = actors.map((a) => a.stop || a.gate || a.near), shared = duo2() && hits[0] && hits[0] === hits[1], key = hits.map((s) => s?.id || s?.dir || "-").join("/") + focus2.id + tablet.touch;
       if (scenario !== key) {
         scenario = key;
         const nearby = shared ? hits.slice(0, 1) : hits;
-        const label = (st) => st.destination ? "穿过传送门 · " + esc2(st.destination.book.name) : `${done(st) ? "复习" : shared ? "一起挑战" : "挑战"} · ${esc2(short(st))}`;
+        const label = (st) => st.label ? esc2(st.label) : st.destination ? "穿过传送门 · " + esc2(st.destination.book.name) : `${done(st) ? "复习" : shared ? "一起挑战" : "挑战"} · ${esc2(short(st))}`;
         by2("at-target").innerHTML = `<div class="at-actions">${nearby.map((st, i) => st ? cmd("interact:" + i, `${duo2() && !shared ? `<b class="at-team${i}">${i + 1}P</b>` : ""}<span>${label(st)}</span>${tablet.touch ? "" : `<kbd>${shared ? "E / Enter" : i ? "Enter" : "E"}</kbd>`}`, st.destination ? "at-warp" : "at-gold") : "").join("")}
         ${cmd("chapter", `本章 ${chapter.stations.length} 站`)}${!hits.includes(focus2) && !actors.some((a) => a.gate) ? cmd("locate", "定位目标") : ""}${duo2() && !tablet.touch ? cmd("recall", "集合") : ""}</div>
         ${tablet.touch ? "" : `<small>移动 ${duo2() ? "WASD / 方向键" : "WASD 或方向键"}　跳跃 ${duo2() ? "空格 / 斜杠" : "空格"}　M 地图　G ${cn2 ? "游艺坊" : "游乐港"}</small>`}`;
       }
       const reserved = [], positions = actors.map((a) => coast.project(a.pos, en ? 3.12 : cn2 ? 2.17 : 2.52));
+      const skyBox = by2("sky-menu").getBoundingClientRect();
       const statusBox = by2("at-progress").getBoundingClientRect(), miniBox = by2("at-mini").getBoundingClientRect(), actions = by2("at-target").getBoundingClientRect();
-      const blocked = (x, y, half) => y < 85 || y > actions.top - 10 || x - half < statusBox.right + 6 && y < statusBox.bottom + 54 || x + half > miniBox.left - 6 && y < miniBox.bottom + 54;
+      const blocked = (x, y, half) => y < 85 || y > actions.top - 10 || x - half < skyBox.right + 5 && y < skyBox.bottom + 40 || x - half < statusBox.right + 6 && y < statusBox.bottom + 54 || x + half > miniBox.left - 6 && y < miniBox.bottom + 54;
       const overlap = duo2() && Math.abs(positions[0].y - positions[1].y) < 34 && Math.abs(positions[0].x - positions[1].x) < 44;
       const separation = duo2() ? Math.hypot(actors[0].pos.x - actors[1].pos.x, actors[0].pos.z - actors[1].pos.z) : 0;
       for (const [i, a] of actors.entries()) {
-        const cx = 92 * (0.5 + a.pos.x / 85), cy = 81 * (book.rows - 0.5 + a.pos.z / 85);
+        const cx = 92 * (0.5 + a.pos.x / SPACING), cy = 81 * (book.rows - 0.5 + a.pos.z / SPACING);
         const dot2 = by2("at-dot" + i);
         dot2.setAttribute("cx", cx + (duo2() && separation < 11 ? i ? 6 : -6 : 0));
         dot2.setAttribute("cy", cy);
@@ -3699,6 +4415,14 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         if (!b.hidden) {
           b.style.transform = `translate(${Math.round(p2.x)}px,${Math.round(p2.y)}px) translate(-50%,-100%)`;
           reserved.push([p2.x, p2.y]);
+        }
+      }
+      for (const b of hud.querySelectorAll(".at-outpost")) {
+        const s = b.anchor, pt = coast.project({ ...s, y: 0 }, s.i === 8 ? 5.3 : s.chest ? 1.9 : 3.7);
+        b.hidden = !pt.visible || pt.x < 58 || pt.x > innerWidth - 58 || blocked(pt.x, pt.y, 58) || reserved.some(([x, y]) => Math.abs(x - pt.x) < 120 && Math.abs(y - pt.y) < 46);
+        if (!b.hidden) {
+          b.style.transform = "translate(" + Math.round(pt.x) + "px," + Math.round(pt.y) + "px) translate(-50%,-100%)";
+          reserved.push([pt.x, pt.y]);
         }
       }
       const candidates = chapter.stations.map((s, i) => ({ s, i, d: Math.hypot(s.x - actors[0].pos.x, s.z - actors[0].pos.z) })).sort((a, b) => (b.s === focus2) - (a.s === focus2) || a.d - b.d);
@@ -3723,8 +4447,21 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     }
     function frame2(dt) {
       if (!enabled2) return false;
+      if (busy()) {
+        hud.hidden = true;
+        return !math2;
+      }
+      if (hud.hidden) {
+        host2.pause(true);
+        hud.hidden = false;
+        reset2();
+      }
       if (surveying && !panel.open) {
         overviewFrame(dt);
+        return true;
+      }
+      if (panel.open && panel.classList.contains("at-docked")) {
+        coast.render(dt);
         return true;
       }
       if (!ready()) return true;
@@ -3752,8 +4489,62 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     function interact(i) {
       if (!ready()) return;
       const a = actors[i];
-      if (a?.gate) cross(a.gate);
+      if (a?.stop) visit(a.stop.i);
+      else if (a?.gate) cross(a.gate);
       else if (a?.near) topic(a.near.id);
+    }
+    const found = () => chapter.stops.filter((s) => s.chest && p.finds[s.id]).length;
+    function gallery() {
+      const items = host2.activities();
+      dialog2(
+        "gallery",
+        galleryName,
+        chapter.name,
+        '<div class="at-list">' + items.map((a, i) => ({ a, i, match: a.key === focus2.k })).sort((a, b) => Number(b.match) - Number(a.match)).map(({ a, i, match }) => cmd("play:" + i, "<b>" + (match ? "推荐" : i + 1) + "</b><span>" + esc2(a.name) + "<small>" + esc2(a.desc) + "</small></span><em>开始 ›</em>")).join("") + "</div>",
+        "explore"
+      );
+    }
+    function explore() {
+      dialog2(
+        "explore",
+        "岛上寻宝",
+        chapter.name + " · 宝箱 " + found() + "/3",
+        "<p>沿彩旗走近后互动，或点地点前往。集齐宝箱额外获得 2 " + site2.unit + '。</p><div class="at-list">' + cmd("gallery", illustration(artwork) + "<span>" + galleryName + "<small>自由挑战</small></span><em>进入 ›</em>") + chapter.stops.map((s) => cmd("visit:" + s.i, illustration(["chest", "wheel", "chest", "book", "chest", site2.art[window.IslandGames.findIndex((g) => g.id === s.game)], "bottle", "cup", "gate"][s.i]) + "<span>" + esc2(s.label) + "<small>" + (s.chest ? p.finds[s.id] ? "已开启" : "寻找宝藏" : s.i === 1 ? "现场判题" : s.i === 3 ? "补全笔记" : s.i === 5 ? "互动游戏" : s.i === 6 ? "岛民奇遇" : s.i === 7 ? "回合战斗" : "跨宇宙传送") + "</small></span><em>前往 ›</em>")).join("") + "</div>"
+      );
+    }
+    function visit(i) {
+      const s = chapter.stops[i];
+      if (!s) return;
+      close2();
+      coast.visit(s);
+      coast.render(0);
+      labels();
+      if (s.chest) {
+        if (p.finds[s.id]) return note2("这只宝箱已经开启");
+        p.finds[s.id] = 1;
+        const n = found() === 3 ? 3 : 1;
+        earn(data, n);
+        persist();
+        host2.sound?.("win");
+        coast.refresh(focus2);
+        status();
+        labels();
+        note2((found() === 3 ? "全岛宝箱集齐！" : s.label + " · " + found() + "/3") + "  +" + n + " " + site2.unit);
+        return;
+      }
+      if (i === 7) return journeyUI.fight();
+      if (i === 8) return journeyUI.portals();
+      if (i === 5) return window.islandPlay.open(s.game);
+      if (i === 6) return window.islandPlay.open({ event: chapter.order % 6 });
+      reading = focus2;
+      const lane = i === 1 ? 1 : 2, items = practice(focus2, lane);
+      dialog2(
+        "topic",
+        s.label,
+        chapter.name,
+        '<div class="at-info">' + illustration(i === 1 ? "wheel" : "book") + "<div><b>" + esc2(focus2.name) + "</b><p>" + esc2(focus2.goal) + '</p></div></div><div class="at-row">' + cmd("drill:" + lane, "开始训练 · " + items.filter((q) => p.extra[q.id]).length + "/" + items.length, "at-gold") + cmd("chapter", "换个知识点") + "</div>",
+        "explore"
+      );
     }
     function dialog2(kind, title, subtitle, content, back2 = "close", selected = "") {
       reset2();
@@ -3764,6 +4555,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       panel.className = kind === "list" ? "at-stations" : "at-" + kind;
       panel.setAttribute("aria-label", title);
       panel.innerHTML = `<header>${back2 !== "close" ? cmd(back2, "‹ 返回", "at-back") : ""}<div><small>${esc2(subtitle)}</small><h2>${esc2(title)}</h2></div>${cmd("close", "×", "at-x")}</header><main>${saved ? "" : '<p class="at-alert">暂时无法写入本地存档。</p>'}${content}</main>`;
+      dock(kind === "arena" || kind === "quiz" && round?.lane || kind === "topic" && title !== reading?.name);
       if (!panel.open) panel.showModal();
       const el2 = selected && panel.querySelector(selected) || panel.querySelector("main button:not(:disabled)") || panel.querySelector("button");
       el2?.focus({ preventScroll: true });
@@ -3808,9 +4600,8 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         c.name,
         `${c.book.name} · ${lit(c)} / ${c.stations.length} 站 · ${c.type}`,
         `<div class="at-info">${illustration(artwork)}<div><b>${passed(c) ? "本章已通关" : "点亮全岛，升起章旗"}</b><p>每站都可独立挑战，离开时保留已答对的题。第一次完成本章额外获得 3 ${site2.unit}。</p></div></div>
-      <div class="at-list">${c.stations.map((st) => cmd("land:" + st.id, `<b>${mark(st)}</b><span>${esc2(st.name)}<small>${esc2(st.domain)} · ${count(st)}/${st.questions.length} 题${data.learned["topic:" + st.id] && !count(st) ? " · 曾练习" : ""}</small></span><em>定位 ›</em>`, st === focus2 ? "at-chosen" : "")).join("")}</div>
+      <div class="at-list">${c.stations.map((st) => cmd("land:" + st.id, `<b>${mark(st)}</b><span>${esc2(st.name)}<small>${esc2(st.domain)} · ${count(st)}/${st.questions.length} 题 · 拓展 ${[1, 2].reduce((n, l) => n + st.questions.filter((q) => p.extra["voyage/" + l + "/" + q.id]).length, 0)}/${2 * st.questions.length}${data.learned["topic:" + st.id] && !count(st) ? " · 曾练习" : ""}</small></span><em>定位 ›</em>`, st === focus2 ? "at-chosen" : "")).join("")}</div>
       <div class="at-row">${cmd("land:" + first(c).id, "前往本章", "at-gold")}${cmd("topic:" + first(c).id, passed(c) ? "再练本章" : "继续挑战")}</div>
-      ${math2 && c.book.name === "六年级下册" ? "<p>本册沿用第 3、4、6 单元编号。负数、百分数和鸽巢问题收录在六年级上册。</p>" : ""}
       <p class="at-source">教材目录改编自肖杨 · cn-math-taxonomy · CC BY-NC 4.0</p>`,
         "mapbook",
         ".at-row button"
@@ -3834,16 +4625,17 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         `<div class="at-info">${illustration(done(st) ? "cup" : "book")}<div><b>${esc2(st.domain)} · ${count(st)} / ${st.questions.length} 题</b><p>${esc2(st.goal)}</p></div></div>
       <ul>${st.skills.map((t) => `<li>${esc2(t)}</li>`).join("")}</ul>
       ${st.needs.length ? `<h3>先修知识</h3><div class="at-row">${st.needs.map((n) => cmd("topic:" + n, esc2(byId.get(n).name))).join("")}</div>` : ""}
-      <div class="at-row">${cmd("begin", done(st) ? "再练一次" : `开始挑战 · ${st.questions.length - count(st)} 题`, "at-gold")}${cmd("chapter", "全章站点")}</div>`,
+      <div class="at-row">${cmd("begin", done(st) ? "再练一次" : `开始挑战 · ${st.questions.length - count(st)} 题`, "at-gold")}${cmd("chapter", "全章站点")}</div><div class="at-row">${cmd("visit:1", "风车工坊 · " + st.questions.length + " 题")}${cmd("visit:3", "星灯书屋 · " + st.questions.length + " 题")}${cmd("visit:5", esc2(chapter.stops[5].label))}${cmd("gallery", galleryName)}</div>`,
         "chapter",
         "[data-at=begin]"
       );
     }
-    function begin() {
+    function begin(lane = 0) {
       const st = reading;
       if (!st) return;
-      const todo = st.questions.filter((q) => !p.solved[q.id]);
-      round = { st, items: shuffle(todo.length ? todo : st.questions), practice: !todo.length, index: 0, locked: false, errors: 0, flag: false };
+      const set = lane ? practice(st, lane) : st.questions;
+      const todo = set.filter((q) => !(lane ? p.extra : p.solved)[q.id]);
+      round = { st, lane, items: shuffle(todo.length ? todo : set), practice: !todo.length, index: 0, locked: false, errors: 0, flag: false };
       ask();
     }
     function ask() {
@@ -3853,10 +4645,10 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       const img = q.fig ? `<img class="at-figure" alt="题目配图" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(q.fig)}">` : "";
       dialog2(
         "quiz",
-        st.name,
+        r.lane ? chapter.stops[r.lane === 1 ? 1 : 3].label + " · " + st.name : st.name,
         `${book.name} · ${chapter.badge} · 第 ${r.index + 1} / ${r.items.length} 题`,
         `<div class="at-ask"><h3>${esc2(q.q)}</h3>${img}</div><div class="at-answers">${r.opts.map((idx, i) => cmd("answer:" + i, `<b>${i + 1}</b><span>${esc2(q.o[idx])}</span>`)).join("")}</div>
-      <div id="at-feedback" role="status"></div><div class="at-row">${cmd("paper", "手写板")}${host2.say ? cmd("say", "重听") : ""}${cmd("hint", "提示")}</div>`,
+      <div id="at-feedback" role="status"></div><div class="at-row">${cmd("paper", "手写板")}${host2.say ? cmd("say", "重听") : ""}${cmd("hint", r.lane === 2 ? "翻看原笔记" : "提示")}</div>`,
         "chapter",
         ".at-answers button"
       );
@@ -3880,13 +4672,20 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         else if (i === k) b.classList.add("at-wrong");
       });
       if (ok) {
-        const outcome = credit(q.id);
+        if (r.index === r.items.length - 1) journeyUI.grow();
+        if (r.lane) coast.trick();
+        if (r.lane && !p.extra[q.id]) {
+          p.extra[q.id] = 1;
+          if (r.items.every((x) => p.extra[x.id])) earn(data, 1);
+          persist();
+        }
+        const outcome = r.lane ? null : credit(q.id);
         if (outcome?.flag) r.flag = true;
         window.islandPlay.studied("topic:" + r.st.id);
         host2.sound?.("win");
       } else r.errors++;
       const feedback = by2("at-feedback");
-      feedback.innerHTML = `<div class="at-explain"><b>${ok ? "答对了！" : "再想一想 · 正确答案是 " + esc2(q.o[q.a])}</b><p>${esc2(q.e)}</p></div>${cmd("continue", ok ? r.index + 1 === r.items.length ? "查看成果" : "下一题 →" : "重试这道题", "at-gold")}`;
+      feedback.innerHTML = `<div class="at-explain"><b>${ok ? r.index === r.items.length - 1 ? "过关！+2 成长点" : "答对了！" : "再想一想 · 正确答案是 " + esc2(q.o[q.a])}</b><p>${esc2(q.e)}</p></div>${cmd("continue", ok ? r.index + 1 === r.items.length ? "查看成果" : "下一题 →" : "重试这道题", "at-gold")}`;
       feedback.querySelector("button").focus({ preventScroll: true });
       feedback.scrollIntoView({ block: "nearest" });
     }
@@ -3897,6 +4696,12 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       if (++r.index < r.items.length) return ask();
       const st = r.st, ch = st.ch;
       round = null;
+      if (r.lane) return dialog2(
+        "success",
+        "训练完成 · +2 成长点",
+        st.name,
+        '<div class="at-info">' + illustration("star") + "<div>完成 " + r.items.length + " 题 · 重试 " + r.errors + " 次" + (r.practice ? "" : " · +1 " + site2.unit) + '</div></div><div class="at-row">' + cmd(r.lane === 1 ? "visit:3" : "visit:1", r.lane === 1 ? "前往星灯书屋" : "前往风车工坊", "at-gold") + cmd("topic:" + st.id, "回到知识站") + cmd("close", "继续探索") + "</div>"
+      );
       const cleared = passed(ch), other = chapters[ch.order + 1], next = cleared ? other && first(other) : first(ch);
       const target = next || st;
       const crossing = target.ch.book !== book;
@@ -3908,7 +4713,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       status();
       dialog2(
         "success",
-        cleared ? "章旗已升起！" : "知识站已点亮",
+        (cleared ? "章旗已升起！" : "知识站已点亮") + " · +2 成长点",
         `${ch.book.name} · ${ch.name}`,
         `<div class="at-info">${illustration(cleared ? "cup" : "star")}<div><b>${esc2(st.name)}</b><p>${count(st)} / ${st.questions.length} 题 · 本章 ${lit(ch)}/${ch.stations.length} 站${r.flag ? ` · 章旗奖励 +3 ${site2.unit}` : ""}</p></div></div>
       ${next ? `<p>${cleared ? "下一关" : "下一站"} · ${esc2(target.ch.book.name)}　${esc2(target.ch.name)}</p>` : "<p>已到达最后一座岛。打开世界地图可以回顾其他章节。</p>"}
@@ -3923,7 +4728,15 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       if (!panel.open && hud.contains(document.activeElement)) document.activeElement.blur();
       if (op === "view") return survey(!surveying);
       if (surveying) survey(false);
-      if (op === "classic") leave();
+      if (journeyUI.action(op, arg)) return;
+      if (op === "explore") explore();
+      else if (op === "visit") visit(+arg);
+      else if (op === "gallery") gallery();
+      else if (op === "play") {
+        close2();
+        host2.activities()[+arg].run();
+        hud.hidden = busy();
+      } else if (op === "drill") begin(+arg);
       else if (op === "map") map();
       else if (op === "mapbook") map(mapChapter);
       else if (op === "chapter") chapterList();
@@ -3944,7 +4757,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       else if (op === "interact") interact(+arg);
       else if (op === "paper") tablet.write();
       else if (op === "say" && round) speak(round.items[round.index]);
-      else if (op === "hint" && round && !round.locked) by2("at-feedback").textContent = round.st.goal;
+      else if (op === "hint" && round && !round.locked) by2("at-feedback").textContent = round.lane === 2 ? round.items[round.index].e : round.st.goal;
       else if (op === "club") window.islandPlay.open();
     }
     for (const root of [panel, hud]) root.addEventListener("click", (e) => {
@@ -3953,8 +4766,9 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       action(button.dataset.at);
     });
     function back() {
-      if (screen2 === "list") map(mapChapter);
-      else if (screen2 === "gates") close2();
+      if (["arena", "skills", "universes"].includes(screen2)) close2();
+      else if (screen2 === "list") map(mapChapter);
+      else if (screen2 === "gates" || screen2 === "explore") close2();
       else if (screen2) chapterList();
       else map();
     }
@@ -3970,7 +4784,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       buttons[navIndex].scrollIntoView({ block: "nearest" });
     }
     function handlePads(pads2, dt) {
-      if (!enabled2 || window.islandPlay?.active || tablet.active) return false;
+      if (!enabled2 || busy() || window.islandPlay?.active || tablet.active) return false;
       padAxes = [];
       const tap = (k) => pads2.some((x) => x.tap(k)) && !pads2.some((x) => x.wasDown(k));
       if (surveying) {
@@ -4041,7 +4855,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       return true;
     }
     window.addEventListener("keydown", (e) => {
-      if (tablet.active || window.islandPlay?.active || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (busy() || tablet.active || window.islandPlay?.active || e.altKey || e.ctrlKey || e.metaKey) return;
       if (!enabled2) {
         if (e.code === "KeyJ" && !e.repeat && host2.ready()) enterSaved();
         return;
@@ -4064,7 +4878,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
           e.preventDefault();
           return;
         }
-        if (round && /^Digit[1-4]$/.test(k)) answer(+k.at(-1) - 1);
+        if (round && /^Digit[1-9]$/.test(k)) answer(+k.at(-1) - 1);
         else if (k === "KeyM") map();
         else if (k === "KeyE") document.activeElement?.click();
         return;
@@ -4082,7 +4896,10 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         if (k === "KeyM") map();
         return;
       }
-      if (k === "Escape" || k === "KeyM") map();
+      if (k === "KeyU") journeyUI.portals();
+      else if (k === "KeyK") action("skills");
+      else if (k === "KeyF") visit(7);
+      else if (k === "Escape" || k === "KeyM") map();
       else if (k === "KeyP") gates();
       else if (k === "KeyB") chapterList();
       else if (k === "KeyG") window.islandPlay.open();
@@ -4134,7 +4951,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       return enabled2;
     }, get question() {
       return round?.items[round.index]?.q;
-    }, ready, start: start2, enter: enterSaved, leave, frame: frame2, reset: reset2, link: link2, topic, credit, handlePads, trick };
+    }, grow: journeyUI.grow, ready, start: start2, enter: enterSaved, frame: frame2, reset: reset2, link: link2, topic, credit, handlePads, trick };
   }
 
   // play.css
@@ -4142,21 +4959,21 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
 
   // home.js
   function preview(host2, lot, angle, canvas, site3) {
-    const T5 = window.THREE, renderer = host2.renderer();
-    const scene = new T5.Scene(), camera = new T5.OrthographicCamera(-8, 8, 5.79, -5.79, 0.1, 90);
-    scene.background = new T5.Color(8575460);
+    const T7 = window.THREE, renderer = host2.renderer();
+    const scene = new T7.Scene(), camera = new T7.OrthographicCamera(-8, 8, 5.79, -5.79, 0.1, 90);
+    scene.background = new T7.Color(8575460);
     camera.position.set(Math.sin(angle) * 14, 12, Math.cos(angle) * 14);
     camera.lookAt(0, 0, 0);
-    const modern = !!T5.SRGBColorSpace;
-    const sun = new T5.DirectionalLight(16773590, modern ? 1.69 : 0.57);
+    const modern = !!T7.SRGBColorSpace;
+    const sun = new T7.DirectionalLight(16773590, modern ? 1.69 : 0.57);
     sun.position.set(5, 12, 7);
-    scene.add(sun, new T5.HemisphereLight(16054783, 11771040, modern ? 1.72 : 0.61));
+    scene.add(sun, new T7.HemisphereLight(16054783, 11771040, modern ? 1.72 : 0.61));
     const materials2 = /* @__PURE__ */ new Map();
-    const shapes = { box: new T5.BoxGeometry(), ball: new T5.SphereGeometry(0.5, 12, 10), cylinder: new T5.CylinderGeometry(0.5, 0.5, 1, 12), roof: new T5.ConeGeometry(0.72, 1, 4), spire: new T5.ConeGeometry(0.5, 1, 8) };
-    const cream3 = 16772031, wood3 = 9592892, blue3 = 2255244, teal = 1472873, red4 = 14902596, gold5 = 16762190, leaf = 4426582;
+    const shapes = { box: new T7.BoxGeometry(), ball: new T7.SphereGeometry(0.5, 12, 10), cylinder: new T7.CylinderGeometry(0.5, 0.5, 1, 12), roof: new T7.ConeGeometry(0.72, 1, 4), spire: new T7.ConeGeometry(0.5, 1, 8) };
+    const cream4 = 16772031, wood5 = 9592892, blue3 = 2255244, teal = 1472873, red5 = 14902596, gold7 = 16762190, leaf2 = 4426582;
     function put(type, col, x, y, z, w, h, d, parent = scene) {
-      if (!materials2.has(col)) materials2.set(col, new T5.MeshLambertMaterial({ color: col }));
-      const mesh = new T5.Mesh(shapes[type], materials2.get(col));
+      if (!materials2.has(col)) materials2.set(col, new T7.MeshLambertMaterial({ color: col }));
+      const mesh = new T7.Mesh(shapes[type], materials2.get(col));
       mesh.position.set(x, y, z);
       mesh.scale.set(w, h, d);
       parent.add(mesh);
@@ -4182,7 +4999,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     }
     for (let n = 0; n < 20; n++) {
       const x = (n % 5 - 2) * 2, z = (Math.floor(n / 5) - 1.5) * 2;
-      const g = new T5.Group();
+      const g = new T7.Group();
       g.position.set(x, n >= 15 ? -0.055 : 0, z);
       scene.add(g);
       const box = (col, x2, y, z2, w, h, d) => put("box", col, x2, y, z2, w, h, d, g);
@@ -4213,38 +5030,38 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
         case "house":
         case "hut": {
           if (kind === "hut") g.scale.setScalar(0.72);
-          box(cream3, 0, 0.6, 0, 1.44, 1.2, 1.32);
-          roof(kind === "hut" ? teal : site3 === "chinese" ? 2641761 : red4, 1.65, 1.77, 0.96);
-          box(wood3, 0, 0.43, 0.68, 0.4, 0.8, 0.1);
-          orb(gold5, 0.12, 0.42, 0.76, 0.07);
-          box(wood3, 0, 0.125, 0, 1.51, 0.17, 1.37);
-          box(cream3, 0, 0.091, 0.762, 0.62, 0.16, 0.31);
+          box(cream4, 0, 0.6, 0, 1.44, 1.2, 1.32);
+          roof(kind === "hut" ? teal : site3 === "chinese" ? 2641761 : red5, 1.65, 1.77, 0.96);
+          box(wood5, 0, 0.43, 0.68, 0.4, 0.8, 0.1);
+          orb(gold7, 0.12, 0.42, 0.76, 0.07);
+          box(wood5, 0, 0.125, 0, 1.51, 0.17, 1.37);
+          box(cream4, 0, 0.091, 0.762, 0.62, 0.16, 0.31);
           box(teal, 0, 0.936, 0.735, 0.63, 0.107, 0.295);
           for (const s of [-1, 1]) {
             box(blue3, s * 0.475, 0.65, 0.675, 0.26, 0.36, 0.06);
             box(blue3, s * 0.73, 0.61, 0, 0.05, 0.43, 0.5);
-            box(cream3, s * 0.475, 0.65, 0.712, 0.034, 0.358, 0.021);
-            box(wood3, s * 0.475, 0.452, 0.704, 0.349, 0.048, 0.126);
-            box(cream3, s * 0.759, 0.61, 0, 0.025, 0.43, 0.046);
-            box(cream3, s * 0.76, 0.61, 0, 0.025, 0.049, 0.49);
-            box(site3 === "chinese" ? red4 : wood3, s * 0.694, 0.621, 0.65, 0.081, 1.149, 0.075);
+            box(cream4, s * 0.475, 0.65, 0.712, 0.034, 0.358, 0.021);
+            box(wood5, s * 0.475, 0.452, 0.704, 0.349, 0.048, 0.126);
+            box(cream4, s * 0.759, 0.61, 0, 0.025, 0.43, 0.046);
+            box(cream4, s * 0.76, 0.61, 0, 0.025, 0.049, 0.49);
+            box(site3 === "chinese" ? red5 : wood5, s * 0.694, 0.621, 0.65, 0.081, 1.149, 0.075);
           }
-          if (kind === "hut") orb(gold5, 0, 1.35, 0.72, 0.19);
-          else box(wood3, 0.42, 1.78, -0.37, 0.28, 0.65, 0.28);
+          if (kind === "hut") orb(gold7, 0, 1.35, 0.72, 0.19);
+          else box(wood5, 0.42, 1.78, -0.37, 0.28, 0.65, 0.28);
           break;
         }
         case "tree":
-          stick(wood3, 0, 0.65, 0, 0.25, 1.3);
-          orb(leaf, 0, 1.35, 0, 1.43);
+          stick(wood5, 0, 0.65, 0, 0.25, 1.3);
+          orb(leaf2, 0, 1.35, 0, 1.43);
           orb(8833351, 0.2, 1.82, 0.16, 0.99);
-          for (let j = 0; j < 7; j++) orb(red4, 0.64 * Math.sin(j * 2.4), 1.2 + j * 0.08, 0.64 * Math.cos(j * 2.4), 0.23);
+          for (let j = 0; j < 7; j++) orb(red5, 0.64 * Math.sin(j * 2.4), 1.2 + j * 0.08, 0.64 * Math.cos(j * 2.4), 0.23);
           break;
         case "garden":
-          box(wood3, 0, 0.14, 0, 1.57, 0.22, 1.35);
+          box(wood5, 0, 0.14, 0, 1.57, 0.22, 1.35);
           for (let j = 0; j < 6; j++) {
             const a = (j % 3 - 1) * 0.47, b = Math.floor(j / 3) * 0.6 - 0.3, h = 0.6 + 0.14 * (j % 2);
             stick(teal, a, h / 2, b, 0.055, h);
-            const bloom2 = wildflowers([red4, 16748175, cream3][j % 3]);
+            const bloom2 = wildflowers([red5, 16748175, cream4][j % 3]);
             bloom2.position.set(a, h, b);
             bloom2.scale.setScalar(1.3);
             g.add(bloom2);
@@ -4252,8 +5069,8 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
           break;
         case "chair":
           for (const i of [-1, 1]) {
-            box(wood3, i * 0.6, 0.29, 0, 0.12, 0.56, 0.64);
-            box(wood3, i * 0.6, 0.56, -0.3, 0.1, 0.9, 0.1);
+            box(wood5, i * 0.6, 0.29, 0, 0.12, 0.56, 0.64);
+            box(wood5, i * 0.6, 0.56, -0.3, 0.1, 0.9, 0.1);
           }
           box(12088130, 0, 0.55, 0, 1.65, 0.14, 0.7);
           box(14916442, 0, 0.95, -0.3, 1.65, 0.3, 0.13);
@@ -4265,48 +5082,48 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
           orb(16748926, 0.3, 0.22, 0.1, 0.22);
           break;
         case "dock":
-          for (let j = 0; j < 6; j++) box(j % 2 ? wood3 : 13469264, 0, 0.17, j * 0.37 - 0.85, 1.36, 0.16, 0.33);
-          for (const i of [-1, 1]) for (const j of [-1, 1]) stick(wood3, i * 0.62, 0.26, j * 0.91, 0.18, 1.12);
+          for (let j = 0; j < 6; j++) box(j % 2 ? wood5 : 13469264, 0, 0.17, j * 0.37 - 0.85, 1.36, 0.16, 0.33);
+          for (const i of [-1, 1]) for (const j of [-1, 1]) stick(wood5, i * 0.62, 0.26, j * 0.91, 0.18, 1.12);
           break;
         case "lamp":
-          stick(wood3, 0, 0.9, 0, 0.11, 1.8);
+          stick(wood5, 0, 0.9, 0, 0.11, 1.8);
           orb(16751684, 0, 1.6, 0, 0.8);
-          stick(gold5, 0, 1.6, 0, 0.81, 0.1);
-          roof(red4, 2.04, 0.85, 0.4);
+          stick(gold7, 0, 1.6, 0, 0.81, 0.1);
+          roof(red5, 2.04, 0.85, 0.4);
           break;
         case "cup":
-          box(wood3, 0, 0.18, 0, 1, 0.36, 0.85);
-          stick(gold5, 0, 0.59, 0, 0.19, 0.52);
-          orb(gold5, 0, 1, 0, 0.94);
-          for (const i of [-1, 1]) orb(gold5, i * 0.48, 1.13, 0, 0.35);
+          box(wood5, 0, 0.18, 0, 1, 0.36, 0.85);
+          stick(gold7, 0, 0.59, 0, 0.19, 0.52);
+          orb(gold7, 0, 1, 0, 0.94);
+          for (const i of [-1, 1]) orb(gold7, i * 0.48, 1.13, 0, 0.35);
           break;
         case "beacon":
           if (site3 === "chinese") {
             for (let j = 0; j < 3; j++) {
               const w = 1.5 - j * 0.26;
-              box(red4, 0, 0.5 + j * 0.8, 0, w, 0.9, w);
-              box(cream3, 0, 0.53 + j * 0.8, w / 2, 0.45, 0.43, 0.04);
+              box(red5, 0, 0.5 + j * 0.8, 0, w, 0.9, w);
+              box(cream4, 0, 0.53 + j * 0.8, w / 2, 0.45, 0.43, 0.04);
               roof(teal, 1 + j * 0.8, w + 0.44, 0.7);
             }
-            orb(gold5, 0, 3, 0, 0.35);
+            orb(gold7, 0, 3, 0, 0.35);
           } else if (site3 === "english") {
-            box(cream3, 0, 0.5, 0, 1.8, 1, 1.4);
+            box(cream4, 0, 0.5, 0, 1.8, 1, 1.4);
             box(blue3, 0, 0.59, 0.72, 1.55, 0.45, 0.04);
-            stick(cream3, 0, 1.57, 0, 0.42, 1.15);
+            stick(cream4, 0, 1.57, 0, 0.42, 1.15);
             stick(blue3, 0, 2.02, 0, 1.28, 0.52);
-            stick(gold5, 0, 2.34, 0, 1.42, 0.14);
-            stick(red4, 0, 2.59, 0, 0.08, 0.55);
-            orb(red4, 0, 2.94, 0, 0.19);
+            stick(gold7, 0, 2.34, 0, 1.42, 0.14);
+            stick(red5, 0, 2.59, 0, 0.08, 0.55);
+            orb(red5, 0, 2.94, 0, 0.19);
           } else {
-            for (let j = 0; j < 4; j++) stick(j % 2 ? red4 : cream3, 0, 0.28 + j * 0.55, 0, 1.24 - 0.13 * j, 0.56);
+            for (let j = 0; j < 4; j++) stick(j % 2 ? red5 : cream4, 0, 0.28 + j * 0.55, 0, 1.24 - 0.13 * j, 0.56);
             stick(blue3, 0, 2.24, 0, 1.22, 0.16);
-            stick(gold5, 0, 2.62, 0, 0.76, 0.62);
-            roof(red4, 3.12, 1.01, 0.48);
+            stick(gold7, 0, 2.62, 0, 0.76, 0.62);
+            roof(red5, 3.12, 1.01, 0.48);
           }
           break;
       }
     }
-    const target = new T5.WebGLRenderTarget(canvas.width, canvas.height);
+    const target = new T7.WebGLRenderTarget(canvas.width, canvas.height);
     const prev = renderer.getRenderTarget(), px = new Uint8Array(canvas.width * canvas.height * 4);
     try {
       renderer.setRenderTarget(target);
@@ -4401,7 +5218,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
     return { id: "sea" + k, name: ["瓶中的坐标", "小岛救援", "修复栈道", "双生石门", "星光洞窟"][k], area: "奇遇海图", create: (_, duo2) => voyage(k, duo2) };
   }
   function expeditionWorld(host2, state, notify) {
-    const T5 = window.THREE, buddies = [], textures = /* @__PURE__ */ new Map();
+    const T7 = window.THREE, buddies = [], textures = /* @__PURE__ */ new Map();
     let post, radar, visit = "", current = null, lastTime = 0, duration = 0, nearby = false, lastStep = null, travel = 0, trickTime = 0;
     function trick() {
       if (!host2.players().some((_, i) => state.pets[i] != null)) return host2.toast("打开伙伴页，选一位伙伴跟随你。");
@@ -4409,7 +5226,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       host2.sound?.("step");
     }
     function sprite(size) {
-      const obj = new T5.Sprite(new T5.SpriteMaterial({ transparent: true, depthWrite: false }));
+      const obj = new T7.Sprite(new T7.SpriteMaterial({ transparent: true, depthWrite: false }));
       obj.scale.set(size, size, 1);
       obj.visible = false;
       host2.scene().add(obj);
@@ -4420,10 +5237,10 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       if (obj.name === id) return;
       obj.name = id;
       if (!textures.has(id)) {
-        const img = new Image(), texture = new T5.Texture(img);
-        if (T5.SRGBColorSpace) texture.colorSpace = T5.SRGBColorSpace;
-        else texture.encoding = T5.sRGBEncoding;
-        texture.minFilter = T5.LinearFilter;
+        const img = new Image(), texture = new T7.Texture(img);
+        if (T7.SRGBColorSpace) texture.colorSpace = T7.SRGBColorSpace;
+        else texture.encoding = T7.sRGBEncoding;
+        texture.minFilter = T7.LinearFilter;
         texture.generateMipmaps = false;
         img.onload = () => {
           texture.needsUpdate = true;
@@ -4618,7 +5435,8 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       $3(".ip-shell").classList.toggle("tablet", window.islandTablet.enabled);
       panel.showModal();
       locker();
-      if (target && all.has(target)) start2(target, firstLevel(target));
+      if (Number.isInteger(target?.event)) showEvent(target.event);
+      else if (target && all.has(target)) start2(target, firstLevel(target));
       else if (world.near) showEvent(world.near.id);
       else render();
     }
@@ -4778,6 +5596,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
           }
         }
       }
+      atlas?.grow(1);
       r.bonus = bonus;
       save2();
       host2.sound?.("win");
@@ -4788,7 +5607,7 @@ body.at-title #title :is(.road,.ladder,.tzones){display:none}
       const next = switching ? "换 2P 挑战" : last ? "去家园摆放地标" : boss2 !== void 0 ? "下一幕 →" : event === 5 ? "进入星光洞窟" : event !== void 0 ? "返回奇遇" : r.n === 3 ? "换个游戏" : "下一关 →";
       const reason = r.contest ? first ? first === r.moves ? "两人打成平手！" : `${first < r.moves ? "1P" : "2P"} 用的步数更少！` : "轮到 2P 了" : last ? site2.titleQuest + " · 完成" : "挑战成功！";
       return `<div class="ip-result"><div class="ip-medal">${illustration("cup")}</div><div><h2>${escape(reason)}</h2><p>${escape(last ? site2.ending : r.result)}</p>
-      <p>${first ? `1P ${first} 步 · 2P ` : ""}${r.moves} 步 · 本轮提示 ${r.hints} 次${switching ? "" : r.bonus ? ` · 首次奖励 +${r.bonus} ${site2.unit}` : " · 已记录，不重复发奖"}</p>
+      <p>${first ? `1P ${first} 步 · 2P ` : ""}${r.moves} 步${switching ? "" : " · +1 成长点"} · 本轮提示 ${r.hints} 次${switching ? "" : r.bonus ? ` · 首次奖励 +${r.bonus} ${site2.unit}` : " · 已记录，首通材料已领取"}</p>
       ${r.records ? `<p>个人最佳 · 1P ${r.records[0]} 步 · 2P ${r.records[1]} 步</p>` : ""}
       ${event !== void 0 ? `<p>委托最佳 ${data.eventBest[event]} 步${event === 4 ? " · 已解锁月灯图纸和月牙发饰" : event === 6 ? " · 已解锁星星发夹" : ""}</p>` : ""}</div></div>
       <div class="ip-flex ip-results">${command("next", next, "ip-btn ip-primary")}${!switching ? command("retry", "再来一次", "ip-btn") : ""}${!switching && topicFor(r) ? command("study", "换道教材题试试", "ip-btn") : ""}${command("back", "返回", "ip-btn")}</div>`;

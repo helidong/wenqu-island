@@ -1496,6 +1496,13 @@
       ready:()=>!paused && !UI.open && U.$('#title').hidden,
       zone:()=>players[0].zone || 'center', players:()=>players.map(p=>p.pos),
       actors:()=>players.map(({model})=>{const p=model.userData.parts;return {model,torso:p.body,arms:p.arms,legs:p.feet}}),
+      activities:()=>['hanzi','pinyin','chengyu','poem','history'].map((zone,i)=>({
+        key:['hanzi','pinyin','words','classics','history'][i],
+        name:['汉字林','拼音村','成语城','诗词山','历史长廊'][i],
+        desc:['笔顺书写与偏旁拼字','听音辨调与气球挑战','成语接龙与配对','诗句排排队与飞花令','朝代排序与人物猜谜'][i],
+        run:()=>Games.zoneMenu(zone)
+      })),
+      inActivity:()=>UI.open,
       closeBook:()=>UI.close(),
       tablet:{
         canvas:renderer.domElement,camera,terrain:W.terrain,
